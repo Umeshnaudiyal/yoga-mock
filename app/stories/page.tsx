@@ -11,9 +11,9 @@ import { StoriesShowcase } from '../../components/stories-showcase';
 const asset = 'https://www.riteshyogaa.com';
 
 export const metadata: Metadata = {
-  title: 'Student Stories & Verified Outcomes | Ritesh Yoga',
+  title: 'Student Stories & Verified Outcomes | TejYog',
   description:
-    'Read verified 4.9/5 reviews, pain-relief case studies, and global retreat stories from Ritesh Yoga students across 50+ countries.',
+    'Read verified 4.9/5 reviews, pain-relief case studies, and global retreat stories from TejYog students across 50+ countries.',
 };
 
 const trustMetrics = [

@@ -27,7 +27,7 @@ import { SiteHeader } from '../../components/site-header';
 const asset = 'https://www.riteshyogaa.com';
 
 export const metadata: Metadata = {
-  title: 'Samsaara Retreats · Rishikesh, Himalayas & Coastal Immersions | Ritesh Yoga',
+  title: 'Samsaara Retreats · Rishikesh, Himalayas & Coastal Immersions | TejYog',
   description:
     'Join intimate Samsaara Retreats across Tapovan Rishikesh, Dharamsala & Goa — boutique nature stays, organic sattvic cuisine, Ayurveda, sound healing, and breathwork.',
 };

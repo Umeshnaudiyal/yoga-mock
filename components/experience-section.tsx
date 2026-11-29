@@ -30,7 +30,7 @@ export function ExperienceSection() {
   };
 
   return (
-    <section id="experience" className="scroll-mt-24 bg-cream px-3 pb-10 pt-2 sm:scroll-mt-28 sm:px-8 sm:pb-16 lg:px-0 lg:pb-20">
+    <section id="experience" className="scroll-mt-24 bg-cream px-3 pb-10 pt-10 sm:scroll-mt-28 sm:px-8 sm:pb-16 sm:pt-14 lg:px-0 lg:pb-20 lg:pt-18">
       <div className="mx-auto w-full max-w-[1920px] lg:w-[92%] 2xl:w-[88%]">
         <Reveal className="mx-auto max-w-2xl text-center">
           <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-sage/20 bg-white/80 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-sage shadow-xs">

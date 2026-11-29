@@ -33,7 +33,7 @@ export default async function CourseDetailPage({ params }: { params: Promise<{ s
 
       <PageHero
         compact
-        eyebrow="Ritesh Yoga residential training"
+        eyebrow="TejYog residential training"
         title={course.name}
         description={course.summary}
         image={course.image}

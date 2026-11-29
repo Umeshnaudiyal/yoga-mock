@@ -21,9 +21,9 @@ import { SiteHeader } from '../../components/site-header';
 const asset = 'https://www.riteshyogaa.com';
 
 export const metadata: Metadata = {
-  title: 'About Ritesh Yoga | Traditional Lineage & Global Online Practice',
+  title: 'About TejYog | Traditional Lineage & Global Online Practice',
   description:
-    'Rooted in Rishikesh and teaching students across 50+ countries. Discover Ritesh Yoga’s lineage, Yoga Alliance credentials, and beginner-friendly philosophy.',
+    'Rooted in Rishikesh and teaching students across 50+ countries. Discover TejYog’s lineage, Yoga Alliance credentials, and beginner-friendly philosophy.',
 };
 
 const impactMetrics = [
@@ -88,7 +88,7 @@ export default function AboutPage() {
 
       <PageHero
         compact
-        eyebrow="About Ritesh Yoga"
+        eyebrow="About TejYog"
         title="Learn with guidance, not pressure."
         description="Authentic Himalayan yoga rooted in Rishikesh, thoughtfully adapted in clear English for international students worldwide."
         image={`${asset}/marketing/student1.webp`}
@@ -124,7 +124,7 @@ export default function AboutPage() {
               align="left"
               eyebrow="The why behind the work"
               title="Yoga should meet you where you are."
-              description="Ritesh Yoga began in Rishikesh with a simple conviction: a great class is never about forcing yourself into extreme shapes. It is about learning to listen to your breath, move intelligently, and step off the mat steadier than you arrived."
+              description="TejYog began in Rishikesh with a simple conviction: a great class is never about forcing yourself into extreme shapes. It is about learning to listen to your breath, move intelligently, and step off the mat steadier than you arrived."
             />
             <p className="mt-4 max-w-xl text-sm leading-6 text-ink/65 sm:mt-5 sm:text-[15px] sm:leading-7">
               Today we guide complete beginners, busy professionals, travelers, and future teachers

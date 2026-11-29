@@ -23,9 +23,9 @@ import { SiteHeader } from '../../components/site-header';
 const asset = 'https://www.riteshyogaa.com';
 
 export const metadata: Metadata = {
-  title: 'Contact Us | Ritesh Yoga',
+  title: 'Contact Us | TejYog',
   description:
-    'Share your goals, experience level, and preferred time to get matched with the right Ritesh Yoga class, private session, teacher training, or retreat.',
+    'Share your goals, experience level, and preferred time to get matched with the right TejYog class, private session, teacher training, or retreat.',
 };
 
 const contactChannels = [

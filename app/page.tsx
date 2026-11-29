@@ -20,11 +20,13 @@ import {
 } from 'lucide-react';
 import { ActionLink } from '../components/action-link';
 import { ExperienceSection } from '../components/experience-section';
+import { FooterMandala } from '../components/footer-enquiry-banner';
 import { HisCraftSection } from '../components/his-craft-section';
+import { MobileHeroVideo } from '../components/mobile-hero-video';
 import { Reveal } from '../components/reveal';
+import { ScrollStorySection } from '../components/scroll-story-section';
 import { SiteFooter } from '../components/site-footer';
 import { SiteHeader } from '../components/site-header';
-import { StatsBar } from '../components/stats-bar';
 import { StoriesSection } from '../components/stories-section';
 import { TeachingStepsSection } from '../components/teaching-steps-section';
 
@@ -101,26 +103,176 @@ export default function Home() {
   const [openFaq, setOpenFaq] = useState(0);
 
   return (
-    <main className="overflow-hidden bg-cream text-ink">
+    <main className="overflow-x-clip bg-cream text-ink">
       <SiteHeader />
-      <section className="relative min-h-[700px] overflow-hidden bg-forest text-white lg:min-h-[820px]">
-        <img src={`${asset}/marketing/hero.webp`} alt="Yoga instructor practicing beside the sea" className="hero-bg-zoom absolute inset-0 h-full w-full object-cover object-center opacity-80" />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(25,43,35,0.78),rgba(25,43,35,0.38)_55%,rgba(25,43,35,0.32))]" />
-        <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(25,43,35,0.74),transparent_40%)]" />
+      <section className="relative overflow-hidden bg-[#182b22] text-white">
+        <MobileHeroVideo />
 
-        <div id="top" className="relative z-10 mx-auto flex w-full max-w-[1920px] px-3.5 pb-20 pt-28 sm:px-8 sm:pb-24 sm:pt-40 lg:w-[92%] lg:px-0 lg:pb-36 lg:pt-44 2xl:w-[88%]">
-          <div className="max-w-2xl">
-            <div className="hero-enter mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.18em] text-sand backdrop-blur-sm"><span className="h-1.5 w-1.5 rounded-full bg-sand" /> Live online yoga for real life</div>
-            <h1 style={{ '--hero-delay': '110ms' } as React.CSSProperties} className="hero-enter font-display text-5xl font-semibold leading-[1.04] tracking-[-0.055em] sm:text-6xl lg:text-[78px]">Come home to <span className="text-sand">yourself.</span></h1>
-            <p style={{ '--hero-delay': '210ms' } as React.CSSProperties} className="hero-enter mt-6 max-w-lg text-[16px] leading-7 text-white/78 sm:text-lg">Live yoga sessions with expert guidance, real-time support, and a practice that meets you exactly where you are.</p>
-            <div style={{ '--hero-delay': '310ms' } as React.CSSProperties} className="hero-enter mt-8 flex flex-col gap-3 sm:flex-row"><ActionLink modal light>Book your free session</ActionLink><a href="#experience" className="group inline-flex items-center justify-center gap-2 rounded-full border border-white/25 px-6 py-3 text-[13px] font-bold uppercase tracking-[0.06em] text-white transition hover:border-white/60 hover:bg-white/10"><Play size={13} fill="currentColor" /> See how it works</a></div>
-            <div style={{ '--hero-delay': '400ms' } as React.CSSProperties} className="hero-enter mt-10 flex flex-wrap items-center gap-3 text-xs text-white/70"><span className="flex -space-x-2">{['dev.webp', 'anjali.webp', '1.webp', '2.webp'].map((image) => <img key={image} src={`${cdn}/testimonials/${image}`} alt="Student" className="h-8 w-8 rounded-full border-2 border-forest object-cover" />)}</span><span><span className="font-bold text-white">1,000+ students</span> have found their flow</span><span className="text-sand">★★★★★</span></div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 hidden bg-[radial-gradient(ellipse_70%_65%_at_18%_28%,rgba(128,155,134,0.22),transparent_68%),radial-gradient(ellipse_55%_60%_at_78%_34%,rgba(226,200,159,0.16),transparent_65%),linear-gradient(155deg,#1d3328_0%,#233b30_52%,#16261f_100%)] lg:block"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 hidden bg-[radial-gradient(rgba(255,255,255,0.03)_1px,transparent_1px)] [background-size:28px_28px] opacity-40 lg:block"
+        />
+
+        <div
+          id="top"
+          className="relative z-10 mx-auto grid min-h-[84svh] w-full max-w-[1920px] grid-cols-1 items-center gap-10 px-4 pb-20 pt-28 sm:px-8 sm:pb-24 sm:pt-36 lg:min-h-0 lg:w-[92%] lg:grid-cols-12 lg:gap-12 lg:px-0 lg:pb-32 lg:pt-36 xl:gap-16 xl:pt-40 2xl:w-[86%]"
+        >
+          <div className="lg:col-span-6 xl:col-span-7">
+            <div className="hero-enter mb-5 inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.07] px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-sand backdrop-blur-sm sm:mb-6">
+              <span className="h-1.5 w-1.5 rounded-full bg-sand" />
+              Live online yoga · Rishikesh lineage
+            </div>
+
+            <h1
+              style={{ '--hero-delay': '110ms' } as React.CSSProperties}
+              className="hero-enter font-display text-[2.75rem] font-semibold leading-[1.03] tracking-[-0.055em] sm:text-6xl lg:text-[66px] xl:text-[78px]"
+            >
+              Come home to <span className="text-sand">yourself.</span>
+            </h1>
+
+            <p
+              style={{ '--hero-delay': '210ms' } as React.CSSProperties}
+              className="hero-enter mt-5 max-w-xl text-[15.5px] leading-7 text-white/78 sm:mt-6 sm:text-[17px] lg:text-lg"
+            >
+              Live yoga sessions with expert guidance, real-time support, and a practice that meets you exactly where you are.
+            </p>
+
+            <div
+              style={{ '--hero-delay': '310ms' } as React.CSSProperties}
+              className="hero-enter mt-8 flex flex-col gap-3 sm:flex-row sm:items-center"
+            >
+              <ActionLink modal light>
+                Book your free session
+              </ActionLink>
+              <a
+                href="#experience"
+                className="group inline-flex items-center justify-center gap-2.5 rounded-full border border-white/25 bg-white/[0.04] px-6 py-3 text-[13px] font-bold uppercase tracking-[0.06em] text-white backdrop-blur-sm transition duration-300 hover:border-sand/60 hover:bg-white/10"
+              >
+                <Play
+                  size={13}
+                  fill="currentColor"
+                  className="text-sand transition-transform duration-300 group-hover:translate-x-0.5"
+                />
+                See how it works
+              </a>
+            </div>
+
+            <div
+              style={{ '--hero-delay': '400ms' } as React.CSSProperties}
+              className="hero-enter mt-8 flex flex-wrap items-center gap-3 text-xs text-white/72 sm:mt-10"
+            >
+              <span className="flex -space-x-2">
+                {['dev.webp', 'anjali.webp', '1.webp', '2.webp'].map((image) => (
+                  <img
+                    key={image}
+                    src={`${cdn}/testimonials/${image}`}
+                    alt="Student"
+                    className="h-8 w-8 rounded-full border-2 border-[#1b3026] object-cover"
+                  />
+                ))}
+              </span>
+              <span>
+                <span className="font-bold text-white">1,000+ students</span> have found their flow
+              </span>
+              <span className="text-sand">★★★★★</span>
+            </div>
+
+            <div
+              style={{ '--hero-delay': '480ms' } as React.CSSProperties}
+              className="hero-enter mt-8 grid max-w-xl grid-cols-3 gap-4 border-t border-white/10 pt-6"
+            >
+              {[
+                { label: 'Yoga Alliance', value: 'Certified lineage' },
+                { label: '1-on-1 & Small Group', value: 'Personal cues' },
+                { label: 'Global Live Access', value: 'All time zones' },
+              ].map((item) => (
+                <div key={item.label} className="min-w-0">
+                  <p className="text-[11px] font-semibold text-white sm:text-xs">{item.label}</p>
+                  <p className="mt-0.5 text-[10px] tracking-[0.04em] text-white/55 sm:text-[11px]">
+                    {item.value}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div
+            style={{ '--hero-delay': '180ms' } as React.CSSProperties}
+            className="hero-enter relative hidden justify-center lg:col-span-6 lg:flex lg:justify-end xl:col-span-5"
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-10 -top-10 text-sand/[0.11] sm:-right-14 sm:-top-14"
+            >
+              <FooterMandala className="h-[310px] w-[310px] sm:h-[390px] sm:w-[390px] xl:h-[440px] xl:w-[440px]" />
+            </div>
+
+            <div className="relative w-full max-w-[350px] rounded-[28px] border border-white/15 bg-white/[0.06] p-2 shadow-[0_32px_90px_rgba(8,18,13,0.48)] backdrop-blur-md sm:max-w-[400px] sm:rounded-[34px] sm:p-2.5 lg:max-w-[420px] xl:max-w-[445px]">
+              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[22px] bg-[#192b22] sm:rounded-[26px]">
+                <img
+                  src="/images/hero-ritesh.webp"
+                  alt="Acharya Ritesh meditating on the peaceful banks of the Ganga in Rishikesh"
+                  className="hero-bg-zoom h-full w-full object-cover object-center"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-[22px] ring-1 ring-inset ring-white/15 sm:rounded-[26px]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#122019]/92 via-[#122019]/42 to-transparent"
+                />
+                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 sm:p-5">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-sand">
+                      Rishikesh · By the Ganga
+                    </p>
+                    <p className="mt-0.5 truncate text-sm font-semibold tracking-[-0.015em] text-white sm:text-[15px]">
+                      Guided by Acharya Ritesh
+                    </p>
+                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/20 bg-black/30 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white/90 backdrop-blur-md">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+                    Live Daily
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-        <div className="absolute bottom-0 left-0 right-0 z-10 h-16 rounded-t-[50%] bg-cream" />
+
+        <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-10 h-12 rounded-t-[50%] bg-cream sm:h-16" />
       </section>
 
-      <StatsBar />
+      <ScrollStorySection />
+
+      <section className="relative isolate flex min-h-[420px] items-center bg-forest px-3 py-12 text-white [clip-path:inset(0)] sm:min-h-[520px] sm:px-8 sm:py-20 lg:min-h-[600px] lg:px-0 lg:py-28">
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
+          <img src={`${asset}/marketing/cta-bg.webp`} alt="" className="h-full w-full object-cover object-center" />
+        </div>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(95deg,rgba(19,35,28,0.84)_0%,rgba(19,35,28,0.52)_48%,rgba(19,35,28,0.12)_100%)]" />
+        <div className="relative z-20 mx-auto w-full max-w-[1920px] lg:w-[92%] 2xl:w-[88%]">
+          <Reveal>
+            <div className="max-w-2xl">
+              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.22em] text-sand">A softer way forward</p>
+              <h2 className="font-display text-4xl font-semibold leading-[1.1] tracking-[-0.045em] sm:text-5xl lg:text-[56px]">Helping you build strength, balance &amp; inner calm.</h2>
+              <p className="mt-6 max-w-xl text-[15px] leading-7 text-white/80">Every journey begins with a single breath. TejYog combines traditional yogic practices with a modern, supportive teaching style to help you improve flexibility, reduce stress, build strength, and cultivate lasting wellness.</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <span className="rounded-full border border-white/20 bg-black/25 px-4 py-2 text-xs text-white/85 backdrop-blur-sm">Mindful movement</span>
+                <span className="rounded-full border border-white/20 bg-black/25 px-4 py-2 text-xs text-white/85 backdrop-blur-sm">Breath-led practice</span>
+                <span className="rounded-full border border-white/20 bg-black/25 px-4 py-2 text-xs text-white/85 backdrop-blur-sm">Real support</span>
+              </div>
+              <div className="mt-8">
+                <ActionLink modal light>Book your free session</ActionLink>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
 
       <ExperienceSection />
 
@@ -174,30 +326,6 @@ export default function Home() {
       <TeachingStepsSection />
 
       <HisCraftSection />
-
-      <section className="relative isolate flex min-h-[420px] items-center bg-forest px-3 py-12 text-white [clip-path:inset(0)] sm:min-h-[520px] sm:px-8 sm:py-20 lg:min-h-[600px] lg:px-0 lg:py-28">
-        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
-          <img src={`${asset}/marketing/cta-bg.webp`} alt="" className="h-full w-full object-cover object-center" />
-        </div>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(95deg,rgba(19,35,28,0.84)_0%,rgba(19,35,28,0.52)_48%,rgba(19,35,28,0.12)_100%)]" />
-        <div className="relative z-20 mx-auto w-full max-w-[1920px] lg:w-[92%] 2xl:w-[88%]">
-          <Reveal>
-            <div className="max-w-2xl">
-              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.22em] text-sand">A softer way forward</p>
-              <h2 className="font-display text-4xl font-semibold leading-[1.1] tracking-[-0.045em] sm:text-5xl lg:text-[56px]">Helping you build strength, balance &amp; inner calm.</h2>
-              <p className="mt-6 max-w-xl text-[15px] leading-7 text-white/80">Every journey begins with a single breath. Ritesh Yoga combines traditional yogic practices with a modern, supportive teaching style to help you improve flexibility, reduce stress, build strength, and cultivate lasting wellness.</p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <span className="rounded-full border border-white/20 bg-black/25 px-4 py-2 text-xs text-white/85 backdrop-blur-sm">Mindful movement</span>
-                <span className="rounded-full border border-white/20 bg-black/25 px-4 py-2 text-xs text-white/85 backdrop-blur-sm">Breath-led practice</span>
-                <span className="rounded-full border border-white/20 bg-black/25 px-4 py-2 text-xs text-white/85 backdrop-blur-sm">Real support</span>
-              </div>
-              <div className="mt-8">
-                <ActionLink modal light>Book your free session</ActionLink>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
 
       <StoriesSection />
 

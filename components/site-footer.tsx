@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Clock3, Heart, Mail, MapPin, Phone } from 'lucide-react';
 import { ActionLink } from './action-link';
+import { BrandWordmark } from './brand-wordmark';
 import { FooterEnquiryBanner, FooterMandala } from './footer-enquiry-banner';
 import { FooterScenery } from './footer-scenery';
 import { Reveal } from './reveal';
@@ -9,11 +10,13 @@ import { FacebookIcon, InstagramIcon, XIcon, YoutubeIcon } from './social-icons'
 const asset = 'https://www.riteshyogaa.com';
 
 const exploreLinks = [
-  ['About Ritesh Yoga', '/about'],
+  ['About TejYog', '/about'],
   ['Programs', '/courses'],
   ['Live Classes', '/classes'],
   ['Teacher Training', '/courses'],
   ['Yoga Guides', '/resources'],
+  ['Member Login', '/login'],
+  ['Dashboard', '/dashboard'],
   ['Contact Us', '/contact'],
 ] as const;
 
@@ -103,15 +106,15 @@ export function SiteFooter({ showBanner = true }: { showBanner?: boolean }) {
           </Reveal>
 
           <Reveal delay={70}>
-            <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-8 sm:mt-10 sm:grid-cols-3 lg:mt-12 lg:grid-cols-12 lg:items-start lg:gap-8">
+            <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-8 sm:mt-10 sm:grid-cols-3 lg:mt-12 lg:grid-cols-12 lg:items-start lg:gap-10">
               <div className="col-span-2 flex flex-col border-b border-white/12 pb-7 sm:col-span-3 lg:col-span-4 lg:border-b-0 lg:pb-0">
-                <div className="flex items-center justify-between gap-3 lg:block">
-                  <Link href="/" className="inline-flex shrink-0 items-center">
-                    <img
-                      src={`${asset}/logo.webp`}
-                      alt="Ritesh Yoga"
-                      className="h-11 w-auto object-contain brightness-0 invert sm:h-12 lg:h-14"
+                <div className="flex items-center justify-between gap-4 lg:block">
+                  <Link href="/" className="group relative inline-flex shrink-0 items-center">
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -inset-4 rounded-full bg-[radial-gradient(circle,rgba(226,200,159,0.16),transparent_68%)] opacity-85 transition-opacity duration-500 group-hover:opacity-100"
                     />
+                    <BrandWordmark light size="lg" className="relative group-hover:scale-[1.02]" />
                   </Link>
 
                   <div className="flex items-center gap-2 lg:hidden">
@@ -120,13 +123,18 @@ export function SiteFooter({ showBanner = true }: { showBanner?: boolean }) {
                         key={label}
                         href={href}
                         aria-label={label}
-                        className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/14 bg-white/[0.07] text-white transition hover:border-white/30 hover:bg-white hover:text-[#153925]"
+                        className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/14 bg-white/[0.07] text-white transition hover:border-sand/50 hover:bg-sand hover:text-[#153925]"
                       >
                         <Icon size={15} />
                       </Link>
                     ))}
                   </div>
                 </div>
+
+                <div
+                  aria-hidden="true"
+                  className="mt-4 hidden h-px w-24 bg-gradient-to-r from-sand/45 via-sand/20 to-transparent lg:block"
+                />
 
                 <p className="mt-4 max-w-md text-[13px] leading-6 text-white/75 sm:text-sm lg:max-w-[320px]">
                   Helping people reconnect with their breath, body and inner peace through mindful
@@ -139,7 +147,7 @@ export function SiteFooter({ showBanner = true }: { showBanner?: boolean }) {
                       key={label}
                       href={href}
                       aria-label={label}
-                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/14 bg-white/[0.07] text-white transition duration-200 hover:-translate-y-0.5 hover:border-white/30 hover:bg-white hover:text-[#153925]"
+                      className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/14 bg-white/[0.07] text-white transition duration-200 hover:-translate-y-0.5 hover:border-sand/50 hover:bg-sand hover:text-[#153925]"
                     >
                       <Icon size={15} />
                     </Link>
@@ -201,7 +209,7 @@ export function SiteFooter({ showBanner = true }: { showBanner?: boolean }) {
 
       <div className="border-t border-white/10 bg-[#0d2317] px-4 py-5 sm:px-8 sm:py-6">
         <div className="mx-auto flex w-full max-w-[1920px] flex-col items-center justify-between gap-3 text-center text-xs text-white/75 sm:flex-row sm:text-left lg:w-[94%] 2xl:w-[90%]">
-          <p className="sm:flex-1">© 2026 Ritesh Yoga. All rights reserved.</p>
+          <p className="sm:flex-1">© 2026 TejYog. All rights reserved.</p>
 
           <div className="flex flex-wrap items-center justify-center gap-2.5 sm:flex-1">
             <Link

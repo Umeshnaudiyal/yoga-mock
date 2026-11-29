@@ -18,8 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { ActionLink } from './action-link';
-
-const logoUrl = 'https://www.riteshyogaa.com/logo.webp';
+import { BrandWordmark } from './brand-wordmark';
 
 const links = [
   { label: 'About', href: '/about', icon: Sparkles },
@@ -67,16 +66,19 @@ export function SiteHeader() {
       >
         <div
           className={`mx-auto flex max-w-[1920px] items-center justify-between transition-all duration-500 ease-out ${isScrolled
-              ? 'w-full px-4 py-2.5 sm:px-6 sm:py-3 lg:w-[96%] lg:px-0 2xl:w-[92%]'
-              : 'w-full px-5 py-4 sm:px-8 sm:py-5 lg:w-[92%] lg:px-0 2xl:w-[86%]'
+              ? 'w-full px-4 py-2 sm:px-6 sm:py-2.5 lg:w-[96%] lg:px-0 2xl:w-[92%]'
+              : 'w-full px-5 py-3.5 sm:px-8 sm:py-4 lg:w-[92%] lg:px-0 2xl:w-[86%]'
             }`}
         >
-          <Link href="/" className="flex shrink-0 items-center" onClick={() => setMenuOpen(false)}>
-            <img
-              src={logoUrl}
-              alt="Ritesh Yoga"
-              className={`w-auto object-contain transition-all duration-500 ease-out ${isScrolled ? 'h-8 sm:h-9 lg:h-10' : 'h-10 sm:h-11 lg:h-12 brightness-0 invert'
-                }`}
+          <Link
+            href="/"
+            className="group flex shrink-0 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sand/60"
+            onClick={() => setMenuOpen(false)}
+          >
+            <BrandWordmark
+              light={!isScrolled}
+              size={isScrolled ? 'sm' : 'md'}
+              className="group-hover:scale-[1.02]"
             />
           </Link>
 
@@ -167,13 +169,13 @@ export function SiteHeader() {
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_18%,rgba(128,155,134,0.14),transparent_55%)]"
         />
 
-        <div className="relative z-10 flex items-center justify-between border-b border-sage/15 px-5 py-4">
+        <div className="relative z-10 flex items-center justify-between border-b border-sage/15 px-5 py-3">
           <Link
             href="/"
             className="flex shrink-0 items-center"
             onClick={() => setMenuOpen(false)}
           >
-            <img src={logoUrl} alt="Ritesh Yoga" className="h-10 w-auto object-contain" />
+            <BrandWordmark size="sm" />
           </Link>
           <button
             type="button"

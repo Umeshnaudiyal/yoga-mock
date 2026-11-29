@@ -19,8 +19,8 @@ export function LoaderCanvas({ fading = false }: { fading?: boolean }) {
     <div
       role="status"
       aria-live="polite"
-      aria-label="Loading Ritesh Yoga"
-      className={`fixed inset-0 z-[120] flex flex-col items-center justify-center overflow-hidden bg-[linear-gradient(155deg,#ebf4ec_0%,#f4f9f4_50%,#e0eee2_100%)] px-5 transition-opacity duration-[420ms] ease-out will-change-[opacity] select-none ${
+      aria-label="Loading TejYog"
+      className={`fixed inset-0 z-[120] flex flex-col items-center justify-center overflow-hidden bg-[linear-gradient(155deg,#ebf4ec_0%,#f4f9f4_50%,#e0eee2_100%)] px-5 transition-opacity duration-[300ms] ease-out will-change-[opacity] select-none ${
         fading ? 'pointer-events-none opacity-0' : 'pointer-events-auto opacity-100'
       }`}
     >
@@ -95,41 +95,18 @@ export function LoaderCanvas({ fading = false }: { fading?: boolean }) {
             </div>
           </div>
 
-          <div className="absolute flex h-16 w-16 items-center justify-center rounded-full border border-sage/20 bg-white shadow-[0_12px_30px_rgba(25,56,42,0.12)] sm:h-[72px] sm:w-[72px]">
-            <svg viewBox="0 0 40 40" className="h-9 w-9 sm:h-10 sm:w-10" aria-hidden="true">
-              <circle cx="20" cy="11.5" r="2.7" fill="#235c3d" />
-              <path
-                d="M 20 15.5 C 22.8 18 24.5 21 23.8 24.2 C 21.8 25.2 18.2 25.2 16.2 24.2 C 15.5 21 17.2 18 20 15.5 Z"
-                fill="#235c3d"
-              />
-              <path
-                d="M 16.5 18 C 12.2 18.8 9.2 22 10.6 25.2 C 12.4 26.8 15.8 26.4 17.8 25.2"
-                fill="none"
-                stroke="#6e9878"
-                strokeWidth="2.1"
-                strokeLinecap="round"
-              />
-              <path
-                d="M 23.5 18 C 27.8 18.8 30.8 22 29.4 25.2 C 27.6 26.8 24.2 26.4 22.2 25.2"
-                fill="none"
-                stroke="#6e9878"
-                strokeWidth="2.1"
-                strokeLinecap="round"
-              />
-              <path
-                d="M 11.5 28.5 C 14.8 31 25.2 31 28.5 28.5"
-                fill="none"
-                stroke="#c9785d"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-              />
-            </svg>
+          <div className="absolute flex h-[74px] w-[74px] items-center justify-center rounded-full border border-sand/30 bg-gradient-to-br from-[#1b3629] to-[#11241b] shadow-[0_14px_34px_rgba(25,56,42,0.22)] sm:h-20 sm:w-20">
+            <img
+              src="/images/logo-mark-light.png"
+              alt="TejYog crest"
+              className="h-12 w-12 object-contain sm:h-13 sm:w-13"
+            />
           </div>
         </div>
 
         <div className="mt-4 flex items-center justify-center gap-2">
           <p className="font-display text-sm font-bold tracking-[-0.015em] text-[#173827] sm:text-[15px]">
-            Ritesh Yoga
+            TejYog
           </p>
           <span className="inline-flex items-center gap-1" aria-hidden="true">
             <span className="animate-dot-wave will-change-transform h-1.5 w-1.5 rounded-full bg-[#235c3d]" />
@@ -191,6 +168,11 @@ export function SiteLoader() {
     }
   }, []);
 
+  const revealPage = useCallback(() => {
+    document.documentElement.dataset.siteLoading = 'false';
+    window.dispatchEvent(new Event(SITE_LOADER_REVEAL_EVENT));
+  }, []);
+
   const scheduleDismiss = useCallback(
     (minDwellMs: number) => {
       if (!isTransitioningRef.current) return;
@@ -202,9 +184,9 @@ export function SiteLoader() {
       }
 
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const effectiveDwell = prefersReducedMotion ? 80 : minDwellMs;
-      const fadeDurationMs = prefersReducedMotion ? 100 : 420;
-      const revealOffsetMs = prefersReducedMotion ? 20 : 120;
+      const effectiveDwell = prefersReducedMotion ? 50 : minDwellMs;
+      const fadeDurationMs = prefersReducedMotion ? 80 : 280;
+      const revealOffsetMs = prefersReducedMotion ? 10 : 60;
       const elapsed = performance.now() - startedAtRef.current;
       const delayBeforeFade = Math.max(0, effectiveDwell - elapsed);
 
@@ -215,18 +197,17 @@ export function SiteLoader() {
           setIsFading(true);
           revealTimerRef.current = window.setTimeout(() => {
             revealTimerRef.current = null;
-            document.documentElement.dataset.siteLoading = 'false';
-            window.dispatchEvent(new Event(SITE_LOADER_REVEAL_EVENT));
+            revealPage();
           }, revealOffsetMs);
           unmountTimerRef.current = window.setTimeout(() => {
             setIsMounted(false);
-            document.documentElement.dataset.siteLoading = 'false';
+            revealPage();
             unmountTimerRef.current = null;
           }, fadeDurationMs);
         });
       }, delayBeforeFade);
     },
-    []
+    [revealPage]
   );
 
   const beginRouteLoader = useCallback(() => {
@@ -238,20 +219,22 @@ export function SiteLoader() {
     setIsFading(false);
 
     failsafeTimerRef.current = window.setTimeout(() => {
-      scheduleDismiss(460);
-    }, 1800);
+      scheduleDismiss(240);
+    }, 750);
   }, [clearAllTimers, scheduleDismiss]);
 
   useEffect(() => {
+    isTransitioningRef.current = true;
     document.documentElement.dataset.siteLoading = 'true';
     startedAtRef.current = performance.now();
 
-    const handleInitialLoad = () => scheduleDismiss(700);
-    failsafeTimerRef.current = window.setTimeout(handleInitialLoad, 1650);
+    const handleInitialLoad = () => scheduleDismiss(320);
+    failsafeTimerRef.current = window.setTimeout(handleInitialLoad, 700);
 
-    if (document.readyState === 'complete') {
+    if (document.readyState !== 'loading') {
       handleInitialLoad();
     } else {
+      document.addEventListener('DOMContentLoaded', handleInitialLoad, { once: true });
       window.addEventListener('load', handleInitialLoad, { once: true });
     }
 
@@ -312,6 +295,7 @@ export function SiteLoader() {
     window.addEventListener('popstate', handlePopState);
 
     return () => {
+      document.removeEventListener('DOMContentLoaded', handleInitialLoad);
       window.removeEventListener('load', handleInitialLoad);
       document.removeEventListener('click', handleDocumentClick, true);
       window.removeEventListener('popstate', handlePopState);
@@ -321,21 +305,44 @@ export function SiteLoader() {
   }, [beginRouteLoader, clearAllTimers, scheduleDismiss]);
 
   useEffect(() => {
-    if (prevPathnameRef.current === pathname) return;
-    prevPathnameRef.current = pathname;
-
-    if (!isTransitioningRef.current) {
-      isTransitioningRef.current = true;
-      startedAtRef.current = performance.now();
-      document.documentElement.dataset.siteLoading = 'true';
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname;
+      if (!isTransitioningRef.current) {
+        isTransitioningRef.current = true;
+        startedAtRef.current = performance.now();
+        document.documentElement.dataset.siteLoading = 'true';
+      }
     }
 
+    if (!isTransitioningRef.current) return;
+
     const routeTimer = window.setTimeout(() => {
-      scheduleDismiss(460);
-    }, 30);
+      scheduleDismiss(240);
+    }, 16);
 
     return () => window.clearTimeout(routeTimer);
   }, [pathname, scheduleDismiss]);
+
+  useEffect(() => {
+    if (!isMounted || isFading) return;
+
+    let unmountWatchdogTimer: number | null = null;
+    const watchdogTimer = window.setTimeout(() => {
+      isTransitioningRef.current = false;
+      setIsFading(true);
+      revealPage();
+      unmountWatchdogTimer = window.setTimeout(() => {
+        setIsMounted(false);
+      }, 280);
+    }, 1400);
+
+    return () => {
+      window.clearTimeout(watchdogTimer);
+      if (unmountWatchdogTimer !== null) {
+        window.clearTimeout(unmountWatchdogTimer);
+      }
+    };
+  }, [isMounted, isFading, revealPage]);
 
   if (!isMounted) return null;
 

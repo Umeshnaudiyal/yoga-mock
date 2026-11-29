@@ -1,6 +1,7 @@
 import './globals.css';
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
+import { AuthProvider } from '../components/auth-provider';
 import { BookingModalProvider } from '../components/booking-modal';
 import { SiteLoader } from '../components/site-loader';
 
@@ -23,7 +24,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'Ritesh Yoga | Find Your Way Back to Yourself',
+  title: 'TejYog | Find Your Way Back to Yourself',
   description:
     'Live online yoga sessions with expert guidance, real-time support, and a practice that meets you where you are.',
 };
@@ -43,7 +44,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </style>
         </noscript>
         <SiteLoader />
-        <BookingModalProvider>{children}</BookingModalProvider>
+        <AuthProvider>
+          <BookingModalProvider>{children}</BookingModalProvider>
+        </AuthProvider>
       </body>
     </html>
   );

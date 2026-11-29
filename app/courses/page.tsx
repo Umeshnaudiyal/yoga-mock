@@ -25,7 +25,7 @@ import { courseItems } from '../../lib/site-data';
 const asset = 'https://www.vinyasayogaashram.com';
 
 export const metadata: Metadata = {
-  title: 'Yoga Teacher Training Courses in Rishikesh | Ritesh Yoga',
+  title: 'Yoga Teacher Training Courses in Rishikesh | TejYog',
   description:
     'Yoga Alliance USA certified 100, 200, 300, and 500-hour residential courses in Rishikesh with private rooms, sattvic meals, and airport pickup support.',
 };
