@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { type MouseEvent, useEffect, useState } from 'react';
 import {
   BookOpen,
   ChevronRight,
@@ -56,6 +56,15 @@ export function SiteHeader() {
 
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
 
+  const handleLogoClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    setMenuOpen(false);
+    if (pathname === '/') {
+      event.preventDefault();
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, left: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+    }
+  };
+
   return (
     <>
       <header
@@ -73,7 +82,7 @@ export function SiteHeader() {
           <Link
             href="/"
             className="group flex shrink-0 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sand/60"
-            onClick={() => setMenuOpen(false)}
+            onClick={handleLogoClick}
           >
             <BrandWordmark
               light={!isScrolled}
@@ -173,7 +182,7 @@ export function SiteHeader() {
           <Link
             href="/"
             className="flex shrink-0 items-center"
-            onClick={() => setMenuOpen(false)}
+            onClick={handleLogoClick}
           >
             <BrandWordmark size="sm" />
           </Link>

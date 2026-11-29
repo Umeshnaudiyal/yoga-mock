@@ -51,6 +51,7 @@ function smoothstep(value: number) {
  */
 export function ScrollStorySection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const stickyStageRef = useRef<HTMLDivElement>(null);
   const leftStageRef = useRef<HTMLDivElement>(null);
   const wordRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const desktopShaftRef = useRef<SVGPathElement>(null);
@@ -79,15 +80,15 @@ export function ScrollStorySection() {
         leftStageRef.current.style.transform = `translate3d(0, ${liftY.toFixed(2)}px, 0)`;
       }
 
-      // Phase 1 (0.06 -> 0.52): word-by-word illumination
+      // Phase 1 (0.04 -> 0.51): crisp sequential word-by-word illumination (~1 word window)
       for (let i = 0; i < totalWords; i += 1) {
         const wordEl = wordRefs.current[i];
         if (!wordEl) continue;
 
-        const start = 0.06 + (i / totalWords) * 0.39;
-        const end = start + 0.075;
+        const start = 0.04 + (i / totalWords) * 0.45;
+        const end = start + 0.02;
         const t = smoothstep((p - start) / (end - start));
-        const opacity = 0.14 + 0.86 * t;
+        const opacity = 0.12 + 0.88 * t;
         wordEl.style.opacity = opacity.toFixed(3);
       }
 
@@ -96,9 +97,9 @@ export function ScrollStorySection() {
         progressBarRef.current.style.transform = `scaleX(${Math.max(0.06, barT).toFixed(3)})`;
       }
 
-      // Phase 2 (0.48 -> 0.68): organic curvy SVG arrow draws from left phrase to image
-      const shaftT = smoothstep((p - 0.48) / 0.15);
-      const headT = smoothstep((p - 0.61) / 0.07);
+      // Phase 2 (0.48 -> 0.72): organic curvy SVG arrow draws from left phrase to image
+      const shaftT = smoothstep((p - 0.48) / 0.17);
+      const headT = smoothstep((p - 0.63) / 0.09);
 
       const updateArrow = (shaft: SVGPathElement | null, head: SVGPathElement | null) => {
         if (shaft) {
@@ -114,20 +115,20 @@ export function ScrollStorySection() {
       updateArrow(desktopShaftRef.current, desktopHeadRef.current);
       updateArrow(mobileShaftRef.current, mobileHeadRef.current);
 
-      // Phase 3 (0.58 -> 0.82): right image & guidance glide smoothly into spotlight before unpinning
-      const cardT = smoothstep((p - 0.58) / 0.22);
+      // Phase 3 (0.64 -> 0.96): right image & guidance finish right as sticky unpins cleanly
+      const cardT = smoothstep((p - 0.64) / 0.28);
       if (rightCardRef.current) {
         const opacity = 0.24 + 0.76 * cardT;
-        const translateY = (1 - cardT) * 18;
+        const translateY = (1 - cardT) * 16;
         const scale = 0.97 + 0.03 * cardT;
         rightCardRef.current.style.opacity = opacity.toFixed(3);
         rightCardRef.current.style.transform = `translate3d(0, ${translateY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
       }
 
-      const copyT = smoothstep((p - 0.64) / 0.19);
+      const copyT = smoothstep((p - 0.72) / 0.24);
       if (rightCopyRef.current) {
         const opacity = 0.22 + 0.78 * copyT;
-        const translateY = (1 - copyT) * 12;
+        const translateY = (1 - copyT) * 10;
         rightCopyRef.current.style.opacity = opacity.toFixed(3);
         rightCopyRef.current.style.transform = `translate3d(0, ${translateY.toFixed(2)}px, 0)`;
       }
@@ -142,12 +143,21 @@ export function ScrollStorySection() {
 
       const rect = sectionEl.getBoundingClientRect();
       const vh = window.innerHeight || 800;
+      const isDesktop = window.innerWidth >= 1024;
 
-      // Short, snappy runway so the sticky reveal feels crisp and releases quickly toward lower sections
-      const startY = vh * 0.38;
-      const scrollableRunway = Math.max(sectionEl.offsetHeight - vh * 0.78, 300);
-      const progress = (startY - rect.top) / scrollableRunway;
-      applyProgress(progress);
+      if (isDesktop && stickyStageRef.current) {
+        // Exact desktop unpin coordinate so completion aligns directly with unpinning (zero dead ticks)
+        const startY = vh * 0.44;
+        const unpinTop = 72 + stickyStageRef.current.offsetHeight - sectionEl.offsetHeight;
+        const span = Math.max(startY - unpinTop, 220);
+        applyProgress((startY - rect.top) / span);
+        return;
+      }
+
+      // Mobile / tablet: no sticky hold, smooth continuous viewport-scroll progress
+      const mobileStartY = vh * 0.78;
+      const mobileSpan = Math.max(vh * 0.64, 340);
+      applyProgress((mobileStartY - rect.top) / mobileSpan);
     };
 
     const schedulePaint = () => {
@@ -180,10 +190,13 @@ export function ScrollStorySection() {
     <section
       ref={sectionRef}
       aria-label="Our guided yoga philosophy"
-      className="relative min-h-[132vh] bg-cream lg:min-h-[142vh]"
+      className="relative bg-cream lg:min-h-[120vh]"
     >
-      {/* Sticky stage tucked cleanly beneath SiteHeader with reduced top padding */}
-      <div className="sticky top-[64px] flex min-h-[calc(100svh-64px)] items-start px-4 pb-4 pt-3 sm:top-[72px] sm:min-h-[calc(100svh-72px)] sm:px-8 sm:pt-5 lg:px-0 lg:pt-6">
+      {/* Natural flow on mobile (zero sticky lag); concise sticky stage on desktop */}
+      <div
+        ref={stickyStageRef}
+        className="relative px-4 pb-10 pt-5 sm:px-8 sm:pb-12 sm:pt-7 lg:sticky lg:top-[72px] lg:flex lg:min-h-[calc(100svh-72px)] lg:items-start lg:px-0 lg:pb-6 lg:pt-6"
+      >
         <div className="mx-auto w-full max-w-[1920px] lg:w-[92%] 2xl:w-[88%]">
           <div className="relative grid items-start gap-4 sm:gap-6 lg:grid-cols-12 lg:items-center lg:gap-10 xl:gap-14">
             {/* Left column: original larger editorial scale + sticky scroll illumination + curvy arrow */}
@@ -204,8 +217,8 @@ export function ScrollStorySection() {
                     ref={(el) => {
                       wordRefs.current[index] = el;
                     }}
-                    style={{ opacity: 0.14 }}
-                    className={`motion-reduce:!opacity-100 ${word.accent ? 'italic text-coral' : 'text-forest'
+                    style={{ opacity: 0.12 }}
+                    className={`transition-opacity duration-150 ease-out motion-reduce:!opacity-100 ${word.accent ? 'italic text-coral' : 'text-forest'
                       }`}
                   >
                     {word.text}

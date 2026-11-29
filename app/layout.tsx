@@ -38,6 +38,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`h-full antialiased ${inter.className} ${inter.variable}`}
     >
       <body className="min-h-full font-sans antialiased">
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "if('scrollRestoration'in history){history.scrollRestoration='manual';}if(!location.hash){window.scrollTo(0,0);}",
+          }}
+        />
         <noscript>
           <style>
             {'html[data-site-loading="true"] .hero-enter{opacity:1!important;transform:none!important;}'}

@@ -235,6 +235,13 @@ export function SiteLoader() {
   }, [clearAllTimers, scheduleDismiss]);
 
   useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    if (!window.location.hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+
     isTransitioningRef.current = true;
     document.documentElement.dataset.siteLoading = 'true';
     startedAtRef.current = performance.now();
