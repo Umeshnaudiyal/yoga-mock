@@ -20,30 +20,38 @@ export function LoaderCanvas({ fading = false }: { fading?: boolean }) {
       role="status"
       aria-live="polite"
       aria-label="Loading TejYog"
-      className={`fixed inset-0 z-[120] flex flex-col items-center justify-center overflow-hidden bg-[linear-gradient(155deg,#ebf4ec_0%,#f4f9f4_50%,#e0eee2_100%)] px-5 transition-opacity duration-[300ms] ease-out will-change-[opacity] select-none ${
+      className={`fixed inset-0 z-[120] grid grid-rows-[1fr_auto_1fr] items-center justify-items-center overflow-hidden bg-[linear-gradient(155deg,#ebf4ec_0%,#f4f9f4_50%,#e0eee2_100%)] px-5 transition-opacity duration-[300ms] ease-out will-change-[opacity] select-none ${
         fading ? 'pointer-events-none opacity-0' : 'pointer-events-auto opacity-100'
       }`}
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(128,170,136,0.22),transparent_56%),radial-gradient(circle_at_18%_20%,rgba(226,200,159,0.2),transparent_48%),radial-gradient(circle_at_84%_82%,rgba(142,211,159,0.22),transparent_48%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(226,200,159,0.28),transparent_42%),radial-gradient(circle_at_50%_50%,rgba(128,170,136,0.26),transparent_62%),radial-gradient(circle_at_18%_20%,rgba(226,200,159,0.22),transparent_48%),radial-gradient(circle_at_84%_82%,rgba(142,211,159,0.24),transparent_48%)]"
       />
 
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[#235c3d]/[0.05]"
-      >
-        <FooterMandala
-          animate={false}
-          className="h-[340px] w-[340px] sm:h-[460px] sm:w-[460px]"
-        />
-      </div>
+      {/* Top balanced spacer row */}
+      <div aria-hidden="true" className="row-start-1" />
 
-      <div className="relative z-10 flex flex-col items-center text-center">
+      {/* Center row: refined lotus mandala aligned cleanly around the spinner medallion */}
+      <div className="relative z-10 row-start-2 flex items-center justify-center">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+        >
+          <div className="relative flex items-center justify-center">
+            <span className="pointer-events-none absolute h-[240px] w-[240px] rounded-full bg-[radial-gradient(circle,rgba(226,200,159,0.20)_0%,rgba(128,170,136,0.14)_44%,transparent_72%)] sm:h-[320px] sm:w-[320px]" />
+            <span className="pointer-events-none absolute h-[210px] w-[210px] rounded-full border border-[#235c3d]/[0.07] sm:h-[268px] sm:w-[268px]" />
+            <FooterMandala
+              animate={false}
+              className="h-[340px] w-[340px] text-[#235c3d]/[0.11] drop-shadow-[0_0_16px_rgba(35,92,61,0.08)] sm:h-[460px] sm:w-[460px]"
+            />
+          </div>
+        </div>
+
         <div className="relative flex h-28 w-28 items-center justify-center sm:h-32 sm:w-32">
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(128,170,136,0.26),transparent_68%)]"
+            className="pointer-events-none absolute -inset-2 rounded-full bg-[radial-gradient(circle,rgba(128,170,136,0.32),transparent_68%)]"
           />
 
           <div className="relative h-24 w-24 sm:h-28 sm:w-28" aria-hidden="true">
@@ -53,7 +61,7 @@ export function LoaderCanvas({ fading = false }: { fading?: boolean }) {
                 cy="60"
                 r="52"
                 fill="none"
-                stroke="rgba(35, 92, 61, 0.12)"
+                stroke="rgba(35, 92, 61, 0.16)"
                 strokeWidth="2.4"
               />
             </svg>
@@ -87,7 +95,7 @@ export function LoaderCanvas({ fading = false }: { fading?: boolean }) {
                   r="45"
                   fill="none"
                   stroke="#6e9878"
-                  strokeWidth="1.6"
+                  strokeWidth="1.8"
                   strokeDasharray="62 220"
                   strokeLinecap="round"
                 />
@@ -95,7 +103,7 @@ export function LoaderCanvas({ fading = false }: { fading?: boolean }) {
             </div>
           </div>
 
-          <div className="absolute flex h-[74px] w-[74px] items-center justify-center rounded-full border border-sand/30 bg-gradient-to-br from-[#1b3629] to-[#11241b] shadow-[0_14px_34px_rgba(25,56,42,0.22)] sm:h-20 sm:w-20">
+          <div className="absolute flex h-[74px] w-[74px] items-center justify-center rounded-full border border-sand/40 bg-gradient-to-br from-[#1b3629] to-[#11241b] shadow-[0_14px_34px_rgba(25,56,42,0.26)] sm:h-20 sm:w-20">
             <img
               src="/images/logo-mark-light.png"
               alt="TejYog crest"
@@ -103,8 +111,11 @@ export function LoaderCanvas({ fading = false }: { fading?: boolean }) {
             />
           </div>
         </div>
+      </div>
 
-        <div className="mt-4 flex items-center justify-center gap-2">
+      {/* Bottom balanced row: crisp label centered beneath the mandala core */}
+      <div className="relative z-10 row-start-3 flex flex-col items-center self-start pt-6 text-center sm:pt-8">
+        <div className="flex items-center justify-center gap-2 rounded-full bg-white/65 px-4 py-1 shadow-[0_6px_20px_rgba(35,92,61,0.08)] backdrop-blur-sm">
           <p className="font-display text-sm font-bold tracking-[-0.015em] text-[#173827] sm:text-[15px]">
             TejYog
           </p>
@@ -115,13 +126,13 @@ export function LoaderCanvas({ fading = false }: { fading?: boolean }) {
           </span>
         </div>
 
-        <p className="mt-1 text-[11px] font-medium tracking-[0.04em] text-[#235c3d]/65 sm:text-xs">
+        <p className="mt-2 text-[11px] font-medium tracking-[0.04em] text-[#235c3d]/80 drop-shadow-[0_1px_6px_rgba(244,249,244,0.9)] sm:text-xs">
           Breathe in calm · Preparing your space
         </p>
 
         <div
           aria-hidden="true"
-          className="mt-4 h-[2.5px] w-28 overflow-hidden rounded-full bg-[#235c3d]/12 sm:w-32"
+          className="mt-3.5 h-[2.5px] w-28 overflow-hidden rounded-full bg-[#235c3d]/15 sm:w-32"
         >
           <div className="animate-shimmer-slide will-change-transform h-full w-14 rounded-full bg-gradient-to-r from-[#80a888] via-[#235c3d] to-[#80a888]" />
         </div>
