@@ -22,6 +22,7 @@ import { ActionLink } from '../components/action-link';
 import { ExperienceSection } from '../components/experience-section';
 import { FooterMandala } from '../components/footer-enquiry-banner';
 import { HisCraftSection } from '../components/his-craft-section';
+import { JournalPreviewSection } from '../components/journal-preview-section';
 import { MobileHeroVideo } from '../components/mobile-hero-video';
 import { Reveal } from '../components/reveal';
 import { ScrollStorySection } from '../components/scroll-story-section';
@@ -252,9 +253,16 @@ export default function Home() {
 
       <section className="relative isolate flex min-h-[420px] items-center bg-forest px-3 py-12 text-white [clip-path:inset(0)] sm:min-h-[520px] sm:px-8 sm:py-20 lg:min-h-[600px] lg:px-0 lg:py-28">
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
-          <img src={`${asset}/marketing/cta-bg.webp`} alt="" className="h-full w-full object-cover object-center" />
+          <img
+            src="/images/strength-ganga-bg.jpg"
+            alt=""
+            className="h-full w-full object-cover object-[68%_center] sm:object-center"
+          />
         </div>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(95deg,rgba(19,35,28,0.84)_0%,rgba(19,35,28,0.52)_48%,rgba(19,35,28,0.12)_100%)]" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(95deg,rgba(19,35,28,0.88)_0%,rgba(19,35,28,0.62)_48%,rgba(19,35,28,0.14)_100%)]"
+        />
         <div className="relative z-20 mx-auto w-full max-w-[1920px] lg:w-[92%] 2xl:w-[88%]">
           <Reveal>
             <div className="max-w-2xl">
@@ -456,6 +464,8 @@ export default function Home() {
           </Reveal>
         </div>
       </section>
+
+      <JournalPreviewSection />
 
       <section id="contact" className="relative overflow-hidden bg-cream px-3 py-12 sm:px-8 sm:py-20 lg:px-10 lg:py-24"><img src={`${asset}/marketing/cta-bg.webp`} alt="Calm yoga practice by the water" className="absolute inset-0 h-full w-full object-cover opacity-25" /><div className="absolute inset-0 bg-cream/60" /><Reveal><div className="relative mx-auto max-w-3xl text-center"><span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white text-sage shadow-md"><Leaf size={23} /></span><p className="mt-6 text-[11px] font-bold uppercase tracking-[0.22em] text-sage">Your yoga journey, made effortless</p><h2 className="mt-4 font-display text-3xl font-semibold leading-[1.08] tracking-[-0.045em] sm:text-5xl lg:text-[58px]">One breath can change the direction of your day.</h2><p className="mx-auto mt-4 max-w-xl text-[15px] leading-6 text-ink/62 sm:mt-5 sm:leading-7">No confusion. No pressure. Just a clear path to a healthier, happier, and more balanced you — guided with care.</p><div className="mt-7 flex flex-col items-center justify-center gap-3 sm:mt-8 sm:flex-row"><ActionLink modal>Book your free session</ActionLink><Link href="/contact" className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-[11px] font-bold uppercase tracking-[0.13em] text-forest transition hover:bg-white">Ask a question <ArrowUpRight size={14} /></Link></div></div></Reveal></section>
 

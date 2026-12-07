@@ -24,6 +24,7 @@ const links = [
   { label: 'About', href: '/about', icon: Sparkles },
   { label: 'Classes', href: '/classes', icon: Users },
   { label: 'Courses', href: '/courses', icon: GraduationCap },
+  { label: 'Journal', href: '/blog', icon: BookOpen },
   { label: 'Stories', href: '/stories', icon: HeartHandshake },
   { label: 'Retreats', href: '/retreats', icon: Mountain },
   { label: 'Resources', href: '/resources', icon: BookOpen },
@@ -31,10 +32,11 @@ const links = [
 ] as const;
 
 /** Site-wide fixed header with scroll-expanding bar and translucent glass mobile sidebar drawer. */
-export function SiteHeader() {
+export function SiteHeader({ solid = false }: { solid?: boolean } = {}) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const useSolidHeader = solid || isScrolled;
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 24);
@@ -68,13 +70,13 @@ export function SiteHeader() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 w-full border-b transition-all duration-500 ease-out ${isScrolled
+        className={`fixed inset-x-0 top-0 z-50 w-full border-b transition-all duration-500 ease-out ${useSolidHeader
             ? 'border-sage/15 bg-white/95 text-ink shadow-[0_8px_28px_rgba(24,43,34,0.08)] backdrop-blur-md'
             : 'border-transparent bg-transparent text-white'
           }`}
       >
         <div
-          className={`mx-auto flex max-w-[1920px] items-center justify-between transition-all duration-500 ease-out ${isScrolled
+          className={`mx-auto flex max-w-[1920px] items-center justify-between transition-all duration-500 ease-out ${useSolidHeader
               ? 'w-full px-4 py-2 sm:px-6 sm:py-2.5 lg:w-[96%] lg:px-0 2xl:w-[92%]'
               : 'w-full px-5 py-3.5 sm:px-8 sm:py-4 lg:w-[92%] lg:px-0 2xl:w-[86%]'
             }`}
@@ -85,15 +87,15 @@ export function SiteHeader() {
             onClick={handleLogoClick}
           >
             <BrandWordmark
-              light={!isScrolled}
-              size={isScrolled ? 'sm' : 'md'}
+              light={!useSolidHeader}
+              size={useSolidHeader ? 'sm' : 'md'}
               className="group-hover:scale-[1.02]"
             />
           </Link>
 
           <nav className="hidden items-center lg:flex">
             <ul
-              className={`flex items-center font-medium transition-all duration-500 ease-out ${isScrolled
+              className={`flex items-center font-medium transition-all duration-500 ease-out ${useSolidHeader
                   ? 'gap-5 text-[13px] xl:gap-6 xl:text-sm'
                   : 'gap-6 text-[13px] xl:gap-8 xl:text-[15px]'
                 }`}
@@ -104,7 +106,7 @@ export function SiteHeader() {
                   <li key={href}>
                     <Link
                       href={href}
-                      className={`relative py-1.5 transition-colors duration-200 ${isScrolled
+                      className={`relative py-1.5 transition-colors duration-200 ${useSolidHeader
                           ? active
                             ? 'font-semibold text-forest'
                             : 'text-ink/75 hover:text-sage'
@@ -116,7 +118,7 @@ export function SiteHeader() {
                       {label}
                       {active && (
                         <span
-                          className={`absolute bottom-0 left-0 h-[2px] w-full rounded-full ${isScrolled ? 'bg-sage' : 'bg-white'
+                          className={`absolute bottom-0 left-0 h-[2px] w-full rounded-full ${useSolidHeader ? 'bg-sage' : 'bg-white'
                             }`}
                         />
                       )}
@@ -128,7 +130,7 @@ export function SiteHeader() {
           </nav>
 
           <div
-            className={`hidden origin-right items-center transition-all duration-500 ease-out lg:flex ${isScrolled ? 'scale-95' : 'scale-100'
+            className={`hidden origin-right items-center transition-all duration-500 ease-out lg:flex ${useSolidHeader ? 'scale-95' : 'scale-100'
               }`}
           >
             <ActionLink modal href="/contact" size="sm">
@@ -138,7 +140,7 @@ export function SiteHeader() {
 
           <button
             type="button"
-            className={`flex h-10 w-10 origin-right items-center justify-center rounded-full border transition-all duration-500 ease-out lg:hidden ${isScrolled
+            className={`flex h-10 w-10 origin-right items-center justify-center rounded-full border transition-all duration-500 ease-out lg:hidden ${useSolidHeader
                 ? 'scale-100 border-sage/20 bg-sage/10 text-forest'
                 : 'scale-105 border-white/25 bg-white/10 text-white'
               }`}

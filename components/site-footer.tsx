@@ -11,6 +11,7 @@ const asset = 'https://www.riteshyogaa.com';
 
 const exploreLinks = [
   ['About TejYog', '/about'],
+  ['Yoga Journal', '/blog'],
   ['Programs', '/courses'],
   ['Live Classes', '/classes'],
   ['Teacher Training', '/courses'],

@@ -13,8 +13,11 @@ import {
   ChevronRight,
   Clock3,
   Compass,
+  FilePlus2,
+  FileText,
   Flower2,
   Home,
+  Images,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -718,6 +721,39 @@ export function DashboardShell({
               );
             })}
           </nav>
+
+          {isStaff && (
+            <div className="mt-4 border-t border-white/10 pt-3">
+              {!collapsed && (
+                <p className="mb-1.5 px-2 text-[9.5px] font-bold uppercase tracking-[0.2em] text-white/40">
+                  Editorial &amp; Media CMS
+                </p>
+              )}
+              <div className="space-y-1">
+                {[
+                  { href: '/dashboard/blogs', label: 'Yoga Blogs', icon: FileText },
+                  { href: '/dashboard/blog/create', label: 'Write New Blog', icon: FilePlus2 },
+                  { href: '/dashboard/media', label: 'Media Gallery', icon: Images },
+                ].map(({ href, label, icon: CmsIcon }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    title={collapsed ? label : undefined}
+                    onClick={() => setSidebarOpen(false)}
+                    className={`group flex items-center rounded-xl text-[13px] font-medium text-white/78 transition-all duration-200 hover:translate-x-0.5 hover:bg-white/[0.08] hover:text-white ${
+                      collapsed ? 'justify-center p-2.5' : 'justify-between gap-2.5 px-3 py-2.5'
+                    }`}
+                  >
+                    <span className={`flex min-w-0 items-center ${collapsed ? '' : 'gap-2.5 pl-1'}`}>
+                      <CmsIcon size={16} className="shrink-0 text-sand/85 group-hover:text-sand" />
+                      {!collapsed && <span className="truncate">{label}</span>}
+                    </span>
+                    {!collapsed && <ArrowUpRight size={13} className="shrink-0 text-white/45" />}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
