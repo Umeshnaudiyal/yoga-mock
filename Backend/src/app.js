@@ -4,6 +4,7 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const cookieParser = require('cookie-parser');
 const env = require('./config/env');
+const { connectDatabase } = require('./config/database');
 const { apiLimiter } = require('./middlewares/rateLimiter.middleware');
 const { errorHandler, notFoundHandler } = require('./middlewares/error.middleware');
 const { UPLOADS_ROOT } = require('./middlewares/upload.middleware');
@@ -44,6 +45,15 @@ app.get('/', (_req, res) => {
     message: 'TejYog Backend API',
     docs: '/api/v1/health',
   });
+});
+
+app.use('/api/v1', async (_req, _res, next) => {
+  try {
+    await connectDatabase();
+    next();
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.use('/api/v1', apiV1Routes);

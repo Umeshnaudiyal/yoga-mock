@@ -3,7 +3,9 @@ const path = require('path');
 const multer = require('multer');
 const ApiError = require('../utils/ApiError');
 
-const UPLOADS_ROOT = path.resolve(__dirname, '../../uploads');
+const UPLOADS_ROOT = process.env.VERCEL
+  ? path.resolve('/tmp', 'uploads')
+  : path.resolve(__dirname, '../../uploads');
 const MAX_MEDIA_FILE_BYTES = 1024 * 1024; // 1 MB max per image upload
 const ALLOWED_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.svg', '.avif']);
 
