@@ -243,7 +243,7 @@ export async function apiRequest<T>(
     });
   } catch {
     throw new Error(
-      'Unable to connect to the TejYog API server (port 5000). Ensure Backend is running.'
+      `Unable to connect to the TejYog API server (${getBackendApiBaseUrl()}).`
     );
   }
 

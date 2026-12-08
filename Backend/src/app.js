@@ -19,10 +19,23 @@ app.use(
     crossOriginResourcePolicy: { policy: 'cross-origin' },
   })
 );
+const ALLOWED_DEFAULT_ORIGINS = new Set([
+  'http://localhost:3000',
+  'https://yoga-mock.vercel.app',
+]);
+
+function isAllowedOrigin(origin) {
+  if (!origin) return true;
+  if (ALLOWED_DEFAULT_ORIGINS.has(origin) || env.frontendUrls.includes(origin)) {
+    return true;
+  }
+  return /^https:\/\/yoga-mock(-[a-z0-9-]+)?\.vercel\.app$/i.test(origin);
+}
+
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || env.frontendUrls.includes(origin)) {
+      if (isAllowedOrigin(origin)) {
         return callback(null, true);
       }
       return callback(new Error(`Origin ${origin} not allowed by CORS`));
@@ -30,6 +43,7 @@ app.use(
     credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'x-internal-auth-secret'],
+    optionsSuccessStatus: 204,
   })
 );
 app.use(express.json({ limit: '2mb' }));
