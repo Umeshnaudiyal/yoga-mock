@@ -1,4 +1,5 @@
 import type { UserRole } from '../types/next-auth';
+import { BACKEND_API_URL } from './constants';
 
 export interface BackendUser {
   id: string;
@@ -191,14 +192,7 @@ export interface ApiEnvelope<T> {
 }
 
 export function getBackendApiBaseUrl(): string {
-  if (typeof window === 'undefined') {
-    return (
-      process.env.BACKEND_API_URL ||
-      process.env.NEXT_PUBLIC_BACKEND_API_URL ||
-      'http://localhost:5000/api/v1'
-    );
-  }
-  return process.env.NEXT_PUBLIC_BACKEND_API_URL || 'http://localhost:5000/api/v1';
+  return BACKEND_API_URL.replace(/\/+$/, '');
 }
 
 export function getBackendOrigin(): string {
