@@ -4,14 +4,19 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
+  Calendar,
   Check,
+  CircleCheck,
+  Clock3,
   Flame,
+  MessageCircle,
   Search,
   SlidersHorizontal,
   Sparkles,
   Tag,
   X,
 } from 'lucide-react';
+import { useBookingModal } from './booking-modal';
 import { resolveMediaUrl } from '../lib/backend-api';
 import {
   COURSE_PACK_OPTIONS,
@@ -22,10 +27,14 @@ import {
 } from '../lib/online-courses-data';
 import { Reveal } from './reveal';
 
-/** Editorial alternating 7/5 & 5/7 Online Courses catalog with pack filters, pricing & discounts. */
+const INITIAL_VISIBLE_COURSES = 4;
+
+/** Alternating left/right showcase Online Courses catalog with pack filters, pricing highlights, and Load More. */
 export function OnlineCoursesClient({ courses }: { courses: OnlineCourse[] }) {
+  const { openBooking } = useBookingModal();
   const [activePack, setActivePack] = useState<CoursePackCategory | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COURSES);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [draftPack, setDraftPack] = useState<CoursePackCategory | 'all'>('all');
   const [draftSearch, setDraftSearch] = useState('');
@@ -52,16 +61,23 @@ export function OnlineCoursesClient({ courses }: { courses: OnlineCourse[] }) {
     });
   }, [activePack, courses, searchQuery]);
 
-  // Group into alternating 7/5 & 5/7 editorial rows
-  const pairedRows = useMemo(() => {
-    const rows: OnlineCourse[][] = [];
-    for (let i = 0; i < filteredCourses.length; i += 2) {
-      rows.push(filteredCourses.slice(i, i + 2));
-    }
-    return rows;
-  }, [filteredCourses]);
+  const displayedCourses = useMemo(
+    () => filteredCourses.slice(0, visibleCount),
+    [filteredCourses, visibleCount]
+  );
 
+  const remainingCount = Math.max(0, filteredCourses.length - displayedCourses.length);
   const activeFilterCount = (activePack !== 'all' ? 1 : 0) + (searchQuery.trim() ? 1 : 0);
+
+  const selectPack = (pack: CoursePackCategory | 'all') => {
+    setActivePack(pack);
+    setVisibleCount(INITIAL_VISIBLE_COURSES);
+  };
+
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    setVisibleCount(INITIAL_VISIBLE_COURSES);
+  };
 
   const openMobileFilters = () => {
     setDraftPack(activePack);
@@ -72,6 +88,7 @@ export function OnlineCoursesClient({ courses }: { courses: OnlineCourse[] }) {
   const applyMobileFilters = () => {
     setActivePack(draftPack);
     setSearchQuery(draftSearch);
+    setVisibleCount(INITIAL_VISIBLE_COURSES);
     setMobileFilterOpen(false);
   };
 
@@ -80,40 +97,40 @@ export function OnlineCoursesClient({ courses }: { courses: OnlineCourse[] }) {
     setSearchQuery('');
     setDraftPack('all');
     setDraftSearch('');
+    setVisibleCount(INITIAL_VISIBLE_COURSES);
     setMobileFilterOpen(false);
   };
 
   return (
-    <section className="bg-[#eee9dd] px-3 pb-14 pt-16 sm:px-8 sm:pb-20 sm:pt-20 lg:px-0 lg:pt-22">
+    <section className="bg-cream px-3 pb-16 pt-18 sm:px-8 sm:pb-22 sm:pt-22 lg:px-0 lg:pt-24">
       <div className="mx-auto w-full max-w-[1920px] lg:w-[92%] 2xl:w-[88%]">
-        {/* Compact Editorial Index Header matching reference */}
-        <div className="flex flex-col gap-3 border-b border-ink/12 pb-3.5 sm:flex-row sm:items-end sm:justify-between sm:pb-4">
+        {/* Editorial Page Title + Search Header */}
+        <div className="flex flex-col gap-3 border-b border-sage/20 pb-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-forest">
-              Live Online Cohorts · Trending Worldwide
+            <p className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-sage">
+              Live Online Cohorts · Rishikesh Lineage
             </p>
             <h1 className="mt-1 font-display text-2xl font-bold leading-tight tracking-[-0.03em] text-ink sm:text-4xl lg:text-[42px]">
               Online Yoga Courses &amp; Workshops
             </h1>
           </div>
 
-          {/* Desktop Search Inline on Right */}
           <div className="hidden items-center gap-2 md:flex">
             <label className="relative flex w-64 items-center">
               <Search size={14} className="pointer-events-none absolute left-3 text-ink/45" />
               <input
                 type="search"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder="Search packs, pranayama..."
-                className="w-full rounded-md border border-ink/15 bg-white/80 py-2 pl-9 pr-3 text-xs text-ink outline-none transition placeholder:text-ink/45 focus:border-forest focus:bg-white"
+                className="w-full rounded-lg border border-sage/25 bg-white py-2 pl-9 pr-3 text-xs text-ink outline-none transition placeholder:text-ink/45 focus:border-forest"
               />
             </label>
             {activeFilterCount > 0 && (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="rounded-md border border-ink/15 bg-white/80 px-3 py-2 text-xs font-semibold text-ink/75 transition hover:border-coral hover:text-coral"
+                className="rounded-lg border border-sage/25 bg-white px-3 py-2 text-xs font-semibold text-ink/75 transition hover:border-coral hover:text-coral"
               >
                 Reset
               </button>
@@ -126,7 +143,7 @@ export function OnlineCoursesClient({ courses }: { courses: OnlineCourse[] }) {
           <button
             type="button"
             onClick={openMobileFilters}
-            className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-ink/15 bg-white px-3.5 py-2.5 text-xs font-bold text-ink shadow-2xs"
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-sage/25 bg-white px-3.5 py-2.5 text-xs font-bold text-ink shadow-2xs"
           >
             <SlidersHorizontal size={14} className="text-forest" />
             <span>Filter Packs</span>
@@ -142,22 +159,22 @@ export function OnlineCoursesClient({ courses }: { courses: OnlineCourse[] }) {
             <input
               type="search"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => handleSearchChange(e.target.value)}
               placeholder="Search live courses..."
-              className="w-full rounded-lg border border-ink/15 bg-white py-2 pl-9 pr-3 text-base text-ink outline-none placeholder:text-ink/45 focus:border-forest"
+              className="w-full rounded-lg border border-sage/25 bg-white py-2 pl-9 pr-3 text-base text-ink outline-none placeholder:text-ink/45 focus:border-forest"
             />
           </label>
         </div>
 
-        {/* Desktop Rectangular Pack Filter Strip (md+) */}
+        {/* Desktop Pack Sub-Category Filter Strip (md+) */}
         <div className="mt-4 hidden flex-wrap items-center gap-2 md:flex">
           <button
             type="button"
-            onClick={() => setActivePack('all')}
-            className={`rounded-[4px] border px-3 py-1.5 text-[11px] font-semibold tracking-wide transition ${
+            onClick={() => selectPack('all')}
+            className={`rounded-md border px-3.5 py-1.5 text-xs font-semibold transition ${
               activePack === 'all'
-                ? 'border-ink bg-ink text-white'
-                : 'border-ink/15 bg-white/60 text-ink/75 hover:border-ink/40 hover:bg-white'
+                ? 'border-forest bg-forest text-white shadow-2xs'
+                : 'border-sage/25 bg-white text-ink/75 hover:border-forest/40 hover:text-forest'
             }`}
           >
             All Programs ({courses.length})
@@ -169,11 +186,11 @@ export function OnlineCoursesClient({ courses }: { courses: OnlineCourse[] }) {
               <button
                 key={pack.value}
                 type="button"
-                onClick={() => setActivePack(pack.value)}
-                className={`rounded-[4px] border px-3 py-1.5 text-[11px] font-semibold tracking-wide transition ${
+                onClick={() => selectPack(pack.value)}
+                className={`rounded-md border px-3.5 py-1.5 text-xs font-semibold transition ${
                   activePack === pack.value
-                    ? 'border-ink bg-ink text-white'
-                    : 'border-ink/15 bg-white/60 text-ink/75 hover:border-ink/40 hover:bg-white'
+                    ? 'border-forest bg-forest text-white shadow-2xs'
+                    : 'border-sage/25 bg-white text-ink/75 hover:border-forest/40 hover:text-forest'
                 }`}
               >
                 {pack.shortLabel} ({count})
@@ -182,10 +199,10 @@ export function OnlineCoursesClient({ courses }: { courses: OnlineCourse[] }) {
           })}
         </div>
 
-        {/* Alternating 7/5 & 5/7 Asymmetric Editorial Course Rows */}
-        {filteredCourses.length === 0 ? (
-          <div className="mt-10 rounded-xl border border-ink/15 bg-white/60 p-12 text-center">
-            <Sparkles size={26} className="mx-auto text-forest" />
+        {/* Alternating Feature-Row Showcase List */}
+        {displayedCourses.length === 0 ? (
+          <div className="mt-10 rounded-2xl border border-sage/20 bg-white p-12 text-center shadow-2xs">
+            <Sparkles size={26} className="mx-auto text-sage" />
             <h2 className="mt-3 font-display text-xl font-bold text-ink">
               No online courses match this filter
             </h2>
@@ -195,124 +212,299 @@ export function OnlineCoursesClient({ courses }: { courses: OnlineCourse[] }) {
             <button
               type="button"
               onClick={resetFilters}
-              className="mt-4 rounded-md bg-forest px-5 py-2 text-xs font-bold uppercase tracking-[0.14em] text-white"
+              className="mt-4 rounded-lg bg-forest px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-white"
             >
               Show All Courses
             </button>
           </div>
         ) : (
-          <div className="mt-6 space-y-10 sm:mt-7 sm:space-y-12">
-            {pairedRows.map((row, rowIdx) => {
-              const evenRow = rowIdx % 2 === 0;
-              return (
-                <div
-                  key={`course-row-${rowIdx}`}
-                  className="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-12 md:gap-y-12"
-                >
-                  {row.map((course, colIdx) => {
-                    const globalIdx = rowIdx * 2 + colIdx;
-                    const isWide =
-                      row.length === 1 ? true : evenRow ? colIdx === 0 : colIdx === 1;
-                    const colSpanClass = isWide ? 'md:col-span-7' : 'md:col-span-5';
-                    const mobileAspect = globalIdx % 2 === 0 ? 'aspect-[16/10]' : 'aspect-[4/3]';
-                    const packMeta = getPackMeta(course.packCategory);
-                    const hasDiscount =
-                      course.originalPrice > course.price && course.discountPercent > 0;
-                    const savingsAmount = Math.max(0, course.originalPrice - course.price);
+          <>
+            {/* Compact Mobile List Cards (< md) */}
+            <div className="mt-5 flex flex-col gap-3.5 md:hidden">
+              {displayedCourses.map((course) => {
+                const packMeta = getPackMeta(course.packCategory);
+                const hasDiscount =
+                  course.originalPrice > course.price && course.discountPercent > 0;
+                const savingsAmount = Math.max(0, course.originalPrice - course.price);
 
-                    return (
-                      <Reveal
-                        key={course.id || course.slug}
-                        delay={colIdx * 70}
-                        className={colSpanClass}
-                      >
-                        <article className="group flex flex-col">
-                          {/* Clean Framed Thumbnail with Subtle Top Corner Badges */}
-                          <Link
-                            href={`/online-courses/${course.slug}`}
-                            className="relative block w-full overflow-hidden rounded-xl border border-ink/15 bg-[#dfdad0]"
-                          >
-                            <img
-                              src={resolveMediaUrl(course.thumbnail, '/images/hero-ritesh.webp')}
-                              alt={course.title}
-                              loading="lazy"
-                              decoding="async"
-                              className={`w-full object-cover object-center transition duration-500 group-hover:scale-[1.025] md:aspect-auto ${mobileAspect} sm:h-[300px] lg:h-[340px]`}
-                            />
+                return (
+                  <article
+                    key={`mobile-${course.id || course.slug}`}
+                    className="rounded-xl border border-sage/20 bg-white p-3 shadow-[0_8px_22px_rgba(24,43,34,0.06)]"
+                  >
+                    <Link
+                      href={`/online-courses/${course.slug}`}
+                      className="flex items-stretch gap-3"
+                    >
+                      <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-lg bg-[#ebe5d5]">
+                        <img
+                          src={resolveMediaUrl(course.thumbnail, '/images/hero-ritesh.webp')}
+                          alt={course.title}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover object-center"
+                        />
+                        {hasDiscount && (
+                          <span className="absolute left-1.5 top-1.5 rounded bg-emerald-600 px-1.5 py-0.5 text-[9px] font-extrabold text-white shadow-2xs">
+                            {course.discountPercent}% OFF
+                          </span>
+                        )}
+                      </div>
 
+                      <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="rounded bg-sage-pale px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-forest">
+                              {packMeta.shortLabel}
+                            </span>
                             {course.isTrending && (
-                              <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded bg-coral px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white shadow-sm">
+                              <span className="inline-flex items-center gap-0.5 rounded bg-coral px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
+                                <Flame size={8} />
+                                Trending
+                              </span>
+                            )}
+                          </div>
+
+                          <h2 className="mt-1 line-clamp-2 font-display text-[14.5px] font-bold leading-snug text-ink">
+                            {course.title}
+                          </h2>
+                        </div>
+
+                        <div className="space-y-0.5 text-[10.5px] text-ink/60">
+                          <p className="flex items-center gap-1 truncate">
+                            <Clock3 size={10} className="shrink-0 text-coral" />
+                            <span className="truncate">{course.durationLabel}</span>
+                          </p>
+                          <p className="flex items-center gap-1 truncate">
+                            <Calendar size={10} className="shrink-0 text-sage" />
+                            <span className="truncate">{course.scheduleLabel}</span>
+                          </p>
+                        </div>
+                      </div>
+                    </Link>
+
+                    <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-sage/15 pt-2.5">
+                      <div>
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="font-display text-lg font-extrabold text-forest">
+                            {formatCoursePrice(course.price, course.currency)}
+                          </span>
+                          {hasDiscount && (
+                            <span className="text-[11px] font-medium text-ink/45 line-through">
+                              {formatCoursePrice(course.originalPrice, course.currency)}
+                            </span>
+                          )}
+                        </div>
+                        {hasDiscount && (
+                          <p className="text-[10px] font-bold text-emerald-700">
+                            Save {formatCoursePrice(savingsAmount, course.currency)}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openBooking()}
+                          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#c9785d]/45 bg-white px-2.5 py-2 text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#b55e43] transition duration-200 hover:bg-[#c9785d] hover:text-white active:scale-95"
+                        >
+                          <MessageCircle size={11} />
+                          <span>Enquire</span>
+                        </button>
+
+                        <Link
+                          href={`/online-courses/${course.slug}`}
+                          className="group/btn relative inline-flex shrink-0 items-center gap-1 overflow-hidden rounded-lg bg-gradient-to-r from-[#1d352a] to-[#14251d] px-3 py-2 text-[10.5px] font-bold uppercase tracking-[0.1em] text-white shadow-[0_6px_16px_rgba(24,43,34,0.2)] transition duration-200 active:scale-95"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover/btn:translate-x-[320%]"
+                          />
+                          <span className="relative">View Details</span>
+                          <ArrowRight size={11} className="relative" />
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            {/* Desktop Alternating Feature-Row Showcase List (md+) */}
+            <div className="mt-10 hidden space-y-16 md:block lg:space-y-20">
+              {displayedCourses.map((course, idx) => {
+                const reverse = idx % 2 === 1;
+                const packMeta = getPackMeta(course.packCategory);
+                const hasDiscount =
+                  course.originalPrice > course.price && course.discountPercent > 0;
+                const savingsAmount = Math.max(0, course.originalPrice - course.price);
+
+                return (
+                  <article
+                    key={course.id || course.slug}
+                    className={`grid items-center gap-7 sm:gap-10 lg:grid-cols-2 lg:gap-16 xl:gap-20 ${
+                      reverse ? 'lg:[&>div:first-child]:order-2' : ''
+                    }`}
+                  >
+                    {/* Framed Course Photo */}
+                    <Reveal>
+                      <Link
+                        href={`/online-courses/${course.slug}`}
+                        className="group relative block"
+                      >
+                        <div
+                          aria-hidden="true"
+                          className="absolute -inset-2 hidden rounded-2xl border border-sage/20 sm:-inset-3 sm:block sm:rounded-[28px]"
+                        />
+                        <div className="relative overflow-hidden rounded-xl bg-[#ebe5d5] shadow-[0_20px_50px_rgba(36,56,44,0.14)] sm:rounded-2xl">
+                          <img
+                            src={resolveMediaUrl(course.thumbnail, '/images/hero-ritesh.webp')}
+                            alt={course.title}
+                            loading="lazy"
+                            decoding="async"
+                            className="aspect-[1.5] w-full object-cover object-center transition duration-500 group-hover:scale-[1.03]"
+                          />
+                          <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
+                            <span className="rounded-md bg-[#16271f]/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-sand">
+                              {packMeta.badge}
+                            </span>
+                            {course.isTrending && (
+                              <span className="inline-flex items-center gap-1 rounded-md bg-coral px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white shadow-sm">
                                 <Flame size={10} />
                                 Trending
                               </span>
                             )}
-
-                            {hasDiscount && (
-                              <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded bg-emerald-600 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.1em] text-white shadow-sm">
-                                <Tag size={10} />
-                                {course.discountPercent}% OFF
-                              </span>
-                            )}
-                          </Link>
-
-                          {/* Clean Editorial Copy & Highlighted Amount Directly Below Image */}
-                          <div className="mt-3.5 sm:mt-4">
-                            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold tracking-wide text-forest">
-                              <span className="uppercase">{packMeta.badge}</span>
-                              <span className="text-ink/30">·</span>
-                              <span className="text-ink/60">{course.durationLabel}</span>
-                              <span className="text-ink/30">·</span>
-                              <span className="text-ink/60">{course.level}</span>
-                            </p>
-
-                            <h2 className="mt-1.5 font-display text-xl font-bold leading-snug tracking-[-0.025em] text-ink sm:text-[24px]">
-                              <Link
-                                href={`/online-courses/${course.slug}`}
-                                className="transition hover:text-forest"
-                              >
-                                {course.title}
-                              </Link>
-                            </h2>
-
-                            <p className="mt-1.5 line-clamp-2 text-[13.5px] leading-relaxed text-ink/68 sm:text-sm">
-                              {course.summary || course.subtitle}
-                            </p>
-
-                            {/* Highlighted Price + Discount Savings + CTA */}
-                            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 border-t border-ink/12 pt-3">
-                              <div className="flex flex-wrap items-baseline gap-2">
-                                <span className="font-display text-2xl font-extrabold tracking-tight text-forest">
-                                  {formatCoursePrice(course.price, course.currency)}
-                                </span>
-                                {hasDiscount && (
-                                  <>
-                                    <span className="text-xs font-semibold text-ink/45 line-through">
-                                      {formatCoursePrice(course.originalPrice, course.currency)}
-                                    </span>
-                                    <span className="rounded bg-emerald-700/10 px-2 py-0.5 text-[10.5px] font-bold text-emerald-800">
-                                      Save {formatCoursePrice(savingsAmount, course.currency)}
-                                    </span>
-                                  </>
-                                )}
-                              </div>
-
-                              <Link
-                                href={`/online-courses/${course.slug}`}
-                                className="inline-flex items-center gap-1.5 rounded-md bg-forest px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-white transition hover:bg-[#16271f]"
-                              >
-                                <span>View Program</span>
-                                <ArrowRight size={13} />
-                              </Link>
-                            </div>
                           </div>
-                        </article>
-                      </Reveal>
-                    );
-                  })}
-                </div>
-              );
-            })}
-          </div>
+
+                          {hasDiscount && (
+                            <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-white shadow-sm">
+                              <Tag size={10} />
+                              {course.discountPercent}% OFF
+                            </span>
+                          )}
+                        </div>
+                      </Link>
+                    </Reveal>
+
+                    {/* Structured Editorial Course Copy, Checklist & Highlighted Pricing */}
+                    <Reveal delay={90}>
+                      <div>
+                        <p className="mb-2.5 flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-sage">
+                          <span>{packMeta.label}</span>
+                          <span className="text-ink/25">·</span>
+                          <span className="text-forest">{course.level}</span>
+                        </p>
+
+                        <h2 className="font-display text-2xl font-bold leading-[1.12] tracking-[-0.035em] text-ink sm:text-4xl lg:text-[40px]">
+                          <Link
+                            href={`/online-courses/${course.slug}`}
+                            className="transition hover:text-forest"
+                          >
+                            {course.title}
+                          </Link>
+                        </h2>
+
+                        <p className="mt-3.5 max-w-xl text-[14.5px] leading-6 text-ink/70 sm:mt-4 sm:text-[15.5px] sm:leading-7">
+                          {course.summary || course.subtitle}
+                        </p>
+
+                        <div className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs font-semibold text-ink/70">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Clock3 size={13} className="text-coral" />
+                            {course.durationLabel}
+                          </span>
+                          <span className="inline-flex items-center gap-1.5">
+                            <Calendar size={13} className="text-sage" />
+                            {course.scheduleLabel}
+                          </span>
+                        </div>
+
+                        {course.highlights.length > 0 && (
+                          <ul className="mt-4 space-y-2 sm:mt-5">
+                            {course.highlights.slice(0, 4).map((check) => (
+                              <li
+                                key={check}
+                                className="flex items-center gap-2.5 text-xs font-medium text-ink/75 sm:text-sm"
+                              >
+                                <CircleCheck size={15} className="shrink-0 text-sage" />
+                                <span>{check}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+
+                        {/* Highlighted Amount + CTA Row */}
+                        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-sage/20 pt-5">
+                          <div>
+                            <div className="flex items-baseline gap-2.5">
+                              <span className="font-display text-3xl font-extrabold tracking-tight text-forest">
+                                {formatCoursePrice(course.price, course.currency)}
+                              </span>
+                              {hasDiscount && (
+                                <span className="text-sm font-semibold text-ink/45 line-through">
+                                  {formatCoursePrice(course.originalPrice, course.currency)}
+                                </span>
+                              )}
+                            </div>
+                            {hasDiscount && (
+                              <p className="mt-0.5 text-xs font-bold text-emerald-700">
+                                Save {formatCoursePrice(savingsAmount, course.currency)} on this batch
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <button
+                              type="button"
+                              onClick={() => openBooking()}
+                              className="group/enq inline-flex items-center gap-2 rounded-xl border border-[#c9785d]/45 bg-white px-5 py-3 text-xs font-bold uppercase tracking-[0.12em] text-[#b55e43] shadow-2xs transition duration-300 hover:-translate-y-0.5 hover:border-[#c9785d] hover:bg-[#c9785d] hover:text-white hover:shadow-[0_10px_24px_rgba(201,120,93,0.26)] active:translate-y-0"
+                            >
+                              <MessageCircle
+                                size={14}
+                                className="transition-transform duration-300 group-hover/enq:scale-110"
+                              />
+                              <span>Enquire Now</span>
+                            </button>
+
+                            <Link
+                              href={`/online-courses/${course.slug}`}
+                              className="group/btn relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#1d352a] via-[#192f25] to-[#13241c] px-6 py-3 text-xs font-extrabold uppercase tracking-[0.14em] text-white shadow-[0_12px_28px_rgba(24,43,34,0.24)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_rgba(24,43,34,0.32)] active:translate-y-0"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out group-hover/btn:translate-x-[320%]"
+                              />
+                              <span className="relative">View Details</span>
+                              <ArrowRight
+                                size={14}
+                                className="relative transition-transform duration-300 group-hover/btn:translate-x-1"
+                              />
+                            </Link>
+                          </div>
+                        </div>
+                      </div>
+                    </Reveal>
+                  </article>
+                );
+              })}
+            </div>
+
+            {/* Load More Button After 4 Courses */}
+            {remainingCount > 0 && (
+              <div className="mt-12 flex justify-center border-t border-sage/20 pt-8">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((cur) => cur + 4)}
+                  className="inline-flex items-center gap-2.5 rounded-lg border border-forest/25 bg-white px-7 py-3.5 text-xs font-bold uppercase tracking-[0.15em] text-forest shadow-sm transition hover:bg-forest hover:text-white"
+                >
+                  <span>Load More Courses</span>
+                  <span className="rounded bg-sage-pale px-2 py-0.5 font-mono text-[11px] text-forest">
+                    +{remainingCount}
+                  </span>
+                </button>
+              </div>
+            )}
+          </>
         )}
       </div>
 

@@ -498,9 +498,7 @@ export function HomeBookGallerySection() {
           <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
             <div className="inline-flex items-center gap-2 rounded-full border border-sage/30 bg-white/90 px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-forest shadow-2xs">
               <span className="h-1.5 w-1.5 rounded-full bg-coral" />
-              <span>
-                Chapter {String(activeIdx + 1).padStart(2, '0')} {'//'} Sacred Chronicle
-              </span>
+              <span>Rishikesh Sanctuary · Visual Chronicle</span>
             </div>
 
             <h2 className="mt-3 font-display text-2xl font-semibold leading-[1.15] tracking-[-0.03em] text-ink sm:text-3xl">
@@ -531,9 +529,7 @@ export function HomeBookGallerySection() {
               <div>
                 <div className="inline-flex items-center gap-2 rounded-md border border-sage/30 bg-white/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-forest shadow-2xs">
                   <BookOpen size={12} className="text-coral" />
-                  <span>
-                    Chapter {String(activeIdx + 1).padStart(2, '0')} · Living Yoga Archive
-                  </span>
+                  <span>Vedant Yogkulam · Living Yoga Archive</span>
                 </div>
 
                 <h2 className="mt-4 font-display text-3xl font-bold leading-[1.08] tracking-[-0.035em] text-ink xl:text-[42px]">

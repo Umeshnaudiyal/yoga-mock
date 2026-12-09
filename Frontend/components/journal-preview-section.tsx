@@ -33,7 +33,7 @@ export function JournalPreviewSection() {
   if (posts.length === 0) return null;
 
   return (
-    <section id="journal" className="bg-cream px-3 py-12 sm:px-8 sm:py-20 lg:px-0 lg:py-24">
+    <section id="journal" className="bg-cream px-3 py-8 sm:px-6 sm:py-10 lg:px-0 lg:py-12">
       <div className="mx-auto w-full max-w-[1920px] lg:w-[92%] 2xl:w-[88%]">
         <Reveal>
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
@@ -63,7 +63,7 @@ export function JournalPreviewSection() {
           </div>
         </Reveal>
 
-        <div className="mt-8 grid gap-5 sm:mt-10 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid gap-5 sm:mt-7 sm:grid-cols-2 lg:grid-cols-3">
           {posts.map((post, idx) => (
             <Reveal key={post.id} delay={idx * 90}>
               <BlogArticleCard blog={post} />
