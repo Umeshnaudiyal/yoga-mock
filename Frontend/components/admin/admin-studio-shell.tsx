@@ -10,6 +10,7 @@ import {
   ChevronRight,
   FilePlus2,
   FileText,
+  GraduationCap,
   Home,
   Images,
   LayoutDashboard,
@@ -47,6 +48,7 @@ export function AdminStudioShell({
     { href: '/dashboard', label: 'Dashboard Overview', icon: LayoutDashboard, exact: true },
     { href: '/dashboard/blogs', label: 'Yoga Blogs', icon: FileText, exact: false },
     { href: '/dashboard/blog/create', label: 'Write New Blog', icon: FilePlus2, exact: false },
+    { href: '/dashboard/courses', label: 'Online Courses', icon: GraduationCap, exact: false },
     { href: '/dashboard/media', label: 'Media Gallery', icon: Images, exact: false },
   ];
 

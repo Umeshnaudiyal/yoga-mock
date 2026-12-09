@@ -7,6 +7,7 @@ const Media = require('../modules/media/media.model');
 const Blog = require('../modules/blogs/blog.model');
 const BlogCategory = require('../modules/blogs/blogCategory.model');
 const { DEFAULT_YOGA_CATEGORIES } = require('../modules/blogs/blog.service');
+const { Course } = require('../modules/courses/course.model');
 
 const DEMO_BOOKINGS = [
   {
@@ -529,6 +530,194 @@ async function ensureSeedData() {
 
     await Blog.insertMany(docsToCreate);
     console.log(`[Seed] Created ${docsToCreate.length} yoga blog posts referencing Media gallery`);
+  }
+
+  const courseCount = await Course.countDocuments({});
+  if (courseCount === 0) {
+    await Course.insertMany([
+      {
+        title: 'Daily Live Hatha & Pranayama Membership',
+        slug: 'daily-live-hatha-pranayama-monthly',
+        subtitle: 'Consistent morning & evening live guidance from Rishikesh',
+        summary:
+          'Build a sustainable daily sadhana with live posture alignment, breathwork, and guided relaxation six days a week.',
+        description:
+          'Designed for working professionals and dedicated beginners, this monthly live membership brings authentic Rishikesh Hatha yoga straight to your home. Every class blends joint mobilization, foundational strength, safe prop progression, and soothing Nadi Shodhana pranayama.',
+        packCategory: 'monthly',
+        level: 'All Levels',
+        format: 'Live Online Cohort · Zoom + Replay',
+        durationLabel: '1 Month · 24 Live Sessions',
+        scheduleLabel: 'Mon – Sat · 06:30 AM & 07:00 PM IST',
+        currency: 'INR',
+        price: 2499,
+        originalPrice: 3999,
+        thumbnail: '/images/hero-ritesh.webp',
+        instructorName: 'Acharya Ritesh',
+        highlights: [
+          '24 live interactive Zoom sessions every month',
+          'Real-time posture & breathing corrections',
+          'Flexible morning & evening batch switching',
+          'Full HD class replay library for 30 days',
+        ],
+        curriculum: [
+          { step: 'Week 1', title: 'Foundation & Breath Rhythm', details: 'Pawanmuktasana series, diaphragmatic breathing, and safe spinal lengthening.' },
+          { step: 'Week 2', title: 'Standing Stability & Core', details: 'Surya Namaskar refinement, Virabhadrasana alignment, and pelvic awareness.' },
+          { step: 'Week 3', title: 'Heart Opening & Balance', details: 'Thoracic mobility, bridge progressions, and focused drishti practice.' },
+          { step: 'Week 4', title: 'Integration & Deep Stillness', details: 'Longer holds, Nadi Shodhana cadence, and guided Yoga Nidra.' },
+        ],
+        isTrending: true,
+        isFeatured: true,
+        status: 'published',
+        sortOrder: 1,
+        seoTitle: 'Monthly Live Online Hatha Yoga Classes | Vedant Yogkulam',
+        seoDescription: 'Join daily live online Hatha yoga and pranayama sessions from Rishikesh. Monthly membership with replays and personal posture corrections.',
+      },
+      {
+        title: '90-Day Holistic Transformation Program',
+        slug: '90-day-holistic-yoga-transformation',
+        subtitle: 'Complete 3-month paid immersion for strength, flexibility & mental calm',
+        summary:
+          'Commit to three structured months of progressive Hatha alignment, prop mastery, pranayama deepening, and weekly teacher check-ins.',
+        description:
+          'Our flagship 3-month online program gives your body and nervous system the continuity required for real, lasting change. Across 72 live sessions, you move systematically from foundational mobility to confident intermediate postures without strain.',
+        packCategory: 'three-month',
+        level: 'All Levels',
+        format: 'Live Cohort · Personal Progress Tracking',
+        durationLabel: '3 Months · 72 Live Sessions',
+        scheduleLabel: 'Mon – Sat · 06:30 AM / 08:00 AM / 07:00 PM IST',
+        currency: 'INR',
+        price: 5999,
+        originalPrice: 9999,
+        thumbnail: '/images/practice-balance.jpg',
+        instructorName: 'Acharya Ritesh',
+        highlights: [
+          'Save 40% over monthly enrollment',
+          '72 live classes + bi-weekly 1-on-1 alignment check-in',
+          'WhatsApp direct guidance with senior teachers',
+          'Structured flexibility, back-care & stress protocol',
+        ],
+        curriculum: [
+          { step: 'Month 1', title: 'Joint Reset & Structural Balance', details: 'Release stiff hips, hamstrings, and desk-bound shoulders with intelligent prop work.' },
+          { step: 'Month 2', title: 'Core Integration & Stamina', details: 'Build effortless core engagement, safe arm balances, and classical Surya Namaskar.' },
+          { step: 'Month 3', title: 'Pranayama & Self-Practice Mastery', details: 'Refine retention ratios, meditation posture, and an independent home routine.' },
+        ],
+        isTrending: true,
+        isFeatured: true,
+        status: 'published',
+        sortOrder: 2,
+        seoTitle: '3 Months Paid Online Yoga Transformation Course | Vedant Yogkulam',
+        seoDescription: '90-day guided online Hatha yoga & pranayama program from Rishikesh. Save 40% with 3-month cohort enrollment.',
+      },
+      {
+        title: 'Spine Reset & Breathwork Weekend Intensive',
+        slug: 'spine-reset-breathwork-3-day-workshop',
+        subtitle: 'Reclaim upright posture and release chronic neck & lower-back tension',
+        summary:
+          'A focused 3-day live online workshop designed to decompress your spine, open tight shoulders, and calm an overworked nervous system.',
+        description:
+          'Spend three concentrated sessions unlearning years of desk-slouching and shallow chest breathing. Using simple home props like wooden blocks, bolsters, and a strap, you will experience measurable spinal relief in just one weekend.',
+        packCategory: 'workshop-3d',
+        level: 'Beginner',
+        format: 'Intensive Online Workshop · Live + 14-Day Replay',
+        durationLabel: '3 Days · 90 Mins Daily',
+        scheduleLabel: 'Fri – Sun · 07:30 AM IST',
+        currency: 'INR',
+        price: 799,
+        originalPrice: 1499,
+        thumbnail: '/images/strength-ganga-bg.jpg',
+        instructorName: 'Acharya Ritesh',
+        highlights: [
+          '3 live 90-minute posture clinics',
+          'Instant desk-worker spinal decompression sequence',
+          'PDF illustrated home routine guide included',
+        ],
+        curriculum: [
+          { step: 'Day 1', title: 'Cervical & Shoulder Release', details: 'Open frozen upper-back muscles and restore natural scapular glide.' },
+          { step: 'Day 2', title: 'Lumbar Decompression & Core Support', details: 'Safe pelvic tilts, deep psoas release, and gentle supine twists.' },
+          { step: 'Day 3', title: 'Breath & 15-Min Daily Reset', details: 'Take home a repeatable 15-minute routine anchored in Nadi Shodhana.' },
+        ],
+        isTrending: false,
+        isFeatured: false,
+        status: 'published',
+        sortOrder: 3,
+        seoTitle: '3-Day Spine Reset & Breathwork Online Yoga Workshop | Vedant Yogkulam',
+        seoDescription: 'Join our 3-day live online workshop for posture correction, neck/back relief, and pranayama.',
+      },
+      {
+        title: 'Arm Balances & Wooden Block Mechanics',
+        slug: 'arm-balances-block-mechanics-5-day-workshop',
+        subtitle: 'Master Crow, Mayurasana foundations & wrist longevity safely',
+        summary:
+          'Five days of focused biomechanics showing how cork and wooden blocks unlock effortless hand-balancing without wrist pain.',
+        description:
+          'Whether you struggle to lift both feet off the mat or want cleaner control entering Mayurasana and Bakasana, this 5-day workshop breaks down center-of-gravity mechanics, finger rooting, and shoulder protraction step by step.',
+        packCategory: 'workshop-5d',
+        level: 'Intermediate',
+        format: 'Skill-Focused Live Workshop · Zoom',
+        durationLabel: '5 Days · 75 Mins Daily',
+        scheduleLabel: 'Mon – Fri · 06:00 PM IST',
+        currency: 'INR',
+        price: 1299,
+        originalPrice: 2199,
+        thumbnail: '/images/practice-balance.jpg',
+        instructorName: 'Acharya Ritesh',
+        highlights: [
+          'Complete wrist warm-up & conditioning protocol',
+          'Block-assisted progressions for every body type',
+          'Personal form feedback during live Q&A',
+        ],
+        curriculum: [
+          { step: 'Day 1', title: 'Wrist Architecture & Hasta Bandha', details: 'Load-bearing mechanics and finger engagement to prevent soreness.' },
+          { step: 'Day 2', title: 'Core Compression on Blocks', details: 'Build lift-off strength using elevated block drills.' },
+          { step: 'Day 3', title: 'Bakasana & Kakasana Entries', details: 'Shift weight smoothly over the base with zero fear.' },
+          { step: 'Day 4', title: 'Peacock & Side Transitions', details: 'Elbow placement, breath control, and counter-stretches.' },
+          { step: 'Day 5', title: 'Flow Integration', details: 'Connect foundational transitions into a mindful sequence.' },
+        ],
+        isTrending: true,
+        isFeatured: false,
+        status: 'published',
+        sortOrder: 4,
+        seoTitle: '5-Day Online Arm Balance & Yoga Props Workshop | Vedant Yogkulam',
+        seoDescription: 'Learn safe arm balance progressions with wooden blocks in this 5-day live online workshop.',
+      },
+      {
+        title: '7-Day Rishikesh Pranayama & Dhyana Sadhana',
+        slug: 'rishikesh-pranayama-dhyana-7-day-workshop',
+        subtitle: 'Seven mornings of authentic breath purification, bandhas & guided stillness',
+        summary:
+          'Immerse yourself for one full week in classical yogic breathwork, subtle pranic awareness, and seated meditation from Rishikesh.',
+        description:
+          'Rooted directly in traditional Himalayan texts, this 7-day intensive systematically introduces Kapalabhati, Nadi Shodhana, Bhramari, Ujjayi, and subtle kumbhaka ratios alongside steady seated posture ergonomics.',
+        packCategory: 'workshop-7d',
+        level: 'All Levels',
+        format: '7-Day Live Morning Sadhana · Replay Included',
+        durationLabel: '7 Days · 60 Mins Morning',
+        scheduleLabel: 'Daily · 06:00 AM IST',
+        currency: 'INR',
+        price: 1699,
+        originalPrice: 2999,
+        thumbnail: '/images/hero-mobile-poster.jpg',
+        instructorName: 'Acharya Ritesh',
+        highlights: [
+          '7 consecutive guided morning sadhana sessions',
+          'Step-by-step pranayama ratios & contraindications',
+          'Digital certificate of completion & audio tracks',
+        ],
+        curriculum: [
+          { step: 'Days 1–2', title: 'Seated Ergonomics & Deepening Breath', details: 'Stabilize Sukhasana/Siddhasana and expand diaphragmatic capacity.' },
+          { step: 'Days 3–4', title: 'Purification & Balancing', details: 'Nadi Shodhana ratios, Kapalabhati rhythm, and vagal tone.' },
+          { step: 'Days 5–6', title: 'Subtle Bandhas & Sound Resonance', details: 'Mula Bandha awareness, Bhramari vibrations, and inward focus.' },
+          { step: 'Day 7', title: 'Silent Dhyana & Lifetime Sadhana Plan', details: 'Establish a personalized 20-minute morning ritual.' },
+        ],
+        isTrending: false,
+        isFeatured: true,
+        status: 'published',
+        sortOrder: 5,
+        seoTitle: '7-Day Online Pranayama & Meditation Workshop | Vedant Yogkulam',
+        seoDescription: '7-day live online Rishikesh pranayama and meditation immersion. Build a calm daily breathwork habit.',
+      },
+    ]);
+    console.log('[Seed] Created 5 online yoga course packs & workshops');
   }
 }
 

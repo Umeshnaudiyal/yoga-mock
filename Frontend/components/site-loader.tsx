@@ -195,9 +195,9 @@ export function SiteLoader() {
       }
 
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const effectiveDwell = prefersReducedMotion ? 50 : minDwellMs;
-      const fadeDurationMs = prefersReducedMotion ? 80 : 280;
-      const revealOffsetMs = prefersReducedMotion ? 10 : 60;
+      const effectiveDwell = prefersReducedMotion ? 40 : minDwellMs;
+      const fadeDurationMs = prefersReducedMotion ? 60 : 200;
+      const revealOffsetMs = prefersReducedMotion ? 10 : 40;
       const elapsed = performance.now() - startedAtRef.current;
       const delayBeforeFade = Math.max(0, effectiveDwell - elapsed);
 
@@ -229,9 +229,11 @@ export function SiteLoader() {
     setIsMounted(true);
     setIsFading(false);
 
+    // Wait for actual route change instead of dismissing early onto the old page;
+    // only recover after a generous safety window if navigation stalls.
     failsafeTimerRef.current = window.setTimeout(() => {
-      scheduleDismiss(240);
-    }, 750);
+      scheduleDismiss(120);
+    }, 6000);
   }, [clearAllTimers, scheduleDismiss]);
 
   useEffect(() => {
@@ -246,8 +248,8 @@ export function SiteLoader() {
     document.documentElement.dataset.siteLoading = 'true';
     startedAtRef.current = performance.now();
 
-    const handleInitialLoad = () => scheduleDismiss(320);
-    failsafeTimerRef.current = window.setTimeout(handleInitialLoad, 700);
+    const handleInitialLoad = () => scheduleDismiss(200);
+    failsafeTimerRef.current = window.setTimeout(handleInitialLoad, 500);
 
     if (document.readyState !== 'loading') {
       handleInitialLoad();
@@ -330,15 +332,13 @@ export function SiteLoader() {
         startedAtRef.current = performance.now();
         document.documentElement.dataset.siteLoading = 'true';
       }
+
+      const routeTimer = window.setTimeout(() => {
+        scheduleDismiss(120);
+      }, 16);
+
+      return () => window.clearTimeout(routeTimer);
     }
-
-    if (!isTransitioningRef.current) return;
-
-    const routeTimer = window.setTimeout(() => {
-      scheduleDismiss(240);
-    }, 16);
-
-    return () => window.clearTimeout(routeTimer);
   }, [pathname, scheduleDismiss]);
 
   useEffect(() => {
@@ -351,8 +351,8 @@ export function SiteLoader() {
       revealPage();
       unmountWatchdogTimer = window.setTimeout(() => {
         setIsMounted(false);
-      }, 280);
-    }, 1400);
+      }, 220);
+    }, 6500);
 
     return () => {
       window.clearTimeout(watchdogTimer);

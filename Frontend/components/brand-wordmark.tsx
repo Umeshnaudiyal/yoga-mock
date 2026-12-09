@@ -1,4 +1,4 @@
-/** Studio brand logo rendering the extracted transparent Tejendra Yoga emblem and wordmark cleanly on light or dark surfaces. */
+/** Studio brand logo rendering the transparent Vedant Yogkulam emblem and wordmark cleanly on light or dark surfaces. */
 export function BrandWordmark({
   light = false,
   size = 'md',
@@ -14,7 +14,7 @@ export function BrandWordmark({
     return (
       <img
         src="/images/logo-mark-light.png"
-        alt="TejYog — Tejendra Yoga"
+        alt="Vedant Yogkulam"
         className={`h-9 w-9 shrink-0 object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.28)] ${className}`}
       />
     );
@@ -32,12 +32,11 @@ export function BrandWordmark({
   return (
     <img
       src={light ? '/images/logo-light.png' : '/images/logo-dark.png'}
-      alt="TejYog — Tejendra Yoga"
-      className={`${heightClass} w-auto shrink-0 object-contain transition-transform duration-300 ${
-        light
-          ? 'drop-shadow-[0_4px_14px_rgba(6,16,11,0.35)]'
-          : 'drop-shadow-[0_2px_6px_rgba(24,43,34,0.08)]'
-      } ${className}`}
+      alt="Vedant Yogkulam"
+      width={674}
+      height={399}
+      decoding="sync"
+      className={`${heightClass} w-auto shrink-0 object-contain transition-transform duration-300 [image-rendering:-webkit-optimize-contrast] ${className}`}
     />
   );
 }

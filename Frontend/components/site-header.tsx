@@ -5,11 +5,14 @@ import { usePathname } from 'next/navigation';
 import { type MouseEvent, useEffect, useState } from 'react';
 import {
   BookOpen,
+  ChevronDown,
   ChevronRight,
   Clock3,
+  Flame,
   Flower2,
   GraduationCap,
   HeartHandshake,
+  Laptop,
   Menu,
   MessageCircle,
   Mountain,
@@ -35,6 +38,7 @@ const links = [
 export function SiteHeader({ solid = false }: { solid?: boolean } = {}) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [coursesMenuOpen, setCoursesMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const useSolidHeader = solid || isScrolled;
 
@@ -101,6 +105,102 @@ export function SiteHeader({ solid = false }: { solid?: boolean } = {}) {
                 }`}
             >
               {links.map(({ label, href }) => {
+                if (href === '/courses') {
+                  const coursesActive =
+                    pathname.startsWith('/courses') || pathname.startsWith('/online-courses');
+                  return (
+                    <li
+                      key={href}
+                      className="relative"
+                      onMouseEnter={() => setCoursesMenuOpen(true)}
+                      onMouseLeave={() => setCoursesMenuOpen(false)}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setCoursesMenuOpen((v) => !v)}
+                        aria-expanded={coursesMenuOpen}
+                        className={`relative inline-flex items-center gap-1 py-1.5 transition-colors duration-200 ${
+                          useSolidHeader
+                            ? coursesActive
+                              ? 'font-semibold text-forest'
+                              : 'text-ink/75 hover:text-sage'
+                            : coursesActive
+                              ? 'font-semibold text-white'
+                              : 'text-white/90 hover:text-white'
+                        }`}
+                      >
+                        <span>Courses</span>
+                        <ChevronDown
+                          size={13}
+                          className={`transition-transform duration-200 ${
+                            coursesMenuOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                        {coursesActive && (
+                          <span
+                            className={`absolute bottom-0 left-0 h-[2px] w-full rounded-full ${
+                              useSolidHeader ? 'bg-sage' : 'bg-white'
+                            }`}
+                          />
+                        )}
+                      </button>
+
+                      {/* Professional Two-Tab Courses Dropdown */}
+                      <div
+                        className={`absolute left-1/2 top-full z-50 w-[360px] -translate-x-1/2 pt-3 transition-all duration-200 ${
+                          coursesMenuOpen
+                            ? 'pointer-events-auto translate-y-0 opacity-100'
+                            : 'pointer-events-none -translate-y-1.5 opacity-0'
+                        }`}
+                      >
+                        <div className="overflow-hidden rounded-xl border border-sage/20 bg-white p-2 text-ink shadow-[0_24px_60px_rgba(24,43,34,0.18)] ring-1 ring-black/5">
+                          <Link
+                            href="/online-courses"
+                            onClick={() => setCoursesMenuOpen(false)}
+                            className="group flex items-start gap-3 rounded-lg bg-[#f6f9f6] p-3 transition hover:bg-forest hover:text-white"
+                          >
+                            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-forest text-sand transition group-hover:bg-white/15">
+                              <Laptop size={17} />
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="flex items-center justify-between gap-2">
+                                <span className="font-display text-sm font-bold">
+                                  Online Courses
+                                </span>
+                                <span className="inline-flex items-center gap-1 rounded bg-coral px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-white">
+                                  <Flame size={9} />
+                                  Trending
+                                </span>
+                              </span>
+                              <span className="mt-1 block text-[11.5px] leading-snug text-ink/65 group-hover:text-white/80">
+                                Monthly packs, 3-month immersion &amp; 3/5/7-day live workshops
+                              </span>
+                            </span>
+                          </Link>
+
+                          <Link
+                            href="/courses"
+                            onClick={() => setCoursesMenuOpen(false)}
+                            className="group mt-1.5 flex items-start gap-3 rounded-lg p-3 transition hover:bg-sage-pale/70"
+                          >
+                            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sage/20 bg-white text-forest">
+                              <Mountain size={17} />
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block font-display text-sm font-bold text-ink">
+                                Offline Courses
+                              </span>
+                              <span className="mt-0.5 block text-[11.5px] leading-snug text-ink/60">
+                                Rishikesh residential ashram YTT (100H, 200H, 300H &amp; 500H)
+                              </span>
+                            </span>
+                          </Link>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                }
+
                 const active = isActive(href);
                 return (
                   <li key={href}>
@@ -204,6 +304,46 @@ export function SiteHeader({ solid = false }: { solid?: boolean } = {}) {
           </p>
           <ul className="space-y-1.5">
             {links.map(({ label, href, icon: Icon }) => {
+              if (href === '/courses') {
+                return (
+                  <li key={href} className="space-y-1">
+                    <Link
+                      href="/online-courses"
+                      onClick={() => setMenuOpen(false)}
+                      className={`group flex items-center gap-3 rounded-xl px-3 py-3 text-[15px] transition-colors duration-150 ${
+                        pathname.startsWith('/online-courses')
+                          ? 'border border-sage/25 bg-sage-pale/80 font-bold text-forest shadow-2xs'
+                          : 'text-ink/85 hover:bg-white/65 hover:text-forest'
+                      }`}
+                    >
+                      <span className="h-5 w-[3px] shrink-0 rounded-full bg-coral" />
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-forest text-sand">
+                        <Laptop size={16} strokeWidth={1.9} />
+                      </span>
+                      <span className="flex-1 truncate font-semibold">Online Courses</span>
+                      <span className="rounded bg-coral px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-white">
+                        Trending
+                      </span>
+                    </Link>
+                    <Link
+                      href="/courses"
+                      onClick={() => setMenuOpen(false)}
+                      className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 pl-6 text-[14px] transition-colors duration-150 ${
+                        pathname === '/courses'
+                          ? 'border border-sage/25 bg-sage-pale/80 font-bold text-forest shadow-2xs'
+                          : 'text-ink/75 hover:bg-white/65 hover:text-forest'
+                      }`}
+                    >
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sage/12 text-sage">
+                        <Mountain size={15} strokeWidth={1.9} />
+                      </span>
+                      <span className="flex-1 truncate">Offline Courses (Ashram)</span>
+                      <ChevronRight size={14} className="shrink-0 text-ink/30" />
+                    </Link>
+                  </li>
+                );
+              }
+
               const active = isActive(href);
               return (
                 <li key={href}>

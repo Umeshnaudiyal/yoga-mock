@@ -68,9 +68,13 @@ export function ScrollStorySection() {
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let rafId = 0;
+    let lastProgress = -1;
+    const lastWordOpacity: string[] = [];
 
     const applyProgress = (rawProgress: number) => {
       const p = reducedMotion ? 1 : clamp01(rawProgress);
+      if (Math.abs(p - lastProgress) < 0.001) return;
+      lastProgress = p;
       const totalWords = STATEMENT_WORDS.length;
 
       // Subtle upward settle for the left editorial block as scroll enters (0 -> 0.16)
@@ -88,8 +92,11 @@ export function ScrollStorySection() {
         const start = 0.04 + (i / totalWords) * 0.45;
         const end = start + 0.02;
         const t = smoothstep((p - start) / (end - start));
-        const opacity = 0.12 + 0.88 * t;
-        wordEl.style.opacity = opacity.toFixed(3);
+        const nextOpacity = (0.12 + 0.88 * t).toFixed(2);
+        if (lastWordOpacity[i] !== nextOpacity) {
+          lastWordOpacity[i] = nextOpacity;
+          wordEl.style.opacity = nextOpacity;
+        }
       }
 
       if (progressBarRef.current) {

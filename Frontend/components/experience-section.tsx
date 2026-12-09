@@ -1,17 +1,40 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { ArrowRight, Play, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { Reveal } from './reveal';
 
 const YOUTUBE_VIDEO_ID = 'LqXZ628YNj4';
 const YOUTUBE_EMBED_SRC = `https://www.youtube.com/embed/${YOUTUBE_VIDEO_ID}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&loop=1&playlist=${YOUTUBE_VIDEO_ID}&enablejsapi=1`;
+const YOUTUBE_POSTER_SRC = `https://i.ytimg.com/vi/${YOUTUBE_VIDEO_ID}/hqdefault.jpg`;
 
 /** Auto-playing YouTube practice preview framed in a studio showcase card with mute controls. */
 export function ExperienceSection() {
+  const containerRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isMuted, setIsMuted] = useState(true);
+  const [shouldLoadVideo, setShouldLoadVideo] = useState(
+    () => typeof window !== 'undefined' && !('IntersectionObserver' in window)
+  );
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || shouldLoadVideo || !('IntersectionObserver' in window)) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoadVideo(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '260px 0px' }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shouldLoadVideo]);
 
   const toggleMute = () => {
     const frameWindow = iframeRef.current?.contentWindow;
@@ -50,17 +73,43 @@ export function ExperienceSection() {
             aria-hidden="true"
             className="pointer-events-none absolute -inset-2 hidden rounded-2xl border border-sage/15 bg-white/40 sm:-inset-4 sm:block sm:rounded-[28px]"
           />
-          <div className="relative overflow-hidden rounded-xl border border-sage/20 bg-white shadow-[0_24px_70px_rgba(35,59,48,0.14)] sm:rounded-2xl">
+          <div
+            ref={containerRef}
+            className="relative overflow-hidden rounded-xl border border-sage/20 bg-white shadow-[0_24px_70px_rgba(35,59,48,0.14)] sm:rounded-2xl"
+          >
             <div className="relative aspect-video w-full bg-forest">
-              <iframe
-                ref={iframeRef}
-                src={YOUTUBE_EMBED_SRC}
-                title="Guided yoga practice preview"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-                className="h-full w-full border-0"
-              />
+              {shouldLoadVideo ? (
+                <iframe
+                  ref={iframeRef}
+                  src={YOUTUBE_EMBED_SRC}
+                  title="Guided yoga practice preview"
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                  className="h-full w-full border-0"
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShouldLoadVideo(true)}
+                  aria-label="Load guided yoga practice video"
+                  className="group relative h-full w-full overflow-hidden text-left"
+                >
+                  <img
+                    src={YOUTUBE_POSTER_SRC}
+                    alt="Guided yoga practice preview"
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover opacity-85 transition duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/25">
+                    <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-forest shadow-xl transition group-hover:scale-110">
+                      <Play size={24} fill="currentColor" className="ml-0.5" />
+                    </span>
+                  </span>
+                </button>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-sage/15 bg-white px-4 py-3.5 sm:px-6 sm:py-4">

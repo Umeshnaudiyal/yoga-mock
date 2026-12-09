@@ -1,0 +1,230 @@
+'use client';
+
+import { type FormEvent, useState } from 'react';
+import { Check, CheckCircle2, Loader2, ShieldCheck, Sparkles, Tag } from 'lucide-react';
+import { apiRequest } from '../lib/backend-api';
+import { formatCoursePrice, getPackMeta, type OnlineCourse } from '../lib/online-courses-data';
+
+/** Highlighted pricing + instant seat enrollment widget wired into studio bookings API. */
+export function CourseEnrollCard({ course }: { course: OnlineCourse }) {
+  const packMeta = getPackMeta(course.packCategory);
+  const hasDiscount = course.originalPrice > course.price && course.discountPercent > 0;
+  const savingsAmount = Math.max(0, course.originalPrice - course.price);
+
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [preferredTiming, setPreferredTiming] = useState(course.scheduleLabel || 'Morning Batch · 6:30 AM IST');
+  const [note, setNote] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleEnrollSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!fullName.trim() || !email.trim()) {
+      setError('Please enter your name and email address.');
+      return;
+    }
+
+    setSubmitting(true);
+    setError(null);
+    try {
+      await apiRequest('/bookings', {
+        method: 'POST',
+        body: {
+          fullName: fullName.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          programInterest: `${course.title} (${packMeta.badge} · ${formatCoursePrice(course.price, course.currency)})`,
+          preferredLocation: 'Live Online Cohort',
+          preferredTiming,
+          query:
+            note.trim() ||
+            `Enrolling in ${course.title} (${formatCoursePrice(course.price, course.currency)}).`,
+        },
+      });
+      setSubmitted(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to submit enrollment request.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="overflow-hidden rounded-2xl border border-sage/25 bg-white shadow-[0_24px_60px_rgba(24,43,34,0.12)]">
+      {/* Highlighted Pricing Header */}
+      <div className="bg-gradient-to-br from-[#1b3328] via-[#213d30] to-[#14251d] p-5 text-white sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="rounded-md bg-white/12 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-sand">
+            {packMeta.badge}
+          </span>
+          {hasDiscount && (
+            <span className="inline-flex items-center gap-1 rounded-md bg-coral px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-white shadow-sm">
+              <Tag size={10} />
+              Save {course.discountPercent}%
+            </span>
+          )}
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-baseline gap-3">
+          <span className="font-display text-4xl font-extrabold tracking-tight text-white">
+            {formatCoursePrice(course.price, course.currency)}
+          </span>
+          {hasDiscount && (
+            <span className="text-base font-medium text-white/50 line-through">
+              {formatCoursePrice(course.originalPrice, course.currency)}
+            </span>
+          )}
+        </div>
+
+        {hasDiscount ? (
+          <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
+            <Sparkles size={12} />
+            You save {formatCoursePrice(savingsAmount, course.currency)} on this cohort
+          </p>
+        ) : (
+          <p className="mt-1.5 text-xs text-white/70">Includes live Zoom access &amp; class replays</p>
+        )}
+      </div>
+
+      {/* Enrollment Form */}
+      <div className="p-5 sm:p-6">
+        {submitted ? (
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-center">
+            <CheckCircle2 size={32} className="mx-auto text-emerald-700" />
+            <h3 className="mt-2.5 font-display text-lg font-bold text-forest">
+              Seat Request Received
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-ink/75">
+              Namaste {fullName.split(' ')[0]}! Our Rishikesh team will reach out via email &amp;
+              WhatsApp shortly with your joining link and payment confirmation for{' '}
+              <span className="font-semibold text-forest">{course.title}</span>.
+            </p>
+          </div>
+        ) : (
+          <form onSubmit={handleEnrollSubmit} className="space-y-3.5">
+            <div>
+              <h3 className="font-display text-base font-bold text-ink">
+                Reserve Your Live Seat
+              </h3>
+              <p className="mt-0.5 text-xs text-ink/60">
+                Get batch link, schedule &amp; fee details directly
+              </p>
+            </div>
+
+            {error && (
+              <p className="rounded-lg border border-coral/30 bg-coral/10 px-3 py-2 text-xs font-medium text-coral">
+                {error}
+              </p>
+            )}
+
+            <label className="block space-y-1">
+              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink/70">
+                Full Name *
+              </span>
+              <input
+                type="text"
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Your full name"
+                className="w-full rounded-lg border border-sage/25 bg-[#faf8f4] px-3.5 py-2.5 text-base text-ink outline-none focus:border-forest focus:bg-white sm:text-sm"
+              />
+            </label>
+
+            <label className="block space-y-1">
+              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink/70">
+                Email Address *
+              </span>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full rounded-lg border border-sage/25 bg-[#faf8f4] px-3.5 py-2.5 text-base text-ink outline-none focus:border-forest focus:bg-white sm:text-sm"
+              />
+            </label>
+
+            <label className="block space-y-1">
+              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink/70">
+                WhatsApp / Phone
+              </span>
+              <input
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+91 98..."
+                className="w-full rounded-lg border border-sage/25 bg-[#faf8f4] px-3.5 py-2.5 text-base text-ink outline-none focus:border-forest focus:bg-white sm:text-sm"
+              />
+            </label>
+
+            <label className="block space-y-1">
+              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink/70">
+                Preferred Batch Timing
+              </span>
+              <input
+                type="text"
+                value={preferredTiming}
+                onChange={(e) => setPreferredTiming(e.target.value)}
+                className="w-full rounded-lg border border-sage/25 bg-[#faf8f4] px-3.5 py-2.5 text-base text-ink outline-none focus:border-forest focus:bg-white sm:text-sm"
+              />
+            </label>
+
+            <label className="block space-y-1">
+              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink/70">
+                Goals / Injury Note (Optional)
+              </span>
+              <textarea
+                rows={2}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="Back stiffness, beginner level, morning batch..."
+                className="w-full rounded-lg border border-sage/25 bg-[#faf8f4] px-3.5 py-2 text-base text-ink outline-none focus:border-forest focus:bg-white sm:text-sm"
+              />
+            </label>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-forest py-3 text-xs font-bold uppercase tracking-[0.16em] text-white shadow-[0_12px_26px_rgba(24,43,34,0.22)] transition hover:bg-[#1a2c24] disabled:opacity-60"
+            >
+              {submitting ? (
+                <>
+                  <Loader2 size={14} className="animate-spin" />
+                  <span>Reserving Seat...</span>
+                </>
+              ) : (
+                <span>Enroll Now · {formatCoursePrice(course.price, course.currency)}</span>
+              )}
+            </button>
+
+            <div className="flex items-center justify-center gap-2 pt-1 text-[11px] text-ink/55">
+              <ShieldCheck size={14} className="text-emerald-700" />
+              <span>Small live batches · Direct teacher attention</span>
+            </div>
+          </form>
+        )}
+
+        {course.highlights.length > 0 && (
+          <div className="mt-5 border-t border-sage/15 pt-4">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-sage">
+              Included in this pack
+            </p>
+            <ul className="mt-2.5 space-y-2 text-xs text-ink/75">
+              {course.highlights.map((item) => (
+                <li key={item} className="flex items-start gap-2">
+                  <Check size={13} className="mt-0.5 shrink-0 text-emerald-700" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+

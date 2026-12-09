@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import {
   ArrowDown,
@@ -249,6 +250,20 @@ export function HomeBookGallerySection() {
     };
   }, []);
 
+  // Preload and decode all slide images up front so 3D page flips never stutter or flash stale frames
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    slides.forEach((slide) => {
+      const url = resolveMediaUrl(slide);
+      if (!url) return;
+      const img = new window.Image();
+      img.src = url;
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => null);
+      }
+    });
+  }, [slides]);
+
   useEffect(() => {
     return () => {
       if (flipTimerRef.current !== null) window.clearTimeout(flipTimerRef.current);
@@ -473,22 +488,22 @@ export function HomeBookGallerySection() {
   return (
     <section
       id="sanctuary-book-gallery"
-      className="relative overflow-hidden border-y border-sage/20 bg-[#f4efe3] px-3 py-7 sm:px-6 sm:py-10 lg:px-0 lg:py-11"
+      className="relative overflow-hidden border-y border-sage/20 bg-[#f4efe3] px-3 py-6 sm:px-6 sm:py-8 lg:px-0 lg:py-11"
     >
       <BotanicalPaperBackdrop />
 
       <div className="relative z-10 mx-auto w-full max-w-[1920px] lg:w-[92%] 2xl:w-[88%]">
-        {/* Section Editorial Header */}
-        <Reveal>
+        {/* Mobile/Tablet Centered Editorial Header (hidden on desktop where left yoga panel leads) */}
+        <Reveal className="lg:hidden">
           <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-sage/30 bg-white/90 px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-forest shadow-2xs backdrop-blur-xs">
+            <div className="inline-flex items-center gap-2 rounded-full border border-sage/30 bg-white/90 px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-forest shadow-2xs">
               <span className="h-1.5 w-1.5 rounded-full bg-coral" />
               <span>
                 Chapter {String(activeIdx + 1).padStart(2, '0')} {'//'} Sacred Chronicle
               </span>
             </div>
 
-            <h2 className="mt-3 font-display text-2xl font-semibold leading-[1.15] tracking-[-0.03em] text-ink sm:text-3xl lg:text-[42px]">
+            <h2 className="mt-3 font-display text-2xl font-semibold leading-[1.15] tracking-[-0.03em] text-ink sm:text-3xl">
               Sanctuary Moments &amp; Living Tradition
             </h2>
             <p className="mt-2 max-w-xl text-xs leading-relaxed text-ink/65 sm:text-sm">
@@ -508,290 +523,442 @@ export function HomeBookGallerySection() {
           </div>
         </Reveal>
 
-        {/* Expansive Interactive 3D Open-Book Gallery Container */}
-        <Reveal delay={80}>
-          <div className="mt-4 sm:mt-6">
-            <div
-              ref={bookRef}
-              tabIndex={0}
-              role="region"
-              aria-label="Interactive TejYog photo book gallery"
-              onKeyDown={handleKeyDown}
-              onPointerDown={handleBookPointerDown}
-              onPointerMove={handleBookPointerMove}
-              onPointerUp={handleBookPointerUp}
-              onPointerLeave={handleBookPointerUp}
-              className="relative mx-auto w-full select-none outline-none [perspective:2200px]"
-            >
-              {/* Subtle Paper Stack Layers Left & Right */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-x-1.5 top-2 bottom-2 hidden rounded-xl border border-sage/20 bg-[#ebe4d3] shadow-sm sm:block lg:-inset-x-2.5"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-x-0.5 top-1 bottom-1 hidden rounded-xl border border-sage/20 bg-[#f1ece0] sm:block lg:-inset-x-1"
-              />
+        {/* Desktop Split Editorial + Hardcover Open Book | Mobile Full-Width Book */}
+        <div className="mt-5 grid grid-cols-1 items-start gap-8 sm:mt-7 lg:mt-0 lg:grid-cols-12 lg:items-stretch lg:gap-10 xl:gap-12">
+          {/* Desktop-Only Left Premium Yoga Editorial Column */}
+          <Reveal className="hidden lg:col-span-5 lg:flex">
+            <div className="flex h-full w-full flex-col justify-between pt-0.5 pr-2 xl:pr-5">
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-md border border-sage/30 bg-white/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-forest shadow-2xs">
+                  <BookOpen size={12} className="text-coral" />
+                  <span>
+                    Chapter {String(activeIdx + 1).padStart(2, '0')} · Living Yoga Archive
+                  </span>
+                </div>
 
-              {/* Main Wide Open Book Spread */}
-              <div className="relative h-[260px] w-full overflow-hidden rounded-xl border border-sage/25 bg-white shadow-[0_24px_65px_rgba(24,43,34,0.2)] sm:h-[450px] md:h-[500px] lg:h-[590px] xl:h-[720px] max-h-[76vh] ">
-                {/* Base Layer (Left Page Half & Right Page Half) */}
-                <div
-                  className="relative h-full w-full transition-transform duration-300 ease-out"
-                  style={{ transform: `scale(${scaleRatio})` }}
-                >
-                  {/* Base Spread Background: When flipping prev, Left shows prevSlide; When flipping next, Right shows nextSlide */}
-                  <div className="grid h-full w-full grid-cols-2">
-                    {/* Left Half Base */}
-                    <div className="relative h-full w-full overflow-hidden">
-                      <img
-                        src={flipDir === 'prev' ? underUrl : currentUrl}
-                        alt={
-                          flipDir === 'prev'
-                            ? underSlide.alt || underSlide.name
-                            : currentSlide.alt || currentSlide.name
-                        }
-                        draggable={false}
-                        className="h-full w-[200%] max-w-none object-cover object-center"
-                        style={{ transform: 'translateX(0%)' }}
-                      />
-                    </div>
+                <h2 className="mt-4 font-display text-3xl font-bold leading-[1.08] tracking-[-0.035em] text-ink xl:text-[42px]">
+                  Sanctuary Moments &amp;{' '}
+                  <span className="text-forest">Living Tradition</span>
+                </h2>
 
-                    {/* Right Half Base */}
-                    <div className="relative h-full w-full overflow-hidden">
-                      <img
-                        src={flipDir === 'next' ? underUrl : currentUrl}
-                        alt={
-                          flipDir === 'next'
-                            ? underSlide.alt || underSlide.name
-                            : currentSlide.alt || currentSlide.name
-                        }
-                        draggable={false}
-                        className="h-full w-[200%] max-w-none object-cover object-center"
-                        style={{ transform: 'translateX(-50%)' }}
-                      />
+                <blockquote className="mt-4 border-l-2 border-coral pl-4 text-[15px] italic leading-7 text-ink/80 xl:text-base">
+                  &ldquo;Yoga is the quiet steadiness between inhale and exhale — carried from the
+                  banks of the sacred Ganga into every moment of daily life.&rdquo;
+                </blockquote>
+
+                <p className="mt-3 text-sm leading-6 text-ink/65">
+                  Explore authentic scenes from our Rishikesh lineage — dawn pranayama beside the
+                  Himalayan river, mindful Hatha alignment on wooden props, and meditative stillness.
+                </p>
+
+                {/* 3 Structured Editorial Practice Cards */}
+                <div className="mt-5 grid grid-cols-3 gap-3">
+                  <div className="rounded-lg border border-sage/20 bg-white/90 p-3.5 shadow-[0_6px_18px_rgba(24,43,34,0.05)]">
+                    <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-sage">
+                      <Sparkles size={11} className="text-coral" />
+                      <span>Lineage</span>
                     </div>
+                    <p className="mt-1.5 font-display text-[13.5px] font-bold leading-snug text-ink">
+                      Rishikesh Roots
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-ink/55">Himalayan tradition</p>
                   </div>
 
-                  {/* Authentic 3D Hinged Turning Page Leaf */}
-                  {flipDir === 'next' && (
-                    <div
-                      className="pointer-events-none absolute inset-y-0 right-0 z-20 w-1/2 origin-left will-change-transform [transform-style:preserve-3d]"
-                      style={{
-                        transform: `rotateY(${flipDegrees}deg)`,
-                        transition: isAnimatingFlip
-                          ? 'transform 1050ms cubic-bezier(0.32, 0.04, 0.18, 1)'
-                          : 'none',
-                      }}
-                    >
-                      {/* Front Face (Current Slide Right Half) */}
-                      <div className="absolute inset-0 overflow-hidden shadow-[-14px_0_32px_rgba(16,28,22,0.28)] [backface-visibility:hidden]">
-                        <img
-                          src={currentUrl}
-                          alt=""
-                          draggable={false}
-                          className="h-full w-[200%] max-w-none object-cover object-center"
-                          style={{ transform: 'translateX(-50%)' }}
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-r from-black/25 via-white/10 to-black/10" />
-                        <div className="absolute inset-y-0 right-0 w-1 bg-white/35" />
-                      </div>
-
-                      {/* Back Face (Next Slide Left Half) */}
-                      <div
-                        className="absolute inset-0 overflow-hidden shadow-[14px_0_32px_rgba(16,28,22,0.28)] [backface-visibility:hidden]"
-                        style={{ transform: 'rotateY(180deg)' }}
-                      >
-                        <img
-                          src={underUrl}
-                          alt=""
-                          draggable={false}
-                          className="h-full w-[200%] max-w-none object-cover object-center"
-                          style={{ transform: 'translateX(0%)' }}
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-l from-black/25 via-white/10 to-transparent" />
-                        <div className="absolute inset-y-0 left-0 w-1 bg-white/35" />
-                      </div>
+                  <div className="rounded-lg border border-sage/20 bg-white/90 p-3.5 shadow-[0_6px_18px_rgba(24,43,34,0.05)]">
+                    <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-sage">
+                      <BookOpen size={11} className="text-forest" />
+                      <span>Discipline</span>
                     </div>
-                  )}
+                    <p className="mt-1.5 font-display text-[13.5px] font-bold leading-snug text-ink">
+                      Hatha &amp; Prana
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-ink/55">Breath-led alignment</p>
+                  </div>
 
-                  {flipDir === 'prev' && (
-                    <div
-                      className="pointer-events-none absolute inset-y-0 left-0 z-20 w-1/2 origin-right will-change-transform [transform-style:preserve-3d]"
-                      style={{
-                        transform: `rotateY(${flipDegrees}deg)`,
-                        transition: isAnimatingFlip
-                          ? 'transform 1050ms cubic-bezier(0.32, 0.04, 0.18, 1)'
-                          : 'none',
-                      }}
-                    >
-                      {/* Front Face (Current Slide Left Half) */}
-                      <div className="absolute inset-0 overflow-hidden shadow-[14px_0_32px_rgba(16,28,22,0.28)] [backface-visibility:hidden]">
-                        <img
-                          src={currentUrl}
-                          alt=""
-                          draggable={false}
-                          className="h-full w-[200%] max-w-none object-cover object-center"
-                          style={{ transform: 'translateX(0%)' }}
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-l from-black/25 via-white/10 to-black/10" />
-                        <div className="absolute inset-y-0 left-0 w-1 bg-white/35" />
-                      </div>
-
-                      {/* Back Face (Previous Slide Right Half) */}
-                      <div
-                        className="absolute inset-0 overflow-hidden shadow-[-14px_0_32px_rgba(16,28,22,0.28)] [backface-visibility:hidden]"
-                        style={{ transform: 'rotateY(180deg)' }}
-                      >
-                        <img
-                          src={underUrl}
-                          alt=""
-                          draggable={false}
-                          className="h-full w-[200%] max-w-none object-cover object-center"
-                          style={{ transform: 'translateX(-50%)' }}
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-r from-black/25 via-white/10 to-transparent" />
-                        <div className="absolute inset-y-0 right-0 w-1 bg-white/35" />
-                      </div>
+                  <div className="rounded-lg border border-sage/20 bg-white/90 p-3.5 shadow-[0_6px_18px_rgba(24,43,34,0.05)]">
+                    <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.15em] text-sage">
+                      <Images size={11} className="text-coral" />
+                      <span>Chronicle</span>
                     </div>
+                    <p className="mt-1.5 font-display text-[13.5px] font-bold leading-snug text-ink">
+                      {totalSlides} Curated Pages
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-ink/55">Interactive visual book</p>
+                  </div>
+                </div>
+
+                {/* Daily Rishikesh Sadhana Rhythm */}
+                <div className="mt-5 rounded-lg border border-sage/20 bg-white/75 p-4 shadow-[0_4px_14px_rgba(24,43,34,0.04)]">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-forest">
+                    Inside the Rishikesh Practice
+                  </p>
+                  <ul className="mt-2.5 divide-y divide-sage/15 text-xs text-ink/75">
+                    <li className="flex items-center justify-between py-2 first:pt-0">
+                      <span className="font-medium text-ink">Ganga Dawn Pranayama &amp; Dhyana</span>
+                      <span className="font-mono text-[10.5px] font-semibold text-sage">05:30 IST</span>
+                    </li>
+                    <li className="flex items-center justify-between py-2">
+                      <span className="font-medium text-ink">Classical Hatha &amp; Prop Alignment</span>
+                      <span className="font-mono text-[10.5px] font-semibold text-sage">07:00 IST</span>
+                    </li>
+                    <li className="flex items-center justify-between py-2 last:pb-0">
+                      <span className="font-medium text-ink">Vedic Chanting &amp; Stillness</span>
+                      <span className="font-mono text-[10.5px] font-semibold text-sage">18:00 IST</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              {/* Crisp Tailored Action Buttons + Active Plate Index */}
+              <div className="mt-6 border-t border-sage/20 pt-5">
+                <div className="flex flex-wrap items-center gap-3">
+                  <Link
+                    href="/gallery"
+                    className="inline-flex items-center gap-2 rounded-lg bg-forest px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-white shadow-[0_10px_22px_rgba(24,43,34,0.18)] transition hover:bg-[#1a2c24]"
+                  >
+                    <Images size={14} className="text-sand" />
+                    <span>View Gallery</span>
+                    <ArrowRight size={13} />
+                  </Link>
+
+                  {isStaff && (
+                    <button
+                      type="button"
+                      onClick={() => void openManagerModal()}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-forest/25 bg-white px-4 py-2.5 text-xs font-bold text-forest shadow-2xs transition hover:border-forest hover:bg-sage-pale"
+                    >
+                      <ImagePlus size={14} className="text-coral" />
+                      <span>Manage &amp; Add Images</span>
+                    </button>
                   )}
                 </div>
 
-                {/* Realistic Center Book Spine Gutter Shadow */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-1/2 z-30 w-10 -translate-x-1/2 bg-[linear-gradient(90deg,transparent_0%,rgba(18,30,24,0.16)_38%,rgba(18,30,24,0.28)_50%,rgba(255,255,255,0.14)_56%,transparent_100%)]"
-                />
+                <p className="mt-3 text-[11px] font-medium text-ink/55">
+                  Now viewing plate <span className="font-mono font-bold text-forest">{activeIdx + 1}/{totalSlides}</span> ·{' '}
+                  <span className="text-ink/75">{currentSlide.name}</span>
+                </p>
+              </div>
+            </div>
+          </Reveal>
 
-                {/* Top-Left Subtle Chapter Watermark Inside Spread */}
-                {currentSlide.gallerySubtitle && (
-                  <div className="pointer-events-none absolute left-3 top-3 z-30 hidden rounded-md border border-white/25 bg-black/40 px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.16em] text-sand backdrop-blur-md sm:block sm:left-5 sm:top-4">
-                    {currentSlide.gallerySubtitle}
-                  </div>
-                )}
-
-                {/* Left Prev Quick Arrow */}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    triggerFlip('prev');
-                  }}
-                  aria-label="Previous gallery page"
-                  className="absolute left-2.5 top-1/2 z-30 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-white/88 text-forest shadow-md backdrop-blur-xs transition hover:scale-105 hover:bg-forest hover:text-white sm:left-4 sm:h-10 sm:w-10"
-                >
-                  <ArrowLeft size={15} />
-                </button>
-
-                {/* Signature "CLICK TO FLIP 1 / N ->" Interactive Pill */}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    triggerFlip('next');
-                  }}
-                  className="group absolute bottom-3 right-3 z-30 inline-flex items-center gap-2 rounded-full border border-sage/20 bg-white/95 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-forest shadow-[0_8px_22px_rgba(18,34,26,0.2)] backdrop-blur-xs transition hover:bg-forest hover:text-white active:scale-95 sm:bottom-auto sm:right-6 sm:top-1/2 sm:-translate-y-1/2 sm:px-4 sm:py-2 sm:text-[11px]"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-coral" />
-                  <span>
-                    Click to Flip{' '}
-                    <span className="font-mono">
-                      {activeIdx + 1}/{totalSlides}
-                    </span>
-                  </span>
-                  <ArrowRight
-                    size={12}
-                    className="transition-transform duration-200 group-hover:translate-x-0.5"
-                  />
-                </button>
-
-                {/* Interactive Draggable Gold-Rimmed Magnifying Loupe */}
-                {lensActive && (
+          {/* Right Column on Desktop (Full Width on Mobile): Authentic Hardcover Open Book */}
+          <Reveal delay={80} className="lg:col-span-7">
+            <div>
+              <div
+                ref={bookRef}
+                tabIndex={0}
+                role="region"
+                aria-label="Interactive Vedant Yogkulam photo book gallery"
+                onKeyDown={handleKeyDown}
+                onPointerDown={handleBookPointerDown}
+                onPointerMove={handleBookPointerMove}
+                onPointerUp={handleBookPointerUp}
+                onPointerLeave={handleBookPointerUp}
+                className="relative mx-auto w-full select-none outline-none [perspective:2200px]"
+              >
+                {/* Tactile Outer Hardcover Binding Shell */}
+                <div className="relative rounded-2xl bg-gradient-to-b from-[#22382e] via-[#182921] to-[#111e18] p-2 shadow-[0_26px_65px_rgba(18,32,25,0.28)] ring-1 ring-sand/25 sm:p-3 lg:p-3.5">
+                  {/* Center Book Spine Notch Highlight Top & Bottom */}
                   <div
-                    role="slider"
-                    aria-label="Draggable magnifying glass"
-                    aria-valuemin={8}
-                    aria-valuemax={92}
-                    aria-valuenow={Math.round(lensPos.x)}
-                    aria-valuetext={`${Math.round(lensPos.x)}% across page`}
-                    onPointerDown={(e) => {
-                      e.stopPropagation();
-                      setDraggingLens(true);
-                    }}
-                    className="absolute z-40 hidden h-32 w-32 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-[5px] border-[#d2b57f] shadow-[0_18px_38px_rgba(18,28,22,0.42),inset_0_0_18px_rgba(255,255,255,0.45)] ring-2 ring-[#8a6d3b]/40 active:cursor-grabbing md:block lg:h-40 lg:w-40"
-                    style={{
-                      left: `${lensPos.x}%`,
-                      top: `${lensPos.y}%`,
-                      backgroundImage: `url("${currentUrl}")`,
-                      backgroundSize: '215% 215%',
-                      backgroundPosition: `${lensPos.x}% ${lensPos.y}%`,
-                      backgroundRepeat: 'no-repeat',
-                    }}
-                  >
-                    {/* Wooden Loupe Handle */}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -bottom-11 -right-8 h-14 w-3.5 -rotate-45 rounded-b-full border border-[#3e2918] bg-gradient-to-b from-[#7a5233] to-[#472d18] shadow-md"
-                    />
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-1/2 top-0 h-2.5 w-14 -translate-x-1/2 rounded-b-md bg-gradient-to-b from-[#111d17] to-[#263f33] shadow-inner"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-0 left-1/2 h-2.5 w-14 -translate-x-1/2 rounded-t-md bg-gradient-to-t from-[#111d17] to-[#263f33] shadow-inner"
+                  />
+
+                  {/* Layered Cream Paper Page Edges (Book Thickness) */}
+                  <div className="relative rounded-xl border border-[#dfd5be] bg-[#ebe4d2] p-0.5 sm:p-1">
+                    {/* Main Wide Open Book Spread */}
+                    <div className="relative h-[250px] w-full overflow-hidden rounded-lg border border-sage/20 bg-white sm:h-[400px] md:h-[450px] lg:h-[500px] xl:h-[540px] max-h-[68vh]">
+                      {/* Base Layer (Left Page Half & Right Page Half) */}
+                      <div
+                        className="relative h-full w-full transition-transform duration-300 ease-out"
+                        style={{ transform: `scale(${scaleRatio})` }}
+                      >
+                        {/* Base Spread Background: When flipping prev, Left shows prevSlide; When flipping next, Right shows nextSlide */}
+                        <div className="grid h-full w-full grid-cols-2">
+                          {/* Left Half Base */}
+                          <div className="relative h-full w-full overflow-hidden">
+                            <img
+                              src={flipDir === 'prev' ? underUrl : currentUrl}
+                              alt={
+                                flipDir === 'prev'
+                                  ? underSlide.alt || underSlide.name
+                                  : currentSlide.alt || currentSlide.name
+                              }
+                              draggable={false}
+                              className="h-full w-[200%] max-w-none object-cover object-center"
+                              style={{ transform: 'translateX(0%)' }}
+                            />
+                          </div>
+
+                          {/* Right Half Base */}
+                          <div className="relative h-full w-full overflow-hidden">
+                            <img
+                              src={flipDir === 'next' ? underUrl : currentUrl}
+                              alt={
+                                flipDir === 'next'
+                                  ? underSlide.alt || underSlide.name
+                                  : currentSlide.alt || currentSlide.name
+                              }
+                              draggable={false}
+                              className="h-full w-[200%] max-w-none object-cover object-center"
+                              style={{ transform: 'translateX(-50%)' }}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Authentic 3D Hinged Turning Page Leaf */}
+                        {flipDir === 'next' && (
+                          <div
+                            className="pointer-events-none absolute inset-y-0 right-0 z-20 w-1/2 origin-left will-change-transform [transform-style:preserve-3d]"
+                            style={{
+                              transform: `rotateY(${flipDegrees}deg)`,
+                              transition: isAnimatingFlip
+                                ? 'transform 1050ms cubic-bezier(0.32, 0.04, 0.18, 1)'
+                                : 'none',
+                            }}
+                          >
+                            {/* Front Face (Current Slide Right Half) */}
+                            <div className="absolute inset-0 overflow-hidden shadow-[-14px_0_32px_rgba(16,28,22,0.28)] [backface-visibility:hidden]">
+                              <img
+                                src={currentUrl}
+                                alt=""
+                                draggable={false}
+                                className="h-full w-[200%] max-w-none object-cover object-center"
+                                style={{ transform: 'translateX(-50%)' }}
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-r from-black/25 via-white/10 to-black/10" />
+                              <div className="absolute inset-y-0 right-0 w-1 bg-white/35" />
+                            </div>
+
+                            {/* Back Face (Next Slide Left Half) */}
+                            <div
+                              className="absolute inset-0 overflow-hidden shadow-[14px_0_32px_rgba(16,28,22,0.28)] [backface-visibility:hidden]"
+                              style={{ transform: 'rotateY(180deg)' }}
+                            >
+                              <img
+                                src={underUrl}
+                                alt=""
+                                draggable={false}
+                                className="h-full w-[200%] max-w-none object-cover object-center"
+                                style={{ transform: 'translateX(0%)' }}
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-l from-black/25 via-white/10 to-transparent" />
+                              <div className="absolute inset-y-0 left-0 w-1 bg-white/35" />
+                            </div>
+                          </div>
+                        )}
+
+                        {flipDir === 'prev' && (
+                          <div
+                            className="pointer-events-none absolute inset-y-0 left-0 z-20 w-1/2 origin-right will-change-transform [transform-style:preserve-3d]"
+                            style={{
+                              transform: `rotateY(${flipDegrees}deg)`,
+                              transition: isAnimatingFlip
+                                ? 'transform 1050ms cubic-bezier(0.32, 0.04, 0.18, 1)'
+                                : 'none',
+                            }}
+                          >
+                            {/* Front Face (Current Slide Left Half) */}
+                            <div className="absolute inset-0 overflow-hidden shadow-[14px_0_32px_rgba(16,28,22,0.28)] [backface-visibility:hidden]">
+                              <img
+                                src={currentUrl}
+                                alt=""
+                                draggable={false}
+                                className="h-full w-[200%] max-w-none object-cover object-center"
+                                style={{ transform: 'translateX(0%)' }}
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-l from-black/25 via-white/10 to-black/10" />
+                              <div className="absolute inset-y-0 left-0 w-1 bg-white/35" />
+                            </div>
+
+                            {/* Back Face (Previous Slide Right Half) */}
+                            <div
+                              className="absolute inset-0 overflow-hidden shadow-[-14px_0_32px_rgba(16,28,22,0.28)] [backface-visibility:hidden]"
+                              style={{ transform: 'rotateY(180deg)' }}
+                            >
+                              <img
+                                src={underUrl}
+                                alt=""
+                                draggable={false}
+                                className="h-full w-[200%] max-w-none object-cover object-center"
+                                style={{ transform: 'translateX(-50%)' }}
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-r from-black/25 via-white/10 to-transparent" />
+                              <div className="absolute inset-y-0 right-0 w-1 bg-white/35" />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Realistic Center Book Spine Gutter Shadow */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-y-0 left-1/2 z-30 w-10 -translate-x-1/2 bg-[linear-gradient(90deg,transparent_0%,rgba(18,30,24,0.16)_38%,rgba(18,30,24,0.28)_50%,rgba(255,255,255,0.14)_56%,transparent_100%)]"
+                      />
+
+                      {/* Top-Left Subtle Chapter Watermark Inside Spread */}
+                      {currentSlide.gallerySubtitle && (
+                        <div className="pointer-events-none absolute left-3 top-3 z-30 hidden rounded-md border border-white/25 bg-[#16271f]/80 px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.16em] text-sand sm:block sm:left-5 sm:top-4">
+                          {currentSlide.gallerySubtitle}
+                        </div>
+                      )}
+
+                      {/* Left Prev Quick Arrow */}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          triggerFlip('prev');
+                        }}
+                        aria-label="Previous gallery page"
+                        className="absolute left-2.5 top-1/2 z-30 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-white/95 text-forest shadow-md transition hover:scale-105 hover:bg-forest hover:text-white sm:left-4 sm:h-10 sm:w-10"
+                      >
+                        <ArrowLeft size={15} />
+                      </button>
+
+                      {/* On last page show "View Gallery ->"; otherwise show "Click to Flip X/N ->" */}
+                      {activeIdx === totalSlides - 1 ? (
+                        <Link
+                          href="/gallery"
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => e.stopPropagation()}
+                          className="group absolute bottom-2.5 right-2.5 z-30 inline-flex items-center gap-1.5 rounded-lg border border-white/30 bg-forest/90 px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_8px_22px_rgba(18,34,26,0.28)] transition hover:bg-[#16271f] active:scale-95 sm:bottom-auto sm:right-5 sm:top-1/2 sm:-translate-y-1/2 sm:gap-2 sm:px-4 sm:py-2 sm:text-[11px]"
+                        >
+                          <Images size={12} className="text-sand" />
+                          <span>View Gallery</span>
+                          <ArrowRight
+                            size={12}
+                            className="transition-transform duration-200 group-hover:translate-x-0.5"
+                          />
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            triggerFlip('next');
+                          }}
+                          className="group absolute bottom-2.5 right-2.5 z-30 inline-flex items-center gap-1.5 rounded-lg border border-white/50 bg-white/70 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-forest shadow-[0_6px_18px_rgba(18,34,26,0.16)] transition hover:bg-forest hover:text-white active:scale-95 sm:bottom-auto sm:right-5 sm:top-1/2 sm:-translate-y-1/2 sm:gap-2 sm:border-sage/20 sm:bg-white/95 sm:px-3.5 sm:py-2 sm:text-[10.5px] sm:tracking-[0.14em]"
+                        >
+                          <span className="h-1.5 w-1.5 rounded-full bg-coral" />
+                          <span>
+                            Click to Flip{' '}
+                            <span className="font-mono">
+                              {activeIdx + 1}/{totalSlides}
+                            </span>
+                          </span>
+                          <ArrowRight
+                            size={11}
+                            className="transition-transform duration-200 group-hover:translate-x-0.5"
+                          />
+                        </button>
+                      )}
+
+                      {/* Interactive Draggable Gold-Rimmed Magnifying Loupe */}
+                      {lensActive && (
+                        <div
+                          role="slider"
+                          aria-label="Draggable magnifying glass"
+                          aria-valuemin={8}
+                          aria-valuemax={92}
+                          aria-valuenow={Math.round(lensPos.x)}
+                          aria-valuetext={`${Math.round(lensPos.x)}% across page`}
+                          onPointerDown={(e) => {
+                            e.stopPropagation();
+                            setDraggingLens(true);
+                          }}
+                          className="absolute z-40 hidden h-32 w-32 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-[5px] border-[#d2b57f] shadow-[0_18px_38px_rgba(18,28,22,0.42),inset_0_0_18px_rgba(255,255,255,0.45)] ring-2 ring-[#8a6d3b]/40 active:cursor-grabbing md:block lg:h-40 lg:w-40"
+                          style={{
+                            left: `${lensPos.x}%`,
+                            top: `${lensPos.y}%`,
+                            backgroundImage: `url("${currentUrl}")`,
+                            backgroundSize: '215% 215%',
+                            backgroundPosition: `${lensPos.x}% ${lensPos.y}%`,
+                            backgroundRepeat: 'no-repeat',
+                          }}
+                        >
+                          {/* Wooden Loupe Handle */}
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -bottom-11 -right-8 h-14 w-3.5 -rotate-45 rounded-b-full border border-[#3e2918] bg-gradient-to-b from-[#7a5233] to-[#472d18] shadow-md"
+                          />
+                        </div>
+                      )}
+                    </div>
                   </div>
-                )}
-              </div>
-            </div>
-
-            {/* Editorial Caption + Zoom / Loupe Control Bar */}
-            <div className="mt-3.5 flex flex-col items-center text-center sm:mt-4">
-              <p className="max-w-3xl text-[11px] font-semibold uppercase tracking-[0.2em] text-ink/75 sm:text-xs">
-                {currentSlide.caption || currentSlide.name}
-              </p>
-
-              {/* Floating Control Pill: Zoom -, %, Zoom +, Loupe Toggle */}
-              <div className="mt-2.5 inline-flex items-center gap-1 rounded-full border border-sage/25 bg-white/95 px-2.5 py-1 shadow-[0_10px_28px_rgba(35,59,48,0.1)] backdrop-blur-xs">
-                <button
-                  type="button"
-                  onClick={() => setZoomPct((z) => Math.max(100, z - 25))}
-                  disabled={zoomPct <= 100}
-                  aria-label="Zoom out page"
-                  className="flex h-7 w-7 items-center justify-center rounded-full text-ink/70 transition hover:bg-sage-pale hover:text-forest disabled:opacity-35"
-                >
-                  <ZoomOut size={14} />
-                </button>
-
-                <span className="min-w-[44px] font-mono text-[11px] font-bold text-ink/80">
-                  {zoomPct}%
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => setZoomPct((z) => Math.min(200, z + 25))}
-                  disabled={zoomPct >= 200}
-                  aria-label="Zoom in page"
-                  className="flex h-7 w-7 items-center justify-center rounded-full text-ink/70 transition hover:bg-sage-pale hover:text-forest disabled:opacity-35"
-                >
-                  <ZoomIn size={14} />
-                </button>
-
-                <span className="mx-1 hidden h-4 w-px bg-sage/25 md:inline-block" />
-
-                <button
-                  type="button"
-                  onClick={() => setLensActive((v) => !v)}
-                  title={lensActive ? 'Hide magnifying glass' : 'Inspect with magnifying glass'}
-                  aria-pressed={lensActive}
-                  className={`hidden h-7 w-7 items-center justify-center rounded-full transition md:inline-flex ${lensActive
-                    ? 'bg-forest text-white shadow-xs'
-                    : 'bg-sand/30 text-forest hover:bg-sand/55'
-                    }`}
-                >
-                  <Search size={13} />
-                </button>
+                </div>
               </div>
 
-              <p className="mt-2.5 text-[10px] font-medium uppercase tracking-[0.22em] text-ink/45">
-                Drag or click page to turn · Slide {activeIdx + 1} of {totalSlides}
-              </p>
+              {/* Editorial Caption + Bottom Controls (Zoom Left + View Gallery Right) */}
+              <div className="mt-3.5 flex flex-col items-center text-center sm:mt-4">
+                <p className="max-w-2xl text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/75 sm:text-xs">
+                  {currentSlide.caption || currentSlide.name}
+                </p>
+
+                {/* Control Bar: Zoom Left, View Gallery Right */}
+                <div className="mt-3 flex w-full items-center justify-between gap-2.5">
+                  <div className="inline-flex items-center gap-1 rounded-lg border border-sage/25 bg-white/95 px-2 py-1 shadow-[0_8px_22px_rgba(35,59,48,0.08)]">
+                    <button
+                      type="button"
+                      onClick={() => setZoomPct((z) => Math.max(100, z - 25))}
+                      disabled={zoomPct <= 100}
+                      aria-label="Zoom out page"
+                      className="flex h-7 w-7 items-center justify-center rounded-full text-ink/70 transition hover:bg-sage-pale hover:text-forest disabled:opacity-35"
+                    >
+                      <ZoomOut size={13} />
+                    </button>
+
+                    <span className="min-w-[40px] font-mono text-[11px] font-bold text-ink/80">
+                      {zoomPct}%
+                    </span>
+
+                    <button
+                      type="button"
+                      onClick={() => setZoomPct((z) => Math.min(200, z + 25))}
+                      disabled={zoomPct >= 200}
+                      aria-label="Zoom in page"
+                      className="flex h-7 w-7 items-center justify-center rounded-full text-ink/70 transition hover:bg-sage-pale hover:text-forest disabled:opacity-35"
+                    >
+                      <ZoomIn size={13} />
+                    </button>
+
+                    <span className="mx-1 hidden h-4 w-px bg-sage/25 md:inline-block" />
+
+                    <button
+                      type="button"
+                      onClick={() => setLensActive((v) => !v)}
+                      title={lensActive ? 'Hide magnifying glass' : 'Inspect with magnifying glass'}
+                      aria-pressed={lensActive}
+                      className={`hidden h-7 w-7 items-center justify-center rounded-full transition md:inline-flex ${lensActive
+                          ? 'bg-forest text-white shadow-xs'
+                          : 'bg-sand/30 text-forest hover:bg-sand/55'
+                        }`}
+                    >
+                      <Search size={13} />
+                    </button>
+                  </div>
+
+                  <Link
+                    href="/gallery"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-forest/20 bg-forest px-3.5 py-2 text-[10.5px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_8px_18px_rgba(24,43,34,0.16)] transition hover:bg-[#1a2c24] sm:px-4 sm:text-[11px]"
+                  >
+                    <Images size={13} className="text-sand" />
+                    <span>View Gallery</span>
+                    <ArrowRight size={12} />
+                  </Link>
+                </div>
+
+                <p className="mt-2.5 text-[10px] font-medium uppercase tracking-[0.2em] text-ink/45">
+                  Drag or click page to turn · Slide {activeIdx + 1} of {totalSlides}
+                </p>
+              </div>
             </div>
-          </div>
-        </Reveal>
+          </Reveal>
+        </div>
       </div>
 
       {/* In-Page Admin / Instructor Book Gallery Manager Modal */}

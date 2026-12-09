@@ -23,6 +23,7 @@ import { ExperienceSection } from '../components/experience-section';
 import { FooterMandala } from '../components/footer-enquiry-banner';
 import { HisCraftSection } from '../components/his-craft-section';
 import { HomeBookGallerySection } from '../components/home-book-gallery-section';
+import { HomeOnlineCoursesSection } from '../components/home-online-courses-section';
 import { JournalPreviewSection } from '../components/journal-preview-section';
 import { MobileHeroVideo } from '../components/mobile-hero-video';
 import { Reveal } from '../components/reveal';
@@ -254,36 +255,9 @@ export default function Home() {
 
       <HomeBookGallerySection />
 
-      <section className="relative isolate flex min-h-[420px] items-center bg-forest px-3 py-12 text-white [clip-path:inset(0)] sm:min-h-[520px] sm:px-8 sm:py-20 lg:min-h-[600px] lg:px-0 lg:py-28">
-        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
-          <img
-            src="/images/strength-ganga-bg.jpg"
-            alt=""
-            className="h-full w-full object-cover object-[68%_center] sm:object-center"
-          />
-        </div>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(95deg,rgba(19,35,28,0.88)_0%,rgba(19,35,28,0.62)_48%,rgba(19,35,28,0.14)_100%)]"
-        />
-        <div className="relative z-20 mx-auto w-full max-w-[1920px] lg:w-[92%] 2xl:w-[88%]">
-          <Reveal>
-            <div className="max-w-2xl">
-              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.22em] text-sand">A softer way forward</p>
-              <h2 className="font-display text-4xl font-semibold leading-[1.1] tracking-[-0.045em] sm:text-5xl lg:text-[56px]">Helping you build strength, balance &amp; inner calm.</h2>
-              <p className="mt-6 max-w-xl text-[15px] leading-7 text-white/80">Every journey begins with a single breath. TejYog combines traditional yogic practices with a modern, supportive teaching style to help you improve flexibility, reduce stress, build strength, and cultivate lasting wellness.</p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <span className="rounded-full border border-white/20 bg-black/25 px-4 py-2 text-xs text-white/85 backdrop-blur-sm">Mindful movement</span>
-                <span className="rounded-full border border-white/20 bg-black/25 px-4 py-2 text-xs text-white/85 backdrop-blur-sm">Breath-led practice</span>
-                <span className="rounded-full border border-white/20 bg-black/25 px-4 py-2 text-xs text-white/85 backdrop-blur-sm">Real support</span>
-              </div>
-              <div className="mt-8">
-                <ActionLink modal light>Book your free session</ActionLink>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      <HomeOnlineCoursesSection />
+
+      <TeachingStepsSection />
 
       <ExperienceSection />
 
@@ -334,7 +308,36 @@ export default function Home() {
         </div>
       </section>
 
-      <TeachingStepsSection />
+      <section className="relative isolate flex min-h-[420px] items-center bg-forest px-3 py-12 text-white [clip-path:inset(0)] sm:min-h-[520px] sm:px-8 sm:py-20 lg:min-h-[600px] lg:px-0 lg:py-28">
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
+          <img
+            src="/images/strength-ganga-bg.jpg"
+            alt=""
+            className="h-full w-full object-cover object-[68%_center] sm:object-center"
+          />
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(95deg,rgba(19,35,28,0.88)_0%,rgba(19,35,28,0.62)_48%,rgba(19,35,28,0.14)_100%)]"
+        />
+        <div className="relative z-20 mx-auto w-full max-w-[1920px] lg:w-[92%] 2xl:w-[88%]">
+          <Reveal>
+            <div className="max-w-2xl">
+              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.22em] text-sand">A softer way forward</p>
+              <h2 className="font-display text-4xl font-semibold leading-[1.1] tracking-[-0.045em] sm:text-5xl lg:text-[56px]">Helping you build strength, balance &amp; inner calm.</h2>
+              <p className="mt-6 max-w-xl text-[15px] leading-7 text-white/80">Every journey begins with a single breath. TejYog combines traditional yogic practices with a modern, supportive teaching style to help you improve flexibility, reduce stress, build strength, and cultivate lasting wellness.</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <span className="rounded-full border border-white/20 bg-black/25 px-4 py-2 text-xs text-white/85 backdrop-blur-sm">Mindful movement</span>
+                <span className="rounded-full border border-white/20 bg-black/25 px-4 py-2 text-xs text-white/85 backdrop-blur-sm">Breath-led practice</span>
+                <span className="rounded-full border border-white/20 bg-black/25 px-4 py-2 text-xs text-white/85 backdrop-blur-sm">Real support</span>
+              </div>
+              <div className="mt-8">
+                <ActionLink modal light>Book your free session</ActionLink>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
 
       <HisCraftSection />
 
