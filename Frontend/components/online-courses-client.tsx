@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -73,6 +73,14 @@ export function OnlineCoursesClient({
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [draftPack, setDraftPack] = useState<CoursePackCategory | 'all'>('all');
   const [draftSearch, setDraftSearch] = useState('');
+  const [pulsingCtaSlugs, setPulsingCtaSlugs] = useState<Record<string, boolean>>({});
+
+  const triggerCtaAttention = useCallback((slug: string) => {
+    setPulsingCtaSlugs((cur) => ({ ...cur, [slug]: true }));
+    window.setTimeout(() => {
+      setPulsingCtaSlugs((cur) => ({ ...cur, [slug]: false }));
+    }, 3200);
+  }, []);
 
   const packCounts = useMemo(() => {
     const map = new Map<CoursePackCategory, number>();
@@ -325,6 +333,7 @@ export function OnlineCoursesClient({
                           originalPrice={course.originalPrice}
                           currency={course.currency}
                           blast={showBlast}
+                          onRevealComplete={() => triggerCtaAttention(course.slug)}
                           className="font-display text-xl font-extrabold text-forest"
                           strikeClassName="text-xs font-medium text-ink/45 line-through"
                         />
@@ -348,11 +357,21 @@ export function OnlineCoursesClient({
                         <button
                           type="button"
                           onClick={() => openBooking()}
+                          style={
+                            pulsingCtaSlugs[course.slug]
+                              ? { animation: 'cta-invite-pulse 1.05s ease-in-out 2' }
+                              : undefined
+                          }
                           className="group/btn relative inline-flex w-full items-center justify-center gap-1 overflow-hidden rounded-lg bg-gradient-to-r from-[#c9785d] to-[#b55e43] px-3 py-2 text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-white shadow-[0_8px_18px_rgba(201,120,93,0.3)] transition duration-200 active:scale-95"
                         >
                           <span
                             aria-hidden="true"
-                            className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover/btn:translate-x-[320%]"
+                            style={
+                              pulsingCtaSlugs[course.slug]
+                                ? { animation: 'cta-auto-shine 1.3s ease-out 2' }
+                                : undefined
+                            }
+                            className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover/btn:translate-x-[320%]"
                           />
                           <span className="relative">Enroll Now</span>
                           <ArrowRight size={11} className="relative" />
@@ -481,6 +500,7 @@ export function OnlineCoursesClient({
                                   originalPrice={course.originalPrice}
                                   currency={course.currency}
                                   blast={showBlast}
+                                  onRevealComplete={() => triggerCtaAttention(course.slug)}
                                   className="font-display text-2xl font-extrabold tracking-tight text-forest sm:text-[32px]"
                                   strikeClassName="text-sm font-semibold text-ink/45 line-through"
                                 />
@@ -514,15 +534,23 @@ export function OnlineCoursesClient({
                           <button
                             type="button"
                             onClick={() => openBooking()}
+                            style={
+                              pulsingCtaSlugs[course.slug]
+                                ? { animation: 'cta-invite-pulse 1.05s ease-in-out 2' }
+                                : undefined
+                            }
                             className="group/btn relative inline-flex items-center gap-2.5 overflow-hidden rounded-xl bg-gradient-to-r from-[#c9785d] via-[#be6a4f] to-[#b35c40] px-7 py-3.5 text-xs font-extrabold uppercase tracking-[0.14em] text-white shadow-[0_14px_30px_rgba(201,120,93,0.34)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_38px_rgba(201,120,93,0.46)] active:translate-y-0"
                           >
                             <span
                               aria-hidden="true"
+                              style={
+                                pulsingCtaSlugs[course.slug]
+                                  ? { animation: 'cta-auto-shine 1.3s ease-out 2' }
+                                  : undefined
+                              }
                               className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 ease-out group-hover/btn:translate-x-[320%]"
                             />
-                            <span className="relative">
-                              Enroll Now · {formatCoursePrice(course.price, course.currency)}
-                            </span>
+                            <span className="relative">Enroll Now</span>
                             <ArrowRight
                               size={15}
                               className="relative transition-transform duration-300 group-hover/btn:translate-x-1"

@@ -104,6 +104,7 @@ export function AnimatedCoursePrice({
   originalPrice,
   currency,
   blast = false,
+  onRevealComplete,
   className = '',
   strikeClassName = 'text-sm font-semibold text-ink/45 line-through',
   popColorClassName = 'text-emerald-700 drop-shadow-[0_4px_14px_rgba(16,185,129,0.28)]',
@@ -112,6 +113,7 @@ export function AnimatedCoursePrice({
   originalPrice: number;
   currency: 'INR' | 'USD';
   blast?: boolean;
+  onRevealComplete?: () => void;
   className?: string;
   strikeClassName?: string;
   popColorClassName?: string;
@@ -126,6 +128,11 @@ export function AnimatedCoursePrice({
   const elRef = useRef<HTMLSpanElement>(null);
   const animatedOnceRef = useRef(false);
   const completedRef = useRef(false);
+  const onRevealRef = useRef(onRevealComplete);
+
+  useEffect(() => {
+    onRevealRef.current = onRevealComplete;
+  }, [onRevealComplete]);
 
   useEffect(() => {
     if (!hasDiscount) return;
@@ -167,6 +174,7 @@ export function AnimatedCoursePrice({
                   setDisplayPrice(price);
                   completedRef.current = true;
                   setPopActive(true);
+                  onRevealRef.current?.();
                   timers.push(window.setTimeout(() => setPopActive(false), 2850));
                 }
               };
@@ -192,6 +200,7 @@ export function AnimatedCoursePrice({
             setDisplayPrice(price);
             setDropping(false);
             completedRef.current = true;
+            onRevealRef.current?.();
           }
         };
 

@@ -57,6 +57,12 @@ export function HeroInlinePriceSpotlight({
   const hasDiscount = course.originalPrice > course.price && course.discountPercent > 0;
   const savingsAmount = Math.max(0, course.originalPrice - course.price);
   const countdown = useOfferCountdown();
+  const [ctaAttention, setCtaAttention] = useState(false);
+
+  const handlePriceReveal = () => {
+    setCtaAttention(true);
+    window.setTimeout(() => setCtaAttention(false), 3200);
+  };
 
   return (
     <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-b border-sage/20 pb-4">
@@ -80,6 +86,7 @@ export function HeroInlinePriceSpotlight({
             originalPrice={course.originalPrice}
             currency={course.currency}
             blast={Boolean(course.showPriceDropAnimation) || previewBlast}
+            onRevealComplete={handlePriceReveal}
             className="font-display text-3xl font-extrabold tracking-tight text-forest sm:text-4xl"
             strikeClassName="text-base font-semibold text-ink/45 line-through"
           />
@@ -95,10 +102,24 @@ export function HeroInlinePriceSpotlight({
       <button
         type="button"
         onClick={() => openBooking()}
-        className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#c9785d] to-[#b55e43] px-5 py-3 text-xs font-extrabold uppercase tracking-[0.14em] text-white shadow-[0_10px_24px_rgba(201,120,93,0.3)] transition hover:-translate-y-0.5 lg:hidden"
+        style={
+          ctaAttention
+            ? { animation: 'cta-invite-pulse 1.05s ease-in-out 2' }
+            : undefined
+        }
+        className="group relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#c9785d] to-[#b55e43] px-5 py-3 text-xs font-extrabold uppercase tracking-[0.14em] text-white shadow-[0_10px_24px_rgba(201,120,93,0.3)] transition hover:-translate-y-0.5 lg:hidden"
       >
-        <span>Enroll Now</span>
-        <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
+        <span
+          aria-hidden="true"
+          style={
+            ctaAttention
+              ? { animation: 'cta-auto-shine 1.3s ease-out 2' }
+              : undefined
+          }
+          className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-[320%]"
+        />
+        <span className="relative">Enroll Now</span>
+        <ArrowRight size={14} className="relative transition-transform group-hover:translate-x-0.5" />
       </button>
     </div>
   );
@@ -127,6 +148,12 @@ export function CourseEnrollCard({
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [ctaAttention, setCtaAttention] = useState(false);
+
+  const handlePriceReveal = () => {
+    setCtaAttention(true);
+    window.setTimeout(() => setCtaAttention(false), 3200);
+  };
 
   const handleEnrollSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -182,6 +209,7 @@ export function CourseEnrollCard({
             originalPrice={course.originalPrice}
             currency={course.currency}
             blast={Boolean(course.showPriceDropAnimation) || previewBlast}
+            onRevealComplete={handlePriceReveal}
             className="font-display text-4xl font-extrabold tracking-tight text-white sm:text-[42px]"
             strikeClassName="text-base font-medium text-white/50 line-through"
             popColorClassName="text-emerald-300 drop-shadow-[0_4px_16px_rgba(110,231,183,0.35)]"
@@ -304,11 +332,21 @@ export function CourseEnrollCard({
             <button
               type="submit"
               disabled={submitting}
+              style={
+                ctaAttention
+                  ? { animation: 'cta-invite-pulse 1.05s ease-in-out 2' }
+                  : undefined
+              }
               className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#c9785d] to-[#b55e43] py-3.5 text-xs font-extrabold uppercase tracking-[0.16em] text-white shadow-[0_12px_26px_rgba(201,120,93,0.34)] transition hover:-translate-y-0.5 disabled:opacity-60"
             >
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-[320%]"
+                style={
+                  ctaAttention
+                    ? { animation: 'cta-auto-shine 1.3s ease-out 2' }
+                    : undefined
+                }
+                className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-[320%]"
               />
               {submitting ? (
                 <>
@@ -317,9 +355,7 @@ export function CourseEnrollCard({
                 </>
               ) : (
                 <>
-                  <span className="relative">
-                    Enroll Now · {formatCoursePrice(course.price, course.currency)}
-                  </span>
+                  <span className="relative">Enroll Now</span>
                   <ArrowRight size={14} className="relative" />
                 </>
               )}

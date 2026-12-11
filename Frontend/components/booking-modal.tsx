@@ -225,6 +225,9 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
     (defaultInterest?: string) => {
       clearScheduledMotion();
       dragMetaRef.current = null;
+      if (sheetCardRef.current) {
+        sheetCardRef.current.style.transform = '';
+      }
       setIsDraggingSheet(false);
       setSheetHeightPx(null);
       setStatus('idle');
@@ -257,6 +260,9 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
   const closeBooking = useCallback(() => {
     clearScheduledMotion();
     dragMetaRef.current = null;
+    if (sheetCardRef.current) {
+      sheetCardRef.current.style.transform = '';
+    }
     setIsDraggingSheet(false);
     setActiveDropdown(null);
     setIsOpen(false);
@@ -310,15 +316,30 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
     const meta = dragMetaRef.current;
     if (!meta || meta.pointerId !== event.pointerId) return;
 
-    const deltaY = meta.startY - event.clientY;
-    if (!meta.moved && Math.abs(deltaY) > 5) {
+    const dragDownPx = event.clientY - meta.startY;
+    if (!meta.moved && Math.abs(dragDownPx) > 5) {
       meta.moved = true;
     }
 
+    if (dragDownPx > 0) {
+      // GPU-accelerated downward pull-to-dismiss (zero layout reflow)
+      meta.lastHeight = -dragDownPx;
+      if (sheetCardRef.current) {
+        sheetCardRef.current.style.transform = `translate3d(0, ${Math.round(dragDownPx)}px, 0)`;
+      }
+      return;
+    }
+
+    // Dragging upward expands the sheet smoothly
+    if (sheetCardRef.current) {
+      sheetCardRef.current.style.transform = '';
+    }
     const vh = window.innerHeight;
-    const nextHeight = Math.round(Math.min(vh * 0.96, Math.max(190, meta.startHeight + deltaY)));
+    const nextHeight = Math.round(Math.min(vh * 0.96, Math.max(meta.startHeight, meta.startHeight - dragDownPx)));
     meta.lastHeight = nextHeight;
-    setSheetHeightPx(nextHeight);
+    if (sheetCardRef.current) {
+      sheetCardRef.current.style.setProperty('--sheet-h', `${nextHeight}px`);
+    }
   }, []);
 
   const handleSheetPointerEnd = useCallback(
@@ -332,28 +353,34 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
       }
       setIsDraggingSheet(false);
 
-      const vh = window.innerHeight;
       const target = event.target as Element | null;
-
       if (!meta.moved) {
+        if (sheetCardRef.current) {
+          sheetCardRef.current.style.transform = '';
+        }
         if (target?.closest('[data-drag-handle]')) {
           toggleSheetDetent();
         }
         return;
       }
 
-      const finalRatio = meta.lastHeight / vh;
-      if (finalRatio < 0.3) {
-        closeBooking();
+      // Easy swipe-down dismiss: pulling down >= 85px closes smoothly without getting stuck
+      if (meta.lastHeight < 0) {
+        const pulledDownPx = -meta.lastHeight;
+        if (sheetCardRef.current) {
+          sheetCardRef.current.style.transform = '';
+        }
+        if (pulledDownPx >= 85) {
+          closeBooking();
+        }
         return;
       }
 
-      if (finalRatio >= 0.87) {
+      const vh = window.innerHeight;
+      if (meta.lastHeight / vh >= 0.85) {
         setSheetHeightPx(Math.round(vh * 0.94));
-      } else if (finalRatio <= 0.44) {
-        setSheetHeightPx(Math.round(vh * 0.52));
       } else {
-        setSheetHeightPx(meta.lastHeight);
+        setSheetHeightPx(Math.round(vh * 0.88));
       }
     },
     [closeBooking, toggleSheetDetent]
@@ -455,10 +482,10 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
                 ? ({ ['--sheet-h' as string]: `${sheetHeightPx}px` } as CSSProperties)
                 : undefined
             }
-            className={`grid w-full max-w-[850px] overflow-hidden rounded-t-2xl border border-b-0 border-sage/20 bg-white shadow-[0_32px_85px_rgba(14,28,20,0.36)] will-change-[transform,opacity,height] max-md:h-[var(--sheet-h,auto)] max-md:max-h-[96dvh] max-md:grid-rows-[minmax(0,1fr)] md:max-h-[93dvh] md:grid-cols-[0.86fr_1.14fr] md:rounded-2xl md:border-b ${
+            className={`grid w-full max-w-[850px] overflow-hidden rounded-t-2xl border border-b-0 border-sage/20 bg-white shadow-[0_32px_85px_rgba(14,28,20,0.36)] will-change-[transform,opacity,height] max-md:h-[var(--sheet-h,88dvh)] max-md:max-h-[96dvh] max-md:grid-rows-[minmax(0,1fr)] md:max-h-[93dvh] md:grid-cols-[0.86fr_1.14fr] md:rounded-2xl md:border-b ${
               isDraggingSheet
                 ? 'transition-none'
-                : 'transition-[height,opacity,transform] duration-[780ms] ease-[cubic-bezier(0.16,1,0.3,1)]'
+                : 'transition-[height,opacity,transform] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
             } ${
               isEntered
                 ? 'translate-y-0 scale-100 opacity-100'
@@ -624,7 +651,10 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
                 </div>
               </div>
 
-              <div className="flex-1 overflow-y-auto px-3.5 pb-5 pt-3.5 sm:px-6 sm:py-5 md:px-7 md:py-6">
+              <div
+                style={{ WebkitOverflowScrolling: 'touch' }}
+                className="flex-1 touch-pan-y overscroll-contain scroll-smooth overflow-y-auto px-3.5 pb-5 pt-3.5 sm:px-6 sm:py-5 md:px-7 md:py-6"
+              >
                 <div
                   className={`hidden items-start justify-between gap-3 md:flex ${formHeaderReveal.className}`}
                   style={formHeaderReveal.style}
