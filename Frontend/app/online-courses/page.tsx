@@ -3,7 +3,12 @@ import { SiteHeader } from '../../components/site-header';
 import { SiteFooter } from '../../components/site-footer';
 import { OnlineCoursesClient } from '../../components/online-courses-client';
 import { BACKEND_API_URL } from '../../lib/constants';
-import { FALLBACK_ONLINE_COURSES, type OnlineCourse } from '../../lib/online-courses-data';
+import {
+  DEFAULT_COURSE_PACKS,
+  FALLBACK_ONLINE_COURSES,
+  type CoursePackItem,
+  type OnlineCourse,
+} from '../../lib/online-courses-data';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,22 +34,28 @@ export const metadata: Metadata = {
   },
 };
 
-async function fetchOnlineCourses(): Promise<OnlineCourse[]> {
+async function fetchOnlineCourses(): Promise<{ courses: OnlineCourse[]; packs: CoursePackItem[] }> {
   try {
     const res = await fetch(`${BACKEND_API_URL.replace(/\/+$/, '')}/courses`, {
       cache: 'no-store',
     });
-    if (!res.ok) return FALLBACK_ONLINE_COURSES;
-    const json = (await res.json()) as { data?: { courses?: OnlineCourse[] } };
+    if (!res.ok) return { courses: FALLBACK_ONLINE_COURSES, packs: DEFAULT_COURSE_PACKS };
+    const json = (await res.json()) as {
+      data?: { courses?: OnlineCourse[]; packs?: CoursePackItem[] };
+    };
     const courses = json?.data?.courses || [];
-    return courses.length > 0 ? courses : FALLBACK_ONLINE_COURSES;
+    const packs = json?.data?.packs || [];
+    return {
+      courses: courses.length > 0 ? courses : FALLBACK_ONLINE_COURSES,
+      packs: packs.length > 0 ? packs : DEFAULT_COURSE_PACKS,
+    };
   } catch {
-    return FALLBACK_ONLINE_COURSES;
+    return { courses: FALLBACK_ONLINE_COURSES, packs: DEFAULT_COURSE_PACKS };
   }
 }
 
 export default async function OnlineCoursesPage() {
-  const courses = await fetchOnlineCourses();
+  const { courses, packs } = await fetchOnlineCourses();
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -80,7 +91,7 @@ export default async function OnlineCoursesPage() {
 
       <SiteHeader solid />
 
-      <OnlineCoursesClient courses={courses} />
+      <OnlineCoursesClient courses={courses} packs={packs} />
 
       <SiteFooter />
     </main>

@@ -3,11 +3,19 @@ const { authenticate, optionalAuthenticate } = require('../../middlewares/auth.m
 const { authorizePermission } = require('../../middlewares/authorize.middleware');
 const validate = require('../../middlewares/validate.middleware');
 const courseController = require('./course.controller');
-const { coursePayloadSchema } = require('./course.validation');
+const { coursePayloadSchema, coursePackSchema } = require('./course.validation');
 
 const router = express.Router();
 
 router.get('/', optionalAuthenticate, courseController.getCourses);
+router.get('/packs', courseController.getCoursePacks);
+router.post(
+  '/packs',
+  authenticate,
+  authorizePermission('classes:manage'),
+  validate({ body: coursePackSchema }),
+  courseController.createCoursePack
+);
 router.get('/:slug', optionalAuthenticate, courseController.getCourseDetail);
 
 router.post(

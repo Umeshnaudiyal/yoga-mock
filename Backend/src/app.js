@@ -20,7 +20,7 @@ app.use(
   })
 );
 const ALLOWED_DEFAULT_ORIGINS = new Set([
-  'http://localhost:3000',
+  'http://localhost:3001',
   'https://yoga-mock.vercel.app',
 ]);
 

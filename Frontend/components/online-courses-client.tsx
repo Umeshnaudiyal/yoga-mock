@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -9,29 +9,64 @@ import {
   CircleCheck,
   Clock3,
   Flame,
-  MessageCircle,
   Search,
   SlidersHorizontal,
   Sparkles,
   Tag,
+  Timer,
   X,
 } from 'lucide-react';
+import { AnimatedCoursePrice } from './animated-course-price';
 import { useBookingModal } from './booking-modal';
 import { resolveMediaUrl } from '../lib/backend-api';
 import {
-  COURSE_PACK_OPTIONS,
+  DEFAULT_COURSE_PACKS,
   formatCoursePrice,
   getPackMeta,
   type CoursePackCategory,
+  type CoursePackItem,
   type OnlineCourse,
 } from '../lib/online-courses-data';
 import { Reveal } from './reveal';
 
 const INITIAL_VISIBLE_COURSES = 4;
 
-/** Alternating left/right showcase Online Courses catalog with pack filters, pricing highlights, and Load More. */
-export function OnlineCoursesClient({ courses }: { courses: OnlineCourse[] }) {
+function useMidnightCountdown(): string {
+  const [label, setLabel] = useState('Limited Batch');
+
+  useEffect(() => {
+    const update = () => {
+      const now = new Date();
+      const end = new Date(now);
+      end.setHours(23, 59, 59, 999);
+      const diff = Math.max(0, end.getTime() - now.getTime());
+      const hrs = Math.floor(diff / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+      setLabel(
+        `${String(hrs).padStart(2, '0')}h : ${String(mins).padStart(2, '0')}m : ${String(
+          secs
+        ).padStart(2, '0')}s left`
+      );
+    };
+    update();
+    const id = window.setInterval(update, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return label;
+}
+
+/** Alternating left/right showcase Online Courses catalog with dynamic pack filters, pricing highlights, and Load More. */
+export function OnlineCoursesClient({
+  courses,
+  packs = DEFAULT_COURSE_PACKS,
+}: {
+  courses: OnlineCourse[];
+  packs?: CoursePackItem[];
+}) {
   const { openBooking } = useBookingModal();
+  const countdownLabel = useMidnightCountdown();
   const [activePack, setActivePack] = useState<CoursePackCategory | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_COURSES);
@@ -102,15 +137,15 @@ export function OnlineCoursesClient({ courses }: { courses: OnlineCourse[] }) {
   };
 
   return (
-    <section className="bg-cream px-3 pb-16 pt-18 sm:px-8 sm:pb-22 sm:pt-22 lg:px-0 lg:pt-24">
+    <section className="bg-cream px-3 pb-12 pt-18 sm:px-8 sm:pb-22 sm:pt-22 lg:px-0 lg:pt-24">
       <div className="mx-auto w-full max-w-[1920px] lg:w-[92%] 2xl:w-[88%]">
         {/* Editorial Page Title + Search Header */}
-        <div className="flex flex-col gap-3 border-b border-sage/20 pb-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-2 border-b border-sage/20 pb-3 sm:flex-row sm:items-end sm:justify-between sm:pb-4">
           <div>
-            <p className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-sage">
+            <p className="text-[9.5px] font-bold uppercase tracking-[0.18em] text-sage sm:text-[10.5px] sm:tracking-[0.2em]">
               Live Online Cohorts · Rishikesh Lineage
             </p>
-            <h1 className="mt-1 font-display text-2xl font-bold leading-tight tracking-[-0.03em] text-ink sm:text-4xl lg:text-[42px]">
+            <h1 className="mt-0.5 font-display text-[22px] font-bold leading-tight tracking-[-0.03em] text-ink sm:mt-1 sm:text-4xl lg:text-[42px]">
               Online Yoga Courses &amp; Workshops
             </h1>
           </div>
@@ -139,7 +174,7 @@ export function OnlineCoursesClient({ courses }: { courses: OnlineCourse[] }) {
         </div>
 
         {/* Mobile Filter Trigger Bar (< md) */}
-        <div className="mt-4 flex items-center gap-2.5 md:hidden">
+        <div className="mt-3 flex items-center gap-2 md:hidden">
           <button
             type="button"
             onClick={openMobileFilters}
@@ -171,27 +206,25 @@ export function OnlineCoursesClient({ courses }: { courses: OnlineCourse[] }) {
           <button
             type="button"
             onClick={() => selectPack('all')}
-            className={`rounded-md border px-3.5 py-1.5 text-xs font-semibold transition ${
-              activePack === 'all'
-                ? 'border-forest bg-forest text-white shadow-2xs'
-                : 'border-sage/25 bg-white text-ink/75 hover:border-forest/40 hover:text-forest'
-            }`}
+            className={`rounded-md border px-3.5 py-1.5 text-xs font-semibold transition ${activePack === 'all'
+              ? 'border-forest bg-forest text-white shadow-2xs'
+              : 'border-sage/25 bg-white text-ink/75 hover:border-forest/40 hover:text-forest'
+              }`}
           >
             All Programs ({courses.length})
           </button>
 
-          {COURSE_PACK_OPTIONS.map((pack) => {
-            const count = packCounts.get(pack.value) || 0;
+          {packs.map((pack) => {
+            const count = packCounts.get(pack.slug) || 0;
             return (
               <button
-                key={pack.value}
+                key={pack.slug}
                 type="button"
-                onClick={() => selectPack(pack.value)}
-                className={`rounded-md border px-3.5 py-1.5 text-xs font-semibold transition ${
-                  activePack === pack.value
-                    ? 'border-forest bg-forest text-white shadow-2xs'
-                    : 'border-sage/25 bg-white text-ink/75 hover:border-forest/40 hover:text-forest'
-                }`}
+                onClick={() => selectPack(pack.slug)}
+                className={`rounded-md border px-3.5 py-1.5 text-xs font-semibold transition ${activePack === pack.slug
+                  ? 'border-forest bg-forest text-white shadow-2xs'
+                  : 'border-sage/25 bg-white text-ink/75 hover:border-forest/40 hover:text-forest'
+                  }`}
               >
                 {pack.shortLabel} ({count})
               </button>
@@ -220,12 +253,14 @@ export function OnlineCoursesClient({ courses }: { courses: OnlineCourse[] }) {
         ) : (
           <>
             {/* Compact Mobile List Cards (< md) */}
-            <div className="mt-5 flex flex-col gap-3.5 md:hidden">
-              {displayedCourses.map((course) => {
-                const packMeta = getPackMeta(course.packCategory);
+            <div className="mt-3.5 flex flex-col gap-3 md:hidden">
+              {displayedCourses.map((course, idx) => {
+                const packMeta = getPackMeta(course.packCategory, packs);
                 const hasDiscount =
                   course.originalPrice > course.price && course.discountPercent > 0;
                 const savingsAmount = Math.max(0, course.originalPrice - course.price);
+                const hasAnyBlast = displayedCourses.some((c) => Boolean(c.showPriceDropAnimation));
+                const showBlast = Boolean(course.showPriceDropAnimation) || (!hasAnyBlast && idx === 0);
 
                 return (
                   <article
@@ -283,46 +318,45 @@ export function OnlineCoursesClient({ courses }: { courses: OnlineCourse[] }) {
                       </div>
                     </Link>
 
-                    <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-sage/15 pt-2.5">
-                      <div>
-                        <div className="flex items-baseline gap-1.5">
-                          <span className="font-display text-lg font-extrabold text-forest">
-                            {formatCoursePrice(course.price, course.currency)}
-                          </span>
-                          {hasDiscount && (
-                            <span className="text-[11px] font-medium text-ink/45 line-through">
-                              {formatCoursePrice(course.originalPrice, course.currency)}
-                            </span>
-                          )}
-                        </div>
+                    <div className="mt-2.5 border-t border-sage/15 pt-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <AnimatedCoursePrice
+                          price={course.price}
+                          originalPrice={course.originalPrice}
+                          currency={course.currency}
+                          blast={showBlast}
+                          className="font-display text-xl font-extrabold text-forest"
+                          strikeClassName="text-xs font-medium text-ink/45 line-through"
+                        />
+
                         {hasDiscount && (
-                          <p className="text-[10px] font-bold text-emerald-700">
-                            Save {formatCoursePrice(savingsAmount, course.currency)}
-                          </p>
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-coral" />
+                            Now or Never · Save {formatCoursePrice(savingsAmount, course.currency)}
+                          </span>
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="mt-2.5 grid grid-cols-2 gap-2">
+                        <Link
+                          href={`/online-courses/${course.slug}`}
+                          className="inline-flex w-full items-center justify-center rounded-lg border border-forest/25 bg-white px-2.5 py-2 text-[10.5px] font-bold uppercase tracking-[0.08em] text-forest transition duration-200 hover:bg-forest hover:text-white active:scale-95"
+                        >
+                          <span>View Details</span>
+                        </Link>
+
                         <button
                           type="button"
                           onClick={() => openBooking()}
-                          className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#c9785d]/45 bg-white px-2.5 py-2 text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#b55e43] transition duration-200 hover:bg-[#c9785d] hover:text-white active:scale-95"
-                        >
-                          <MessageCircle size={11} />
-                          <span>Enquire</span>
-                        </button>
-
-                        <Link
-                          href={`/online-courses/${course.slug}`}
-                          className="group/btn relative inline-flex shrink-0 items-center gap-1 overflow-hidden rounded-lg bg-gradient-to-r from-[#1d352a] to-[#14251d] px-3 py-2 text-[10.5px] font-bold uppercase tracking-[0.1em] text-white shadow-[0_6px_16px_rgba(24,43,34,0.2)] transition duration-200 active:scale-95"
+                          className="group/btn relative inline-flex w-full items-center justify-center gap-1 overflow-hidden rounded-lg bg-gradient-to-r from-[#c9785d] to-[#b55e43] px-3 py-2 text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-white shadow-[0_8px_18px_rgba(201,120,93,0.3)] transition duration-200 active:scale-95"
                         >
                           <span
                             aria-hidden="true"
-                            className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover/btn:translate-x-[320%]"
+                            className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover/btn:translate-x-[320%]"
                           />
-                          <span className="relative">View Details</span>
+                          <span className="relative">Enroll Now</span>
                           <ArrowRight size={11} className="relative" />
-                        </Link>
+                        </button>
                       </div>
                     </div>
                   </article>
@@ -334,17 +368,18 @@ export function OnlineCoursesClient({ courses }: { courses: OnlineCourse[] }) {
             <div className="mt-10 hidden space-y-16 md:block lg:space-y-20">
               {displayedCourses.map((course, idx) => {
                 const reverse = idx % 2 === 1;
-                const packMeta = getPackMeta(course.packCategory);
+                const packMeta = getPackMeta(course.packCategory, packs);
                 const hasDiscount =
                   course.originalPrice > course.price && course.discountPercent > 0;
                 const savingsAmount = Math.max(0, course.originalPrice - course.price);
+                const hasAnyBlast = displayedCourses.some((c) => Boolean(c.showPriceDropAnimation));
+                const showBlast = Boolean(course.showPriceDropAnimation) || (!hasAnyBlast && idx === 0);
 
                 return (
                   <article
                     key={course.id || course.slug}
-                    className={`grid items-center gap-7 sm:gap-10 lg:grid-cols-2 lg:gap-16 xl:gap-20 ${
-                      reverse ? 'lg:[&>div:first-child]:order-2' : ''
-                    }`}
+                    className={`grid items-center gap-7 sm:gap-10 lg:grid-cols-2 lg:gap-16 xl:gap-20 ${reverse ? 'lg:[&>div:first-child]:order-2' : ''
+                      }`}
                   >
                     {/* Framed Course Photo */}
                     <Reveal>
@@ -382,6 +417,11 @@ export function OnlineCoursesClient({ courses }: { courses: OnlineCourse[] }) {
                               {course.discountPercent}% OFF
                             </span>
                           )}
+
+                          <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-md bg-[#16271f]/85 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white">
+                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-coral" />
+                            Live Batch Open
+                          </span>
                         </div>
                       </Link>
                     </Reveal>
@@ -389,13 +429,13 @@ export function OnlineCoursesClient({ courses }: { courses: OnlineCourse[] }) {
                     {/* Structured Editorial Course Copy, Checklist & Highlighted Pricing */}
                     <Reveal delay={90}>
                       <div>
-                        <p className="mb-2.5 flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-sage">
+                        <div className="mb-3 inline-flex flex-wrap items-center gap-2 rounded-md border border-sage/25 bg-white px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.18em] text-forest shadow-2xs">
                           <span>{packMeta.label}</span>
                           <span className="text-ink/25">·</span>
-                          <span className="text-forest">{course.level}</span>
-                        </p>
+                          <span className="text-coral">{course.level}</span>
+                        </div>
 
-                        <h2 className="font-display text-2xl font-bold leading-[1.12] tracking-[-0.035em] text-ink sm:text-4xl lg:text-[40px]">
+                        <h2 className="font-display text-2xl font-bold leading-[1.1] tracking-[-0.035em] text-ink sm:text-4xl lg:text-[40px]">
                           <Link
                             href={`/online-courses/${course.slug}`}
                             className="transition hover:text-forest"
@@ -404,83 +444,101 @@ export function OnlineCoursesClient({ courses }: { courses: OnlineCourse[] }) {
                           </Link>
                         </h2>
 
-                        <p className="mt-3.5 max-w-xl text-[14.5px] leading-6 text-ink/70 sm:mt-4 sm:text-[15.5px] sm:leading-7">
+                        <p className="mt-3 max-w-xl text-[14.5px] leading-6 text-ink/72 sm:text-[15.5px] sm:leading-7">
                           {course.summary || course.subtitle}
                         </p>
 
-                        <div className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs font-semibold text-ink/70">
-                          <span className="inline-flex items-center gap-1.5">
-                            <Clock3 size={13} className="text-coral" />
-                            {course.durationLabel}
-                          </span>
-                          <span className="inline-flex items-center gap-1.5">
-                            <Calendar size={13} className="text-sage" />
-                            {course.scheduleLabel}
-                          </span>
+                        {/* Elevated Schedule + Price-Drop + Dynamic Blast Pop Urgency Card */}
+                        <div className="mt-5 overflow-visible rounded-xl border border-sage/25 bg-white shadow-[0_10px_28px_rgba(24,43,34,0.06)]">
+                          <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-xl border-b border-[#c9785d]/20 bg-gradient-to-r from-[#fff5ef] via-[#fffaf7] to-[#f4faf5] px-4 py-2 text-[10.5px] font-bold">
+                            <span className="inline-flex items-center gap-1.5 uppercase tracking-[0.14em] text-[#b55e43]">
+                              <span className="h-2 w-2 animate-pulse rounded-full bg-[#c9785d]" />
+                              {course.offerBadgeText ||
+                                "Now or Never · Don't Miss This Cohort"}
+                            </span>
+                            <span className="inline-flex items-center gap-1 rounded bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-forest shadow-2xs ring-1 ring-sage/20">
+                              <Timer size={10} className="text-coral" />
+                              {countdownLabel}
+                            </span>
+                          </div>
+
+                          <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+                            <div className="min-w-0 flex-1 space-y-2 border-r border-sage/15 pr-4">
+                              <p className="flex items-center gap-2 text-sm font-bold text-ink">
+                                <Clock3 size={15} className="shrink-0 text-coral" />
+                                <span>{course.durationLabel}</span>
+                              </p>
+                              <p className="flex items-center gap-2 text-xs font-semibold text-ink/70 sm:text-[13px]">
+                                <Calendar size={15} className="shrink-0 text-sage" />
+                                <span>{course.scheduleLabel}</span>
+                              </p>
+                            </div>
+
+                            <div className="shrink-0 pl-1 text-right">
+                              <div className="flex items-baseline justify-end gap-2">
+                                <AnimatedCoursePrice
+                                  price={course.price}
+                                  originalPrice={course.originalPrice}
+                                  currency={course.currency}
+                                  blast={showBlast}
+                                  className="font-display text-2xl font-extrabold tracking-tight text-forest sm:text-[32px]"
+                                  strikeClassName="text-sm font-semibold text-ink/45 line-through"
+                                />
+                              </div>
+                              {hasDiscount && (
+                                <span className="mt-1 inline-flex items-center gap-1 rounded bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                                  <Sparkles size={10} />
+                                  Price Drop · Save {formatCoursePrice(savingsAmount, course.currency)}
+                                </span>
+                              )}
+                            </div>
+                          </div>
                         </div>
 
                         {course.highlights.length > 0 && (
-                          <ul className="mt-4 space-y-2 sm:mt-5">
+                          <ul className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                             {course.highlights.slice(0, 4).map((check) => (
                               <li
                                 key={check}
-                                className="flex items-center gap-2.5 text-xs font-medium text-ink/75 sm:text-sm"
+                                className="flex items-center gap-2.5 rounded-lg border border-sage/15 bg-white/85 px-3.5 py-2.5 text-[13px] font-medium leading-snug text-ink/80"
                               >
-                                <CircleCheck size={15} className="shrink-0 text-sage" />
+                                <CircleCheck size={15} className="shrink-0 text-emerald-700" />
                                 <span>{check}</span>
                               </li>
                             ))}
                           </ul>
                         )}
 
-                        {/* Highlighted Amount + CTA Row */}
-                        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-sage/20 pt-5">
-                          <div>
-                            <div className="flex items-baseline gap-2.5">
-                              <span className="font-display text-3xl font-extrabold tracking-tight text-forest">
-                                {formatCoursePrice(course.price, course.currency)}
-                              </span>
-                              {hasDiscount && (
-                                <span className="text-sm font-semibold text-ink/45 line-through">
-                                  {formatCoursePrice(course.originalPrice, course.currency)}
-                                </span>
-                              )}
-                            </div>
-                            {hasDiscount && (
-                              <p className="mt-0.5 text-xs font-bold text-emerald-700">
-                                Save {formatCoursePrice(savingsAmount, course.currency)} on this batch
-                              </p>
-                            )}
-                          </div>
+                        {/* High-Focus Animated Conversion Action Buttons */}
+                        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => openBooking()}
+                            className="group/btn relative inline-flex items-center gap-2.5 overflow-hidden rounded-xl bg-gradient-to-r from-[#c9785d] via-[#be6a4f] to-[#b35c40] px-7 py-3.5 text-xs font-extrabold uppercase tracking-[0.14em] text-white shadow-[0_14px_30px_rgba(201,120,93,0.34)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_38px_rgba(201,120,93,0.46)] active:translate-y-0"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 ease-out group-hover/btn:translate-x-[320%]"
+                            />
+                            <span className="relative">
+                              Enroll Now · {formatCoursePrice(course.price, course.currency)}
+                            </span>
+                            <ArrowRight
+                              size={15}
+                              className="relative transition-transform duration-300 group-hover/btn:translate-x-1"
+                            />
+                          </button>
 
-                          <div className="flex flex-wrap items-center gap-2.5">
-                            <button
-                              type="button"
-                              onClick={() => openBooking()}
-                              className="group/enq inline-flex items-center gap-2 rounded-xl border border-[#c9785d]/45 bg-white px-5 py-3 text-xs font-bold uppercase tracking-[0.12em] text-[#b55e43] shadow-2xs transition duration-300 hover:-translate-y-0.5 hover:border-[#c9785d] hover:bg-[#c9785d] hover:text-white hover:shadow-[0_10px_24px_rgba(201,120,93,0.26)] active:translate-y-0"
-                            >
-                              <MessageCircle
-                                size={14}
-                                className="transition-transform duration-300 group-hover/enq:scale-110"
-                              />
-                              <span>Enquire Now</span>
-                            </button>
-
-                            <Link
-                              href={`/online-courses/${course.slug}`}
-                              className="group/btn relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#1d352a] via-[#192f25] to-[#13241c] px-6 py-3 text-xs font-extrabold uppercase tracking-[0.14em] text-white shadow-[0_12px_28px_rgba(24,43,34,0.24)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_rgba(24,43,34,0.32)] active:translate-y-0"
-                            >
-                              <span
-                                aria-hidden="true"
-                                className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out group-hover/btn:translate-x-[320%]"
-                              />
-                              <span className="relative">View Details</span>
-                              <ArrowRight
-                                size={14}
-                                className="relative transition-transform duration-300 group-hover/btn:translate-x-1"
-                              />
-                            </Link>
-                          </div>
+                          <Link
+                            href={`/online-courses/${course.slug}`}
+                            className="group/det inline-flex items-center gap-2 rounded-xl border border-forest/25 bg-white px-6 py-3.5 text-xs font-bold uppercase tracking-[0.12em] text-forest shadow-2xs transition duration-300 hover:-translate-y-0.5 hover:border-forest hover:bg-forest hover:text-white active:translate-y-0"
+                          >
+                            <span>View Details</span>
+                            <ArrowRight
+                              size={14}
+                              className="transition-transform duration-300 group-hover/det:translate-x-1"
+                            />
+                          </Link>
                         </div>
                       </div>
                     </Reveal>
@@ -565,33 +623,31 @@ export function OnlineCoursesClient({ courses }: { courses: OnlineCourse[] }) {
                   <button
                     type="button"
                     onClick={() => setDraftPack('all')}
-                    className={`flex items-center justify-between rounded-lg border px-3.5 py-3 text-left text-xs font-semibold ${
-                      draftPack === 'all'
-                        ? 'border-forest bg-forest text-white'
-                        : 'border-ink/15 bg-white text-ink/80'
-                    }`}
+                    className={`flex items-center justify-between rounded-lg border px-3.5 py-3 text-left text-xs font-semibold ${draftPack === 'all'
+                      ? 'border-forest bg-forest text-white'
+                      : 'border-ink/15 bg-white text-ink/80'
+                      }`}
                   >
                     <span>All Programs ({courses.length})</span>
                     {draftPack === 'all' && <Check size={14} />}
                   </button>
 
-                  {COURSE_PACK_OPTIONS.map((pack) => {
-                    const count = packCounts.get(pack.value) || 0;
+                  {packs.map((pack) => {
+                    const count = packCounts.get(pack.slug) || 0;
                     return (
                       <button
-                        key={pack.value}
+                        key={pack.slug}
                         type="button"
-                        onClick={() => setDraftPack(pack.value)}
-                        className={`flex items-center justify-between rounded-lg border px-3.5 py-3 text-left text-xs font-semibold ${
-                          draftPack === pack.value
-                            ? 'border-forest bg-forest text-white'
-                            : 'border-ink/15 bg-white text-ink/80'
-                        }`}
+                        onClick={() => setDraftPack(pack.slug)}
+                        className={`flex items-center justify-between rounded-lg border px-3.5 py-3 text-left text-xs font-semibold ${draftPack === pack.slug
+                          ? 'border-forest bg-forest text-white'
+                          : 'border-ink/15 bg-white text-ink/80'
+                          }`}
                       >
                         <span>
-                          {pack.label} ({count})
+                          {pack.name} ({count})
                         </span>
-                        {draftPack === pack.value && <Check size={14} />}
+                        {draftPack === pack.slug && <Check size={14} />}
                       </button>
                     );
                   })}

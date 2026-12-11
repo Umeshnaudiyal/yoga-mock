@@ -1,5 +1,5 @@
 const { z } = require('zod');
-const { PACK_CATEGORIES, COURSE_LEVELS } = require('./course.model');
+const { COURSE_LEVELS } = require('./course.model');
 
 const curriculumItemSchema = z.object({
   step: z.string().trim().max(80).default(''),
@@ -12,8 +12,8 @@ const coursePayloadSchema = z.object({
   slug: z.string().trim().max(200).optional().default(''),
   subtitle: z.string().trim().max(220).optional().default(''),
   summary: z.string().trim().max(420).optional().default(''),
-  description: z.string().trim().max(5000).optional().default(''),
-  packCategory: z.enum(PACK_CATEGORIES).optional().default('monthly'),
+  description: z.string().trim().max(25000).optional().default(''),
+  packCategory: z.string().trim().min(1).max(80).optional().default('monthly'),
   level: z.enum(COURSE_LEVELS).optional().default('All Levels'),
   format: z.string().trim().max(120).optional().default('Live Online Cohort · Zoom + Replay'),
   durationLabel: z.string().trim().max(120).optional().default('1 Month · 24 Live Sessions'),
@@ -27,13 +27,21 @@ const coursePayloadSchema = z.object({
   curriculum: z.array(curriculumItemSchema).optional().default([]),
   isTrending: z.boolean().optional().default(false),
   isFeatured: z.boolean().optional().default(false),
+  showPriceDropAnimation: z.boolean().optional().default(false),
+  offerBadgeText: z.string().trim().max(120).optional().default("Now or Never · Don't Miss This Cohort"),
   status: z.enum(['published', 'draft']).optional().default('published'),
   sortOrder: z.coerce.number().int().optional().default(0),
   seoTitle: z.string().trim().max(180).optional().default(''),
   seoDescription: z.string().trim().max(340).optional().default(''),
 });
 
+const coursePackSchema = z.object({
+  name: z.string().trim().min(2, 'Pack name is required').max(80),
+  shortLabel: z.string().trim().max(50).optional().default(''),
+});
+
 module.exports = {
   coursePayloadSchema,
+  coursePackSchema,
 };
 

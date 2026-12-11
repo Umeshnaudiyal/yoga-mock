@@ -1,20 +1,128 @@
 'use client';
 
-import { type FormEvent, useState } from 'react';
-import { Check, CheckCircle2, Loader2, ShieldCheck, Sparkles, Tag } from 'lucide-react';
+import { type FormEvent, useEffect, useState } from 'react';
+import {
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Loader2,
+  ShieldCheck,
+  Sparkles,
+  Tag,
+  Timer,
+} from 'lucide-react';
+import { AnimatedCoursePrice } from './animated-course-price';
+import { useBookingModal } from './booking-modal';
 import { apiRequest } from '../lib/backend-api';
 import { formatCoursePrice, getPackMeta, type OnlineCourse } from '../lib/online-courses-data';
 
+function useOfferCountdown(): string {
+  const [label, setLabel] = useState('Limited Batch');
+
+  useEffect(() => {
+    const update = () => {
+      const now = new Date();
+      const end = new Date(now);
+      end.setHours(23, 59, 59, 999);
+      const diff = Math.max(0, end.getTime() - now.getTime());
+      const hrs = Math.floor(diff / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+      setLabel(
+        `${String(hrs).padStart(2, '0')}h : ${String(mins).padStart(2, '0')}m : ${String(
+          secs
+        ).padStart(2, '0')}s left`
+      );
+    };
+    update();
+    const id = window.setInterval(update, 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return label;
+}
+
+/**
+ * Unboxed editorial price spotlight for mobile/hero above-the-fold clarity,
+ * triggering the slash -> count-up -> birthday blast animation on special offers.
+ */
+export function HeroInlinePriceSpotlight({
+  course,
+  previewBlast = false,
+}: {
+  course: OnlineCourse;
+  previewBlast?: boolean;
+}) {
+  const { openBooking } = useBookingModal();
+  const hasDiscount = course.originalPrice > course.price && course.discountPercent > 0;
+  const savingsAmount = Math.max(0, course.originalPrice - course.price);
+  const countdown = useOfferCountdown();
+
+  return (
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-b border-sage/20 pb-4">
+      <div>
+        {hasDiscount && (
+          <div className="mb-1.5 flex flex-wrap items-center gap-2 text-[10.5px] font-bold">
+            <span className="inline-flex items-center gap-1.5 uppercase tracking-[0.14em] text-coral">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-coral" />
+              {course.offerBadgeText || "Now or Never · Don't Miss This Cohort"}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded bg-white px-2 py-0.5 font-mono text-[10px] font-bold text-forest ring-1 ring-sage/20">
+              <Timer size={10} className="text-coral" />
+              {countdown}
+            </span>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-baseline gap-3">
+          <AnimatedCoursePrice
+            price={course.price}
+            originalPrice={course.originalPrice}
+            currency={course.currency}
+            blast={Boolean(course.showPriceDropAnimation) || previewBlast}
+            className="font-display text-3xl font-extrabold tracking-tight text-forest sm:text-4xl"
+            strikeClassName="text-base font-semibold text-ink/45 line-through"
+          />
+          {hasDiscount && (
+            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-700">
+              <Sparkles size={11} />
+              Save {formatCoursePrice(savingsAmount, course.currency)} ({course.discountPercent}% OFF)
+            </span>
+          )}
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => openBooking()}
+        className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#c9785d] to-[#b55e43] px-5 py-3 text-xs font-extrabold uppercase tracking-[0.14em] text-white shadow-[0_10px_24px_rgba(201,120,93,0.3)] transition hover:-translate-y-0.5 lg:hidden"
+      >
+        <span>Enroll Now</span>
+        <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
+      </button>
+    </div>
+  );
+}
+
 /** Highlighted pricing + instant seat enrollment widget wired into studio bookings API. */
-export function CourseEnrollCard({ course }: { course: OnlineCourse }) {
+export function CourseEnrollCard({
+  course,
+  previewBlast = false,
+}: {
+  course: OnlineCourse;
+  previewBlast?: boolean;
+}) {
   const packMeta = getPackMeta(course.packCategory);
   const hasDiscount = course.originalPrice > course.price && course.discountPercent > 0;
   const savingsAmount = Math.max(0, course.originalPrice - course.price);
+  const countdown = useOfferCountdown();
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [preferredTiming, setPreferredTiming] = useState(course.scheduleLabel || 'Morning Batch · 6:30 AM IST');
+  const [preferredTiming, setPreferredTiming] = useState(
+    course.scheduleLabel || 'Morning Batch · 6:30 AM IST'
+  );
   const [note, setNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -54,38 +162,45 @@ export function CourseEnrollCard({ course }: { course: OnlineCourse }) {
 
   return (
     <div className="overflow-hidden rounded-2xl border border-sage/25 bg-white shadow-[0_24px_60px_rgba(24,43,34,0.12)]">
-      {/* Highlighted Pricing Header */}
-      <div className="bg-gradient-to-br from-[#1b3328] via-[#213d30] to-[#14251d] p-5 text-white sm:p-6">
+      {/* Highlighted Animated Pricing Header */}
+      <div className="bg-gradient-to-br from-[#16271f] via-[#1f392d] to-[#111f18] p-5 text-white sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="rounded-md bg-white/12 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-sand">
             {packMeta.badge}
           </span>
-          {hasDiscount && (
+          {hasDiscount ? (
             <span className="inline-flex items-center gap-1 rounded-md bg-coral px-2.5 py-1 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-white shadow-sm">
               <Tag size={10} />
               Save {course.discountPercent}%
             </span>
-          )}
+          ) : null}
         </div>
 
-        <div className="mt-4 flex flex-wrap items-baseline gap-3">
-          <span className="font-display text-4xl font-extrabold tracking-tight text-white">
-            {formatCoursePrice(course.price, course.currency)}
-          </span>
-          {hasDiscount && (
-            <span className="text-base font-medium text-white/50 line-through">
-              {formatCoursePrice(course.originalPrice, course.currency)}
-            </span>
-          )}
+        <div className="mt-4">
+          <AnimatedCoursePrice
+            price={course.price}
+            originalPrice={course.originalPrice}
+            currency={course.currency}
+            blast={Boolean(course.showPriceDropAnimation) || previewBlast}
+            className="font-display text-4xl font-extrabold tracking-tight text-white sm:text-[42px]"
+            strikeClassName="text-base font-medium text-white/50 line-through"
+            popColorClassName="text-emerald-300 drop-shadow-[0_4px_16px_rgba(110,231,183,0.35)]"
+          />
         </div>
 
         {hasDiscount ? (
-          <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
-            <Sparkles size={12} />
-            You save {formatCoursePrice(savingsAmount, course.currency)} on this cohort
-          </p>
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5">
+            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
+              <Sparkles size={12} />
+              You save {formatCoursePrice(savingsAmount, course.currency)}
+            </p>
+            <span className="inline-flex items-center gap-1 font-mono text-[10.5px] font-bold text-sand">
+              <Timer size={11} className="text-coral" />
+              {countdown}
+            </span>
+          </div>
         ) : (
-          <p className="mt-1.5 text-xs text-white/70">Includes live Zoom access &amp; class replays</p>
+          <p className="mt-2 text-xs text-white/70">Includes live Zoom access &amp; class replays</p>
         )}
       </div>
 
@@ -189,15 +304,24 @@ export function CourseEnrollCard({ course }: { course: OnlineCourse }) {
             <button
               type="submit"
               disabled={submitting}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-forest py-3 text-xs font-bold uppercase tracking-[0.16em] text-white shadow-[0_12px_26px_rgba(24,43,34,0.22)] transition hover:bg-[#1a2c24] disabled:opacity-60"
+              className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-[#c9785d] to-[#b55e43] py-3.5 text-xs font-extrabold uppercase tracking-[0.16em] text-white shadow-[0_12px_26px_rgba(201,120,93,0.34)] transition hover:-translate-y-0.5 disabled:opacity-60"
             >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-[320%]"
+              />
               {submitting ? (
                 <>
-                  <Loader2 size={14} className="animate-spin" />
-                  <span>Reserving Seat...</span>
+                  <Loader2 size={14} className="relative animate-spin" />
+                  <span className="relative">Reserving Seat...</span>
                 </>
               ) : (
-                <span>Enroll Now · {formatCoursePrice(course.price, course.currency)}</span>
+                <>
+                  <span className="relative">
+                    Enroll Now · {formatCoursePrice(course.price, course.currency)}
+                  </span>
+                  <ArrowRight size={14} className="relative" />
+                </>
               )}
             </button>
 
@@ -227,4 +351,3 @@ export function CourseEnrollCard({ course }: { course: OnlineCourse }) {
     </div>
   );
 }
-

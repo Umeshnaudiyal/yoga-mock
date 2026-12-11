@@ -7,6 +7,7 @@ const bookingRoutes = require('../modules/bookings/booking.routes');
 const mediaRoutes = require('../modules/media/media.routes');
 const blogRoutes = require('../modules/blogs/blog.routes');
 const courseRoutes = require('../modules/courses/course.routes');
+const bannerRoutes = require('../modules/banners/banner.routes');
 
 const router = express.Router();
 
@@ -28,6 +29,7 @@ router.use('/bookings', bookingRoutes);
 router.use('/media', mediaRoutes);
 router.use('/blogs', blogRoutes);
 router.use('/courses', courseRoutes);
+router.use('/banners', bannerRoutes);
 
 module.exports = router;
 

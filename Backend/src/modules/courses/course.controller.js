@@ -6,11 +6,31 @@ const courseService = require('./course.service');
 const getCourses = asyncHandler(async (req, res) => {
   const canManage = Boolean(req.user && hasPermission(req.user, 'classes:manage'));
   const includeDrafts = canManage && req.query.status === 'all';
-  const courses = await courseService.listCourses(req.query, includeDrafts || canManage);
+  const [courses, packs] = await Promise.all([
+    courseService.listCourses(req.query, includeDrafts || canManage),
+    courseService.listCoursePacks(),
+  ]);
 
   return sendSuccess(res, {
     message: 'Online courses loaded',
-    data: { courses },
+    data: { courses, packs },
+  });
+});
+
+const getCoursePacks = asyncHandler(async (_req, res) => {
+  const packs = await courseService.listCoursePacks();
+  return sendSuccess(res, {
+    message: 'Course packs loaded',
+    data: { packs },
+  });
+});
+
+const createCoursePack = asyncHandler(async (req, res) => {
+  const result = await courseService.createCoursePack(req.body);
+  return sendSuccess(res, {
+    statusCode: 201,
+    message: 'Course pack created',
+    data: result,
   });
 });
 
@@ -51,6 +71,8 @@ const deleteCourse = asyncHandler(async (req, res) => {
 
 module.exports = {
   getCourses,
+  getCoursePacks,
+  createCoursePack,
   getCourseDetail,
   createCourse,
   updateCourse,

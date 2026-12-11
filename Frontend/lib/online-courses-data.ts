@@ -1,9 +1,12 @@
-export type CoursePackCategory =
-  | 'monthly'
-  | 'three-month'
-  | 'workshop-3d'
-  | 'workshop-5d'
-  | 'workshop-7d';
+export type CoursePackCategory = string;
+
+export interface CoursePackItem {
+  id: string;
+  name: string;
+  slug: string;
+  shortLabel: string;
+  order: number;
+}
 
 export interface OnlineCourseCurriculumItem {
   step: string;
@@ -33,6 +36,8 @@ export interface OnlineCourse {
   curriculum: OnlineCourseCurriculumItem[];
   isTrending: boolean;
   isFeatured: boolean;
+  showPriceDropAnimation?: boolean;
+  offerBadgeText?: string;
   status: 'published' | 'draft';
   sortOrder: number;
   seoTitle: string;
@@ -41,28 +46,50 @@ export interface OnlineCourse {
   updatedAt?: string;
 }
 
+export const DEFAULT_COURSE_PACKS: CoursePackItem[] = [
+  { id: 'pack-monthly', name: 'Monthly Pack', slug: 'monthly', shortLabel: 'Monthly', order: 1 },
+  { id: 'pack-3m', name: '3 Months Paid', slug: 'three-month', shortLabel: '3 Months Paid', order: 2 },
+  { id: 'pack-3d', name: '3 Days Workshop', slug: 'workshop-3d', shortLabel: '3 Days Workshop', order: 3 },
+  { id: 'pack-5d', name: '5 Days Workshop', slug: 'workshop-5d', shortLabel: '5 Days Workshop', order: 4 },
+  { id: 'pack-7d', name: '7 Days Workshop', slug: 'workshop-7d', shortLabel: '7 Days Workshop', order: 5 },
+];
+
 export const COURSE_PACK_OPTIONS: Array<{
   value: CoursePackCategory;
   label: string;
   shortLabel: string;
   badge: string;
-}> = [
-  { value: 'monthly', label: 'Monthly Pack', shortLabel: 'Monthly', badge: 'Monthly Membership' },
-  { value: 'three-month', label: '3 Months Paid', shortLabel: '3 Months Paid', badge: '3-Month Pack' },
-  { value: 'workshop-3d', label: '3 Days Workshop', shortLabel: '3 Days Workshop', badge: '3-Day Workshop' },
-  { value: 'workshop-5d', label: '5 Days Workshop', shortLabel: '5 Days Workshop', badge: '5-Day Workshop' },
-  { value: 'workshop-7d', label: '7 Days Workshop', shortLabel: '7 Days Workshop', badge: '7-Day Workshop' },
-];
+}> = DEFAULT_COURSE_PACKS.map((p) => ({
+  value: p.slug,
+  label: p.name,
+  shortLabel: p.shortLabel,
+  badge: p.name,
+}));
 
-export function getPackMeta(pack: CoursePackCategory | string) {
-  return (
-    COURSE_PACK_OPTIONS.find((item) => item.value === pack) || {
-      value: 'monthly' as CoursePackCategory,
-      label: 'Monthly Pack',
-      shortLabel: 'Monthly',
-      badge: 'Online Program',
-    }
-  );
+export function getPackMeta(pack: CoursePackCategory | string, packs?: CoursePackItem[]) {
+  const fromDynamic = packs?.find((p) => p.slug === pack || p.name === pack);
+  if (fromDynamic) {
+    return {
+      value: fromDynamic.slug,
+      label: fromDynamic.name,
+      shortLabel: fromDynamic.shortLabel || fromDynamic.name,
+      badge: fromDynamic.name,
+    };
+  }
+
+  const fromDefault = COURSE_PACK_OPTIONS.find((item) => item.value === pack);
+  if (fromDefault) return fromDefault;
+
+  const formatted = String(pack || 'online-pack')
+    .replace(/[-_]+/g, ' ')
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+
+  return {
+    value: pack,
+    label: formatted,
+    shortLabel: formatted,
+    badge: formatted,
+  };
 }
 
 export function formatCoursePrice(amount: number, currency: 'INR' | 'USD' = 'INR'): string {

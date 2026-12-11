@@ -50,12 +50,14 @@ const courseSchema = new mongoose.Schema(
     description: {
       type: String,
       trim: true,
-      maxlength: 5000,
+      maxlength: 25000,
       default: '',
     },
     packCategory: {
       type: String,
-      enum: PACK_CATEGORIES,
+      trim: true,
+      lowercase: true,
+      maxlength: 80,
       default: 'monthly',
       index: true,
     },
@@ -125,6 +127,16 @@ const courseSchema = new mongoose.Schema(
     isFeatured: {
       type: Boolean,
       default: false,
+    },
+    showPriceDropAnimation: {
+      type: Boolean,
+      default: false,
+    },
+    offerBadgeText: {
+      type: String,
+      trim: true,
+      maxlength: 120,
+      default: "Now or Never · Don't Miss This Cohort",
     },
     status: {
       type: String,

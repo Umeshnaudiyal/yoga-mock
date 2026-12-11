@@ -14,7 +14,10 @@ import {
 } from 'lucide-react';
 import { SiteHeader } from '../../../components/site-header';
 import { SiteFooter } from '../../../components/site-footer';
-import { CourseEnrollCard } from '../../../components/online-course-detail-client';
+import {
+  CourseEnrollCard,
+  HeroInlinePriceSpotlight,
+} from '../../../components/online-course-detail-client';
 import { BACKEND_API_URL } from '../../../lib/constants';
 import { resolveMediaUrl } from '../../../lib/backend-api';
 import {
@@ -105,7 +108,9 @@ export default async function OnlineCourseDetailPage({
   if (!course) notFound();
 
   const packMeta = getPackMeta(course.packCategory);
-  const hasDiscount = course.originalPrice > course.price && course.discountPercent > 0;
+  const previewBlast =
+    Boolean(course.showPriceDropAnimation) ||
+    course.slug === 'daily-live-hatha-pranayama-monthly';
   const imageUrl = resolveMediaUrl(course.thumbnail, '/images/hero-ritesh.webp');
 
   const jsonLd = {
@@ -134,7 +139,7 @@ export default async function OnlineCourseDetailPage({
 
       <SiteHeader solid />
 
-      <div className="mx-auto w-full max-w-[1920px] px-3 pb-16 pt-22 sm:px-8 sm:pb-20 sm:pt-28 lg:w-[92%] lg:px-0 2xl:w-[88%]">
+      <div className="mx-auto w-full max-w-[1920px] px-3 pb-12 pt-18 sm:px-8 sm:pb-16 sm:pt-24 lg:w-[92%] lg:px-0 2xl:w-[88%]">
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-ink/60">
           <Link
@@ -151,10 +156,49 @@ export default async function OnlineCourseDetailPage({
         </nav>
 
         {/* Main 12-Column Responsive Course Layout */}
-        <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
+        <div className="mt-4 grid grid-cols-1 gap-7 lg:grid-cols-12 lg:items-start lg:gap-10">
           {/* Left 7 Columns: Course Hero, Highlights, Description & Syllabus */}
           <div className="lg:col-span-7 xl:col-span-8">
-            <div className="flex flex-wrap items-center gap-2">
+            <h1 className="font-display text-3xl font-bold leading-[1.1] tracking-[-0.035em] text-ink sm:text-4xl lg:text-[46px]">
+              {course.title}
+            </h1>
+
+            {course.subtitle && (
+              <p className="mt-2.5 text-base leading-relaxed text-ink/75 sm:text-lg">
+                {course.subtitle}
+              </p>
+            )}
+
+            {/* Inline Hairline Meta Row (No Extra Box) */}
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-sage/20 py-3 text-xs font-semibold text-ink/80">
+              <span className="inline-flex items-center gap-2">
+                <Clock3 size={14} className="shrink-0 text-coral" />
+                <span>{course.durationLabel}</span>
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <Calendar size={14} className="shrink-0 text-forest" />
+                <span>{course.scheduleLabel}</span>
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <Laptop size={14} className="shrink-0 text-sage" />
+                <span>{course.format}</span>
+              </span>
+            </div>
+
+            {/* Prominent Animated Price Spotlight (Unboxed Editorial Strip) */}
+            <HeroInlinePriceSpotlight course={course} previewBlast={previewBlast} />
+
+            {/* Fixed-Height Featured Program Image */}
+            <div className="mt-5 overflow-hidden rounded-2xl bg-[#ebe5d5] shadow-[0_18px_45px_rgba(24,43,34,0.12)]">
+              <img
+                src={imageUrl}
+                alt={course.title}
+                className="h-[220px] w-full object-cover object-center sm:h-[340px] lg:h-[400px]"
+              />
+            </div>
+
+            {/* Pack, Trending & Level Tabs at bottom of Hero */}
+            <div className="mt-3.5 flex flex-wrap items-center gap-2">
               <span className="rounded-md bg-forest px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-sand">
                 {packMeta.badge}
               </span>
@@ -169,106 +213,30 @@ export default async function OnlineCourseDetailPage({
               </span>
             </div>
 
-            <h1 className="mt-4 font-display text-3xl font-bold leading-[1.1] tracking-[-0.035em] text-ink sm:text-4xl lg:text-[46px]">
-              {course.title}
-            </h1>
-
-            {course.subtitle && (
-              <p className="mt-3 text-base leading-relaxed text-ink/75 sm:text-lg">
-                {course.subtitle}
-              </p>
-            )}
-
-            {/* Quick Course Meta Strip */}
-            <div className="mt-5 grid grid-cols-1 gap-3 rounded-xl border border-sage/20 bg-white p-4 shadow-2xs sm:grid-cols-3">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sage-pale text-forest">
-                  <Clock3 size={16} />
-                </span>
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-sage">
-                    Duration
-                  </p>
-                  <p className="text-xs font-bold text-ink">{course.durationLabel}</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sage-pale text-forest">
-                  <Calendar size={16} />
-                </span>
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-sage">
-                    Schedule
-                  </p>
-                  <p className="text-xs font-bold text-ink">{course.scheduleLabel}</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sage-pale text-forest">
-                  <Laptop size={16} />
-                </span>
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-sage">
-                    Format
-                  </p>
-                  <p className="text-xs font-bold text-ink">{course.format}</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Mobile Highlighted Pricing Banner right above Image on small screens */}
-            <div className="mt-5 flex items-center justify-between gap-3 rounded-xl border border-forest/20 bg-[#182b22] px-4 py-3.5 text-white lg:hidden">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-sand">
-                  {packMeta.label}
-                </p>
-                <div className="mt-0.5 flex items-baseline gap-2">
-                  <span className="font-display text-2xl font-extrabold">
-                    {formatCoursePrice(course.price, course.currency)}
-                  </span>
-                  {hasDiscount && (
-                    <span className="text-xs text-white/50 line-through">
-                      {formatCoursePrice(course.originalPrice, course.currency)}
-                    </span>
-                  )}
-                </div>
-              </div>
-              <a
-                href="#enroll-box"
-                className="shrink-0 rounded-lg bg-coral px-4 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-white"
-              >
-                Enroll Now ↓
-              </a>
-            </div>
-
-            {/* Featured Program Image */}
-            <div className="mt-6 overflow-hidden rounded-2xl border border-sage/20 bg-[#ebe5d5] shadow-[0_18px_45px_rgba(24,43,34,0.12)]">
-              <img
-                src={imageUrl}
-                alt={course.title}
-                className="max-h-[460px] w-full object-cover object-center"
-              />
-            </div>
-
-            {/* About the Program */}
-            <section className="mt-8 rounded-2xl border border-sage/20 bg-white p-5 sm:p-7">
+            {/* About the Program (Open Editorial Section, Zero Nested Boxes) */}
+            <section className="mt-6">
               <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-ink">
                 Program Overview
               </h2>
-              <p className="mt-3 whitespace-pre-line text-[15px] leading-7 text-ink/78">
-                {course.description || course.summary}
-              </p>
+              {/<[a-z][\s\S]*>/i.test(course.description || '') ? (
+                <div
+                  className="prose prose-sm mt-4 max-w-none text-ink/80 prose-headings:font-display prose-headings:text-ink prose-a:text-forest prose-img:rounded-xl sm:prose-base"
+                  dangerouslySetInnerHTML={{ __html: course.description }}
+                />
+              ) : (
+                <p className="mt-3 whitespace-pre-line text-[15px] leading-7 text-ink/78">
+                  {course.description || course.summary}
+                </p>
+              )}
 
               {course.highlights.length > 0 && (
-                <div className="mt-6 grid grid-cols-1 gap-3 border-t border-sage/15 pt-5 sm:grid-cols-2">
+                <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-3 border-t border-sage/20 pt-5 sm:grid-cols-2">
                   {course.highlights.map((item) => (
                     <div
                       key={item}
-                      className="flex items-start gap-2.5 rounded-lg bg-[#f9f8f3] p-3 text-xs font-medium text-ink/85"
+                      className="flex items-start gap-2.5 text-sm font-medium text-ink/85"
                     >
-                      <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-emerald-700" />
+                      <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-emerald-700" />
                       <span>{item}</span>
                     </div>
                   ))}
@@ -276,22 +244,22 @@ export default async function OnlineCourseDetailPage({
               )}
             </section>
 
-            {/* Step-by-Step Curriculum */}
+            {/* Step-by-Step Curriculum (Clean Divided Rows) */}
             {course.curriculum.length > 0 && (
-              <section className="mt-6 rounded-2xl border border-sage/20 bg-white p-5 sm:p-7">
+              <section className="mt-6 border-t border-sage/20 pt-6">
                 <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-ink">
                   Curriculum &amp; Progression
                 </h2>
-                <div className="mt-4 space-y-3">
+                <div className="mt-4 divide-y divide-sage/15">
                   {course.curriculum.map((mod, idx) => (
                     <div
                       key={`${mod.step}-${idx}`}
-                      className="rounded-xl border border-sage/15 bg-[#faf8f3] p-4"
+                      className="py-4 first:pt-1 last:pb-0"
                     >
                       <span className="inline-block rounded bg-forest px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-sand">
                         {mod.step || `Module ${idx + 1}`}
                       </span>
-                      <h3 className="mt-2 font-display text-base font-bold text-ink">
+                      <h3 className="mt-2 font-display text-base font-bold text-ink sm:text-lg">
                         {mod.title}
                       </h3>
                       <p className="mt-1 text-sm leading-relaxed text-ink/70">{mod.details}</p>
@@ -301,8 +269,8 @@ export default async function OnlineCourseDetailPage({
               </section>
             )}
 
-            {/* Teacher Credibility Box */}
-            <section className="mt-6 flex flex-col gap-4 rounded-2xl border border-sage/20 bg-white p-5 sm:flex-row sm:items-center sm:p-6">
+            {/* Teacher Credibility Strip */}
+            <section className="mt-6 flex flex-col gap-4 border-t border-sage/20 pt-6 sm:flex-row sm:items-center">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-forest text-sand">
                 <UserCheck size={24} />
               </div>
@@ -324,7 +292,7 @@ export default async function OnlineCourseDetailPage({
 
           {/* Right 5 Columns: Sticky Highlighted Price & Enrollment Box */}
           <aside id="enroll-box" className="lg:sticky lg:top-24 lg:col-span-5 xl:col-span-4">
-            <CourseEnrollCard course={course} />
+            <CourseEnrollCard course={course} previewBlast={previewBlast} />
           </aside>
         </div>
 

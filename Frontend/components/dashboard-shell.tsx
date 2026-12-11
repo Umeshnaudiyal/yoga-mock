@@ -735,6 +735,7 @@ export function DashboardShell({
                   { href: '/dashboard/blogs', label: 'Yoga Blogs', icon: FileText },
                   { href: '/dashboard/blog/create', label: 'Write New Blog', icon: FilePlus2 },
                   { href: '/dashboard/courses', label: 'Online Courses', icon: GraduationCap },
+                  { href: '/dashboard/banners', label: 'Promo Banners', icon: Sparkles },
                   { href: '/dashboard/media', label: 'Media Gallery', icon: Images },
                 ].map(({ href, label, icon: CmsIcon }) => (
                   <Link

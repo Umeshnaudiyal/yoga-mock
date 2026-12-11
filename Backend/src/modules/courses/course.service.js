@@ -1,5 +1,77 @@
 const ApiError = require('../../utils/ApiError');
 const { Course } = require('./course.model');
+const CoursePack = require('./coursePack.model');
+
+const DEFAULT_PACKS = [
+  { name: 'Monthly Pack', slug: 'monthly', shortLabel: 'Monthly', order: 1 },
+  { name: '3 Months Paid', slug: 'three-month', shortLabel: '3 Months Paid', order: 2 },
+  { name: '3 Days Workshop', slug: 'workshop-3d', shortLabel: '3 Days Workshop', order: 3 },
+  { name: '5 Days Workshop', slug: 'workshop-5d', shortLabel: '5 Days Workshop', order: 4 },
+  { name: '7 Days Workshop', slug: 'workshop-7d', shortLabel: '7 Days Workshop', order: 5 },
+];
+
+async function ensureDefaultPacks() {
+  const count = await CoursePack.countDocuments({});
+  if (count === 0) {
+    await CoursePack.insertMany(DEFAULT_PACKS);
+  }
+}
+
+async function listCoursePacks() {
+  await ensureDefaultPacks();
+  const docs = await CoursePack.find({}).sort({ order: 1, createdAt: 1 }).lean();
+  return docs.map((doc) => ({
+    id: String(doc._id),
+    name: doc.name,
+    slug: doc.slug,
+    shortLabel: doc.shortLabel || doc.name,
+    order: Number(doc.order || 0),
+  }));
+}
+
+async function createCoursePack({ name, shortLabel }) {
+  await ensureDefaultPacks();
+  const cleanName = String(name || '').trim();
+  if (!cleanName) {
+    throw new ApiError(400, 'Pack name is required', 'INVALID_PACK_NAME');
+  }
+
+  const slug = slugifyCourse(cleanName);
+  const existing = await CoursePack.findOne({ $or: [{ slug }, { name: cleanName }] }).lean();
+  if (existing) {
+    const allPacks = await listCoursePacks();
+    return {
+      pack: {
+        id: String(existing._id),
+        name: existing.name,
+        slug: existing.slug,
+        shortLabel: existing.shortLabel || existing.name,
+        order: Number(existing.order || 0),
+      },
+      packs: allPacks,
+    };
+  }
+
+  const total = await CoursePack.countDocuments({});
+  const created = await CoursePack.create({
+    name: cleanName,
+    slug,
+    shortLabel: String(shortLabel || '').trim() || cleanName,
+    order: total + 1,
+  });
+
+  const allPacks = await listCoursePacks();
+  return {
+    pack: {
+      id: String(created._id),
+      name: created.name,
+      slug: created.slug,
+      shortLabel: created.shortLabel || created.name,
+      order: Number(created.order || 0),
+    },
+    packs: allPacks,
+  };
+}
 
 function slugifyCourse(value) {
   return (
@@ -58,6 +130,11 @@ function serializeCourse(doc) {
     curriculum: Array.isArray(obj.curriculum) ? obj.curriculum : [],
     isTrending: Boolean(obj.isTrending),
     isFeatured: Boolean(obj.isFeatured),
+    showPriceDropAnimation: Boolean(obj.showPriceDropAnimation),
+    offerBadgeText:
+      typeof obj.offerBadgeText === 'string'
+        ? obj.offerBadgeText
+        : "Now or Never · Don't Miss This Cohort",
     status: obj.status || 'published',
     sortOrder: Number(obj.sortOrder || 0),
     seoTitle: obj.seoTitle || '',
@@ -144,5 +221,7 @@ module.exports = {
   createCourse,
   updateCourse,
   deleteCourse,
+  listCoursePacks,
+  createCoursePack,
 };
 

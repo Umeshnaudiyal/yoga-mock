@@ -24,6 +24,7 @@ import { FooterMandala } from '../components/footer-enquiry-banner';
 import { HisCraftSection } from '../components/his-craft-section';
 import { HomeBookGallerySection } from '../components/home-book-gallery-section';
 import { HomeOnlineCoursesSection } from '../components/home-online-courses-section';
+import { HomePromoBannerSection } from '../components/home-promo-banner-section';
 import { JournalPreviewSection } from '../components/journal-preview-section';
 import { MobileHeroVideo } from '../components/mobile-hero-video';
 import { Reveal } from '../components/reveal';
@@ -260,6 +261,8 @@ export default function Home() {
       <TeachingStepsSection />
 
       <ExperienceSection />
+
+      <HomePromoBannerSection />
 
       <JournalPreviewSection />
 
