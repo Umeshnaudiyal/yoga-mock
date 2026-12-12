@@ -896,19 +896,19 @@ export function HomeBookGallerySection() {
                 </p>
 
                 {/* Control Bar: Zoom Left, View Gallery Right */}
-                <div className="mt-3 flex w-full items-center justify-between gap-2.5">
-                  <div className="inline-flex items-center gap-1 rounded-lg border border-sage/25 bg-white/95 px-2 py-1 shadow-[0_8px_22px_rgba(35,59,48,0.08)]">
+                <div className="mt-2.5 flex w-full items-center justify-between gap-2 sm:mt-3 sm:gap-2.5">
+                  <div className="inline-flex items-center gap-0.5 rounded-lg border border-sage/25 bg-white/95 px-1.5 py-0.5 shadow-[0_8px_22px_rgba(35,59,48,0.08)] sm:gap-1 sm:px-2 sm:py-1">
                     <button
                       type="button"
                       onClick={() => setZoomPct((z) => Math.max(100, z - 25))}
                       disabled={zoomPct <= 100}
                       aria-label="Zoom out page"
-                      className="flex h-7 w-7 items-center justify-center rounded-full text-ink/70 transition hover:bg-sage-pale hover:text-forest disabled:opacity-35"
+                      className="flex h-6 w-6 items-center justify-center rounded-full text-ink/70 transition hover:bg-sage-pale hover:text-forest disabled:opacity-35 sm:h-7 sm:w-7"
                     >
-                      <ZoomOut size={13} />
+                      <ZoomOut size={12} className="sm:h-[13px] sm:w-[13px]" />
                     </button>
 
-                    <span className="min-w-[40px] font-mono text-[11px] font-bold text-ink/80">
+                    <span className="min-w-[32px] font-mono text-[10px] font-bold text-ink/80 sm:min-w-[40px] sm:text-[11px]">
                       {zoomPct}%
                     </span>
 
@@ -917,9 +917,9 @@ export function HomeBookGallerySection() {
                       onClick={() => setZoomPct((z) => Math.min(200, z + 25))}
                       disabled={zoomPct >= 200}
                       aria-label="Zoom in page"
-                      className="flex h-7 w-7 items-center justify-center rounded-full text-ink/70 transition hover:bg-sage-pale hover:text-forest disabled:opacity-35"
+                      className="flex h-6 w-6 items-center justify-center rounded-full text-ink/70 transition hover:bg-sage-pale hover:text-forest disabled:opacity-35 sm:h-7 sm:w-7"
                     >
-                      <ZoomIn size={13} />
+                      <ZoomIn size={12} className="sm:h-[13px] sm:w-[13px]" />
                     </button>
 
                     <span className="mx-1 hidden h-4 w-px bg-sage/25 md:inline-block" />
@@ -930,8 +930,8 @@ export function HomeBookGallerySection() {
                       title={lensActive ? 'Hide magnifying glass' : 'Inspect with magnifying glass'}
                       aria-pressed={lensActive}
                       className={`hidden h-7 w-7 items-center justify-center rounded-full transition md:inline-flex ${lensActive
-                          ? 'bg-forest text-white shadow-xs'
-                          : 'bg-sand/30 text-forest hover:bg-sand/55'
+                        ? 'bg-forest text-white shadow-xs'
+                        : 'bg-sand/30 text-forest hover:bg-sand/55'
                         }`}
                     >
                       <Search size={13} />
@@ -940,16 +940,16 @@ export function HomeBookGallerySection() {
 
                   <Link
                     href="/gallery"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-forest/20 bg-forest px-3.5 py-2 text-[10.5px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_8px_18px_rgba(24,43,34,0.16)] transition hover:bg-[#1a2c24] sm:px-4 sm:text-[11px]"
+                    className="inline-flex items-center gap-1 rounded-lg border border-forest/20 bg-forest px-2.5 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.12em] text-white shadow-[0_8px_18px_rgba(24,43,34,0.16)] transition hover:bg-[#1a2c24] sm:gap-1.5 sm:px-4 sm:py-2 sm:text-[11px] sm:tracking-[0.14em]"
                   >
-                    <Images size={13} className="text-sand" />
+                    <Images size={11} className="text-sand sm:h-[13px] sm:w-[13px]" />
                     <span>View Gallery</span>
-                    <ArrowRight size={12} />
+                    <ArrowRight size={10} className="sm:h-3 sm:w-3" />
                   </Link>
                 </div>
 
                 <p className="mt-2.5 text-[10px] font-medium uppercase tracking-[0.2em] text-ink/45">
-                  Drag or click page to turn · Slide {activeIdx + 1} of {totalSlides}
+                  Slide {activeIdx + 1} of {totalSlides}
                 </p>
               </div>
             </div>

@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import {
-  ArrowDown,
   Clock3,
   Globe2,
   Home,
@@ -9,13 +8,12 @@ import {
   Video,
 } from 'lucide-react';
 import { ActionLink } from '../../components/action-link';
-import { ClassCard } from '../../components/class-card';
+import { ClassesClient } from '../../components/classes-client';
 import { PageHero } from '../../components/page-hero';
 import { Reveal } from '../../components/reveal';
 import { SectionHeading } from '../../components/section-heading';
 import { SiteFooter } from '../../components/site-footer';
 import { SiteHeader } from '../../components/site-header';
-import { classItems } from '../../lib/site-data';
 
 const groups = ['Pilates', 'Yoga', 'Private & duet'] as const;
 
@@ -161,37 +159,7 @@ export default function ClassesPage() {
             </div>
           </Reveal>
 
-          {groups.map((group) => (
-            <div
-              key={group}
-              id={group.toLowerCase().replace(/ /g, '-')}
-              className="scroll-mt-32 border-t border-sage/15 py-8 first:border-t-0 first:pt-0 sm:py-12"
-            >
-              <Reveal>
-                <div className="mb-6 flex items-end justify-between gap-4 sm:mb-8">
-                  <div>
-                    <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.22em] text-sage">
-                      {group === 'Private & duet' ? 'Personal attention' : group}
-                    </p>
-                    <h2 className="font-display text-2xl font-bold tracking-[-0.03em] text-ink sm:text-4xl">
-                      {group}
-                    </h2>
-                  </div>
-                  <ArrowDown size={18} className="hidden text-sage sm:block" />
-                </div>
-              </Reveal>
-
-              <div className="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {classItems
-                  .filter((item) => item.category === group)
-                  .map((item, index) => (
-                    <Reveal key={item.slug} delay={index * 60}>
-                      <ClassCard item={item} />
-                    </Reveal>
-                  ))}
-              </div>
-            </div>
-          ))}
+          <ClassesClient />
         </div>
       </section>
 

@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { Clock3, Heart, Mail, MapPin, Phone } from 'lucide-react';
-import { ActionLink } from './action-link';
 import { BrandWordmark } from './brand-wordmark';
 import { FooterEnquiryBanner, FooterMandala } from './footer-enquiry-banner';
+import { FooterPublicRatingSection } from './footer-public-rating-section';
 import { FooterScenery } from './footer-scenery';
 import { Reveal } from './reveal';
 import { FacebookIcon, InstagramIcon, XIcon, YoutubeIcon } from './social-icons';
@@ -72,26 +72,7 @@ function FooterLinkList({
 export function SiteFooter({ showBanner = true }: { showBanner?: boolean }) {
   return (
     <footer className="w-full bg-[linear-gradient(180deg,#103220_0%,#123623_52%,#133321_100%)] text-white">
-      {showBanner && (
-        <section className="footer-retreat-banner relative flex w-full items-center justify-center overflow-hidden px-4 py-14 text-center sm:h-[400px] sm:px-5 sm:py-20 lg:h-[600px]">
-          <img
-            src={`${asset}/marketing/footer-cta.webp`}
-            alt="Meditation overlooking the valley at Samsaara Retreats"
-            className="absolute inset-0 h-full w-full object-cover object-[center_65%] lg:object-center"
-          />
-          <Reveal className="relative z-10 mx-auto flex max-w-4xl flex-col items-center">
-            <p className="text-[11px] font-bold uppercase tracking-[0.26em] text-white drop-shadow-[0_2px_10px_rgba(15,28,20,0.45)] sm:text-xs">
-              One step away. Come home to yourself
-            </p>
-            <h2 className="mt-3 font-display text-2xl font-extrabold uppercase tracking-[-0.02em] text-white drop-shadow-[0_2px_14px_rgba(15,28,20,0.45)] sm:text-4xl lg:text-[42px]">
-              Join me at Samsaara Retreats
-            </h2>
-            <div className="mt-7">
-              <ActionLink href="/retreats">Explore retreats</ActionLink>
-            </div>
-          </Reveal>
-        </section>
-      )}
+      {showBanner && <FooterPublicRatingSection />}
 
       <div className="relative overflow-hidden">
         <div

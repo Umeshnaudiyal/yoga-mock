@@ -9,6 +9,7 @@ import {
   CircleCheck,
   Clock3,
   Flame,
+  Flower2,
   Search,
   SlidersHorizontal,
   Sparkles,
@@ -145,16 +146,19 @@ export function OnlineCoursesClient({
   };
 
   return (
-    <section className="bg-cream px-3 pb-12 pt-18 sm:px-8 sm:pb-22 sm:pt-22 lg:px-0 lg:pt-24">
+    <section className="bg-cream px-3 pb-12 pt-19 sm:px-8 sm:pb-22 sm:pt-24 lg:px-0 lg:pt-26">
       <div className="mx-auto w-full max-w-[1920px] lg:w-[92%] 2xl:w-[88%]">
         {/* Editorial Page Title + Search Header */}
-        <div className="flex flex-col gap-2 border-b border-sage/20 pb-3 sm:flex-row sm:items-end sm:justify-between sm:pb-4">
-          <div>
-            <p className="text-[9.5px] font-bold uppercase tracking-[0.18em] text-sage sm:text-[10.5px] sm:tracking-[0.2em]">
-              Live Online Cohorts · Rishikesh Lineage
-            </p>
-            <h1 className="mt-0.5 font-display text-[22px] font-bold leading-tight tracking-[-0.03em] text-ink sm:mt-1 sm:text-4xl lg:text-[42px]">
-              Online Yoga Courses &amp; Workshops
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between md:border-b md:border-sage/20 md:pb-4">
+          <div className="py-1 sm:py-0">
+            <h1 className="flex items-center gap-2.5 font-display text-[21px] font-bold leading-tight tracking-[-0.03em] text-ink sm:gap-3 sm:text-4xl lg:text-[42px]">
+              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-coral/12 text-coral sm:h-10 sm:w-10">
+                <Flower2 size={16} className="sm:h-5 sm:w-5" />
+              </span>
+              <span>
+                Online Yoga Courses &amp;{' '}
+                <span className="font-normal italic text-forest">Workshops</span>
+              </span>
             </h1>
           </div>
 
@@ -181,22 +185,8 @@ export function OnlineCoursesClient({
           </div>
         </div>
 
-        {/* Mobile Filter Trigger Bar (< md) */}
+        {/* Mobile Search (Left) + Filter Packs (Right) (< md) */}
         <div className="mt-3 flex items-center gap-2 md:hidden">
-          <button
-            type="button"
-            onClick={openMobileFilters}
-            className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-sage/25 bg-white px-3.5 py-2.5 text-xs font-bold text-ink shadow-2xs"
-          >
-            <SlidersHorizontal size={14} className="text-forest" />
-            <span>Filter Packs</span>
-            {activeFilterCount > 0 && (
-              <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-forest px-1 text-[10px] font-bold text-white">
-                {activeFilterCount}
-              </span>
-            )}
-          </button>
-
           <label className="relative flex min-w-0 flex-1 items-center">
             <Search size={14} className="pointer-events-none absolute left-3 text-ink/45" />
             <input
@@ -207,6 +197,20 @@ export function OnlineCoursesClient({
               className="w-full rounded-lg border border-sage/25 bg-white py-2 pl-9 pr-3 text-base text-ink outline-none placeholder:text-ink/45 focus:border-forest"
             />
           </label>
+
+          <button
+            type="button"
+            onClick={openMobileFilters}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-sage/25 bg-white px-3 py-2.5 text-xs font-bold text-ink shadow-2xs"
+          >
+            <SlidersHorizontal size={14} className="text-forest" />
+            <span>Filter Packs</span>
+            {activeFilterCount > 0 && (
+              <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-forest px-1 text-[10px] font-bold text-white">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
         </div>
 
         {/* Desktop Pack Sub-Category Filter Strip (md+) */}
@@ -260,7 +264,7 @@ export function OnlineCoursesClient({
           </div>
         ) : (
           <>
-            {/* Compact Mobile List Cards (< md) */}
+            {/* Mobile Showcase: Featured "Most Popular" Card + Compact List Cards (< md) */}
             <div className="mt-3.5 flex flex-col gap-3 md:hidden">
               {displayedCourses.map((course, idx) => {
                 const packMeta = getPackMeta(course.packCategory, packs);
@@ -270,16 +274,124 @@ export function OnlineCoursesClient({
                 const hasAnyBlast = displayedCourses.some((c) => Boolean(c.showPriceDropAnimation));
                 const showBlast = Boolean(course.showPriceDropAnimation) || (!hasAnyBlast && idx === 0);
 
+                if (showBlast) {
+                  return (
+                    <article
+                      key={`mobile-popular-${course.id || course.slug}`}
+                      className="overflow-hidden rounded-md border border-sage/25 bg-white shadow-[0_10px_24px_rgba(24,43,34,0.08)]"
+                    >
+                      <Link href={`/online-courses/${course.slug}`} className="relative block">
+                        <img
+                          src={resolveMediaUrl(course.thumbnail, '/images/hero-ritesh.webp')}
+                          alt={course.title}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-40 w-full object-cover object-center"
+                        />
+                        {hasDiscount && (
+                          <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2 py-0.5 text-[9.5px] font-extrabold text-white shadow-sm">
+                            <Tag size={9} />
+                            {course.discountPercent}% OFF
+                          </span>
+                        )}
+                        <div className="absolute bottom-2 left-2 flex flex-wrap items-center gap-1.5">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-coral px-2 py-0.5 text-[9.5px] font-extrabold uppercase tracking-[0.12em] text-white shadow-sm">
+                            <Sparkles size={9} />
+                            Most Popular
+                          </span>
+                          <span className="rounded-md bg-white/95 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.12em] text-forest shadow-sm">
+                            {packMeta.shortLabel}
+                          </span>
+                        </div>
+                      </Link>
+
+                      <div className="p-3">
+                        <Link href={`/online-courses/${course.slug}`}>
+                          <h2 className="font-display text-base font-extrabold leading-snug tracking-[-0.02em] text-ink">
+                            {course.title}
+                          </h2>
+                          <p className="mt-0.5 line-clamp-1 text-[11.5px] leading-relaxed text-ink/65">
+                            {course.summary || course.subtitle}
+                          </p>
+                        </Link>
+
+                        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10.5px] font-medium text-ink/65">
+                          <span className="inline-flex items-center gap-1">
+                            <Clock3 size={10} className="text-coral" />
+                            {course.durationLabel}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <Calendar size={10} className="text-sage" />
+                            {course.scheduleLabel}
+                          </span>
+                        </div>
+
+                        <div className="mt-2 border-t border-sage/15 pt-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <AnimatedCoursePrice
+                              price={course.price}
+                              originalPrice={course.originalPrice}
+                              currency={course.currency}
+                              blast
+                              onRevealComplete={() => triggerCtaAttention(course.slug)}
+                              className="font-display text-xl font-extrabold text-forest"
+                              strikeClassName="text-[11px] font-medium text-ink/45 line-through"
+                            />
+                            {hasDiscount && (
+                              <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[9.5px] font-bold text-emerald-700">
+                                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-coral" />
+                                Now or Never · Save {formatCoursePrice(savingsAmount, course.currency)}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="mt-2.5 grid grid-cols-2 gap-2">
+                            <Link
+                              href={`/online-courses/${course.slug}`}
+                              className="inline-flex w-full items-center justify-center rounded-lg border border-forest/25 bg-white px-2.5 py-2 text-[10px] font-bold uppercase tracking-[0.08em] text-forest transition duration-200 hover:bg-forest hover:text-white active:scale-95"
+                            >
+                              <span>View Details</span>
+                            </Link>
+
+                            <button
+                              type="button"
+                              onClick={() => openBooking()}
+                              style={
+                                pulsingCtaSlugs[course.slug]
+                                  ? { animation: 'cta-invite-pulse 1.05s ease-in-out 2' }
+                                  : undefined
+                              }
+                              className="group/btn relative inline-flex w-full items-center justify-center gap-1 overflow-hidden rounded-lg bg-gradient-to-r from-[#c9785d] to-[#b55e43] px-3 py-2 text-[10px] font-extrabold uppercase tracking-[0.1em] text-white shadow-[0_6px_14px_rgba(201,120,93,0.28)] transition duration-200 active:scale-95"
+                            >
+                              <span
+                                aria-hidden="true"
+                                style={
+                                  pulsingCtaSlugs[course.slug]
+                                    ? { animation: 'cta-auto-shine 1.3s ease-out 2' }
+                                    : undefined
+                                }
+                                className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover/btn:translate-x-[320%]"
+                              />
+                              <span className="relative">Enroll Now</span>
+                              <ArrowRight size={11} className="relative" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                }
+
                 return (
                   <article
                     key={`mobile-${course.id || course.slug}`}
-                    className="rounded-xl border border-sage/20 bg-white p-3 shadow-[0_8px_22px_rgba(24,43,34,0.06)]"
+                    className="rounded-md border border-sage/20 bg-white p-3 shadow-[0_8px_22px_rgba(24,43,34,0.06)]"
                   >
                     <Link
                       href={`/online-courses/${course.slug}`}
                       className="flex items-stretch gap-3"
                     >
-                      <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-lg bg-[#ebe5d5]">
+                      <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded bg-[#ebe5d5]">
                         <img
                           src={resolveMediaUrl(course.thumbnail, '/images/hero-ritesh.webp')}
                           alt={course.title}
@@ -301,8 +413,8 @@ export function OnlineCoursesClient({
                               {packMeta.shortLabel}
                             </span>
                             {course.isTrending && (
-                              <span className="inline-flex items-center gap-0.5 rounded bg-coral px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
-                                <Flame size={8} />
+                              <span className="inline-flex items-center gap-1 rounded border border-coral/35 bg-white px-1.5 py-0.5 text-[9px] font-bold uppercase text-ink">
+                                <Flame size={8} className="fill-[#e05d3a] text-[#e05d3a]" />
                                 Trending
                               </span>
                             )}
@@ -422,11 +534,18 @@ export function OnlineCoursesClient({
                             <span className="rounded-md bg-[#16271f]/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-sand">
                               {packMeta.badge}
                             </span>
-                            {course.isTrending && (
-                              <span className="inline-flex items-center gap-1 rounded-md bg-coral px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white shadow-sm">
-                                <Flame size={10} />
-                                Trending
+                            {showBlast ? (
+                              <span className="inline-flex items-center gap-1 rounded-md bg-coral px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-white shadow-sm">
+                                <Sparkles size={10} />
+                                Most Popular
                               </span>
+                            ) : (
+                              course.isTrending && (
+                                <span className="inline-flex items-center gap-1 rounded-md bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-ink shadow-sm">
+                                  <Flame size={10} className="fill-[#e05d3a] text-[#e05d3a]" />
+                                  Trending
+                                </span>
+                              )
                             )}
                           </div>
 

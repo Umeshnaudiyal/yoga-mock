@@ -1,6 +1,7 @@
 'use client';
 
 import { type FormEvent, useEffect, useState } from 'react';
+import { useSession } from 'next-auth/react';
 import {
   ArrowRight,
   Check,
@@ -133,14 +134,18 @@ export function CourseEnrollCard({
   course: OnlineCourse;
   previewBlast?: boolean;
 }) {
+  const { data: session } = useSession();
   const packMeta = getPackMeta(course.packCategory);
   const hasDiscount = course.originalPrice > course.price && course.discountPercent > 0;
   const savingsAmount = Math.max(0, course.originalPrice - course.price);
   const countdown = useOfferCountdown();
 
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
+  const [fullNameInput, setFullNameInput] = useState<string | null>(null);
+  const [emailInput, setEmailInput] = useState<string | null>(null);
+  const [phoneInput, setPhoneInput] = useState<string | null>(null);
+  const fullName = fullNameInput ?? session?.user?.name ?? '';
+  const email = emailInput ?? session?.user?.email ?? '';
+  const phone = phoneInput ?? session?.user?.phone ?? '';
   const [preferredTiming, setPreferredTiming] = useState(
     course.scheduleLabel || 'Morning Batch · 6:30 AM IST'
   );
@@ -271,7 +276,7 @@ export function CourseEnrollCard({
                 type="text"
                 required
                 value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
+                onChange={(e) => setFullNameInput(e.target.value)}
                 placeholder="Your full name"
                 className="w-full rounded-lg border border-sage/25 bg-[#faf8f4] px-3.5 py-2.5 text-base text-ink outline-none focus:border-forest focus:bg-white sm:text-sm"
               />
@@ -285,7 +290,7 @@ export function CourseEnrollCard({
                 type="email"
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => setEmailInput(e.target.value)}
                 placeholder="you@example.com"
                 className="w-full rounded-lg border border-sage/25 bg-[#faf8f4] px-3.5 py-2.5 text-base text-ink outline-none focus:border-forest focus:bg-white sm:text-sm"
               />
@@ -298,7 +303,7 @@ export function CourseEnrollCard({
               <input
                 type="tel"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(e) => setPhoneInput(e.target.value)}
                 placeholder="+91 98..."
                 className="w-full rounded-lg border border-sage/25 bg-[#faf8f4] px-3.5 py-2.5 text-base text-ink outline-none focus:border-forest focus:bg-white sm:text-sm"
               />

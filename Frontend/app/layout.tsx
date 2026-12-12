@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import { AuthProvider } from '../components/auth-provider';
 import { BookingModalProvider } from '../components/booking-modal';
+import { MemberAuthModalProvider } from '../components/member-auth-modal';
 import { SiteLoader } from '../components/site-loader';
 
 const inter = Inter({
@@ -51,7 +52,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </noscript>
         <SiteLoader />
         <AuthProvider>
-          <BookingModalProvider>{children}</BookingModalProvider>
+          <MemberAuthModalProvider>
+            <BookingModalProvider>{children}</BookingModalProvider>
+          </MemberAuthModalProvider>
         </AuthProvider>
       </body>
     </html>

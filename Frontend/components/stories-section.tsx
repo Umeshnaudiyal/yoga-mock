@@ -2,69 +2,128 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, ShieldCheck, Star } from 'lucide-react';
+import { apiRequest } from '../lib/backend-api';
 import { Reveal } from './reveal';
 
 const asset = 'https://www.riteshyogaa.com';
 const cdn = 'https://cdn.riteshyogaa.com';
 
-const testimonials = [
+export interface StudentReview {
+  id: string;
+  authorName: string;
+  authorAvatar?: string;
+  rating: number;
+  quote: string;
+  body: string;
+  programLabel?: string;
+  displayDate: string;
+  isVerified?: boolean;
+}
+
+const FALLBACK_REVIEWS: StudentReview[] = [
   {
-    name: 'Brandi Jones',
-    date: 'April 1, 2023',
-    image: `${cdn}/testimonials/dev.webp`,
+    id: 'seed-1',
+    authorName: 'Brandi Jones',
+    displayDate: 'April 1, 2023',
+    authorAvatar: `${cdn}/testimonials/dev.webp`,
+    rating: 5,
     quote: 'Ritesh is an exceptional yoga teacher whose calm guidance makes every class enjoyable.',
     body: 'It was my first time doing yoga and he eased me into each pose with clear and vibrant directions. He is a wonderful instructor.',
+    programLabel: 'Verified student',
   },
   {
-    name: 'Ratiba',
-    date: 'March 22, 2023',
-    image: `${cdn}/testimonials/anjali.webp`,
+    id: 'seed-2',
+    authorName: 'Ratiba',
+    displayDate: 'March 22, 2023',
+    authorAvatar: `${cdn}/testimonials/anjali.webp`,
+    rating: 5,
     quote: 'Great session today, Ritesh. Even the simplest movements can be a challenge.',
     body: 'Ritesh has a unique way of making every yoga session feel personal, encouraging, and deeply rewarding.',
+    programLabel: 'Verified student',
   },
   {
-    name: 'Emma JK',
-    date: 'May 14, 2023',
-    image: `${cdn}/testimonials/1.webp`,
+    id: 'seed-3',
+    authorName: 'Emma JK',
+    displayDate: 'May 14, 2023',
+    authorAvatar: `${cdn}/testimonials/1.webp`,
+    rating: 5,
     quote: 'Ritesh creates an environment where you feel supported, motivated, and excited to return.',
     body: 'Every session feels welcoming and clear, with the right amount of challenge for where I am that day.',
+    programLabel: 'Verified student',
   },
   {
-    name: 'Michael Chang',
-    date: 'June 10, 2023',
-    image: `${cdn}/testimonials/2.webp`,
+    id: 'seed-4',
+    authorName: 'Michael Chang',
+    displayDate: 'June 10, 2023',
+    authorAvatar: `${cdn}/testimonials/2.webp`,
+    rating: 5,
     quote: 'A truly life-changing experience for my chronic back pain and posture.',
     body: 'After just 3 weeks of guided practice, my lower back pain diminished significantly. His attentive posture adjustments made all the difference.',
+    programLabel: 'Verified student',
   },
   {
-    name: 'Sophie Laurent',
-    date: 'July 2, 2023',
-    image: `${cdn}/testimonials/5.webp`,
+    id: 'seed-5',
+    authorName: 'Sophie Laurent',
+    displayDate: 'July 2, 2023',
+    authorAvatar: `${cdn}/testimonials/5.webp`,
+    rating: 5,
     quote: 'The online sessions feel just like having an instructor right next to you.',
     body: 'The personal feedback on Zoom is incredible. I never felt lost or pressured—just supported and calm throughout the whole session.',
+    programLabel: 'Verified student',
   },
 ];
 
-function getTrackMetrics(track: HTMLDivElement) {
+function getTrackMetrics(track: HTMLDivElement, fallbackCount: number) {
   const firstCard = track.children[0] as HTMLElement | undefined;
   const secondCard = track.children[1] as HTMLElement | undefined;
   const step = secondCard && firstCard ? secondCard.offsetLeft - firstCard.offsetLeft : track.clientWidth;
   const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-  const stops = step > 0 ? Math.max(1, Math.round(maxScroll / step) + 1) : testimonials.length;
+  const stops = step > 0 ? Math.max(1, Math.round(maxScroll / step) + 1) : fallbackCount;
   return { step, maxScroll, stops };
 }
 
-/** Testimonials section with Google rating pill, mandala backdrop, and smooth auto-scrolling cards. */
+function getInitials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('');
+}
+
+/** Dynamic Testimonials section displaying live reviews & rating pill in its original homepage position. */
 export function StoriesSection() {
   const trackRef = useRef<HTMLDivElement>(null);
+  const [reviews, setReviews] = useState<StudentReview[]>(FALLBACK_REVIEWS);
+  const [averageRating, setAverageRating] = useState<number>(4.9);
+  const [totalCount, setTotalCount] = useState<number>(100);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [stopCount, setStopCount] = useState(testimonials.length);
+  const [stopCount, setStopCount] = useState(FALLBACK_REVIEWS.length);
   const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    apiRequest<{
+      reviews: StudentReview[];
+      averageRating: number;
+      totalCount: number;
+    }>('/reviews')
+      .then((res) => {
+        if (cancelled || !res.data?.reviews?.length) return;
+        setReviews(res.data.reviews);
+        setAverageRating(res.data.averageRating || 4.9);
+        setTotalCount(res.data.totalCount || 100);
+      })
+      .catch(() => null);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const scrollToStop = (index: number) => {
     const track = trackRef.current;
     if (!track) return;
-    const { step, maxScroll } = getTrackMetrics(track);
+    const { step, maxScroll } = getTrackMetrics(track, reviews.length);
     const targetLeft = Math.min(index * step, maxScroll);
     track.scrollTo({ left: targetLeft, behavior: 'smooth' });
     setActiveIndex(index);
@@ -73,7 +132,7 @@ export function StoriesSection() {
   const stepSlide = (direction: 1 | -1) => {
     const track = trackRef.current;
     if (!track) return;
-    const { step, maxScroll, stops } = getTrackMetrics(track);
+    const { step, maxScroll, stops } = getTrackMetrics(track, reviews.length);
 
     if (direction === 1) {
       const next = track.scrollLeft >= maxScroll - 8 ? 0 : Math.min(track.scrollLeft + step, maxScroll);
@@ -90,13 +149,13 @@ export function StoriesSection() {
     const track = trackRef.current;
     if (!track) return;
 
-    const updateStops = () => setStopCount(getTrackMetrics(track).stops);
+    const updateStops = () => setStopCount(getTrackMetrics(track, reviews.length).stops);
     updateStops();
 
     const observer = new ResizeObserver(updateStops);
     observer.observe(track);
     return () => observer.disconnect();
-  }, []);
+  }, [reviews.length]);
 
   useEffect(() => {
     if (paused) return;
@@ -105,18 +164,18 @@ export function StoriesSection() {
     const timer = window.setInterval(() => {
       const track = trackRef.current;
       if (!track) return;
-      const { step, maxScroll } = getTrackMetrics(track);
+      const { step, maxScroll } = getTrackMetrics(track, reviews.length);
       const next = track.scrollLeft >= maxScroll - 8 ? 0 : Math.min(track.scrollLeft + step, maxScroll);
       track.scrollTo({ left: next, behavior: 'smooth' });
     }, 4200);
 
     return () => window.clearInterval(timer);
-  }, [paused]);
+  }, [paused, reviews.length]);
 
   const handleScroll = () => {
     const track = trackRef.current;
     if (!track) return;
-    const { step, maxScroll, stops } = getTrackMetrics(track);
+    const { step, maxScroll, stops } = getTrackMetrics(track, reviews.length);
     if (maxScroll <= 0) return;
 
     const index = Math.min(stops - 1, Math.max(0, Math.round(track.scrollLeft / step)));
@@ -153,10 +212,10 @@ export function StoriesSection() {
                 className="h-6 w-6 shrink-0 object-contain sm:h-7 sm:w-7"
               />
               <span className="font-display text-lg font-extrabold leading-none text-ink sm:text-2xl">
-                4.9/5
+                {averageRating.toFixed(1)}/5
               </span>
               <span className="h-6 w-px bg-sage/25 sm:h-8" />
-              <div className="flex items-center gap-0.5" role="img" aria-label="5 out of 5 stars">
+              <div className="flex items-center gap-0.5" role="img" aria-label="Average student rating">
                 {Array.from({ length: 5 }, (_, index) => (
                   <Star
                     key={index}
@@ -170,7 +229,7 @@ export function StoriesSection() {
             <div className="flex items-center gap-1.5 leading-tight sm:flex-col sm:items-start sm:gap-0 sm:text-left">
               <p className="text-xs font-bold text-forest sm:text-[13px]">Google Rating</p>
               <span className="text-xs text-ink/40 sm:hidden">•</span>
-              <p className="text-[11px] text-ink/55 sm:text-xs">Based on 100+ reviews</p>
+              <p className="text-[11px] text-ink/55 sm:text-xs">Based on {totalCount}+ reviews</p>
             </div>
           </div>
         </Reveal>
@@ -191,34 +250,48 @@ export function StoriesSection() {
               aria-label="Student reviews"
               className="flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-3 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
-              {testimonials.map((testimonial) => (
+              {reviews.map((testimonial) => (
                 <div
-                  key={testimonial.name}
+                  key={testimonial.id}
                   role="group"
                   aria-roledescription="slide"
                   className="w-full shrink-0 snap-start md:w-[calc(50%-10px)] lg:w-[calc(33.333%-13.34px)]"
                 >
                   <article className="flex h-full flex-col rounded-xl border border-sage/15 bg-white p-5 shadow-[0_12px_35px_rgba(56,75,61,0.05)] sm:rounded-2xl sm:p-6">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-3">
-                        <img
-                          src={testimonial.image}
-                          alt={testimonial.name}
-                          className="h-11 w-11 rounded-full object-cover"
-                        />
+                        {testimonial.authorAvatar ? (
+                          <img
+                            src={testimonial.authorAvatar}
+                            alt={testimonial.authorName}
+                            className="h-11 w-11 rounded-full object-cover"
+                          />
+                        ) : (
+                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-forest text-xs font-bold text-sand">
+                            {getInitials(testimonial.authorName)}
+                          </span>
+                        )}
                         <div>
-                          <p className="text-sm font-bold">{testimonial.name}</p>
-                          <p className="mt-1 text-[11px] text-ink/45">{testimonial.date}</p>
+                          <p className="text-sm font-bold text-ink">{testimonial.authorName}</p>
+                          <p className="mt-1 text-[11px] text-ink/45">
+                            {testimonial.displayDate}
+                          </p>
                         </div>
                       </div>
-                      <span className="text-[11px] tracking-[0.15em] text-coral">★★★★★</span>
+                      <span
+                        className="text-[11px] tracking-[0.15em] text-coral"
+                        aria-label={`${testimonial.rating} out of 5 stars`}
+                      >
+                        {'★'.repeat(Math.max(1, Math.min(5, testimonial.rating)))}
+                      </span>
                     </div>
                     <p className="mt-7 font-display text-xl font-semibold leading-7 tracking-[-0.03em]">
                       “{testimonial.quote}”
                     </p>
                     <p className="mt-4 text-sm leading-6 text-ink/58">{testimonial.body}</p>
                     <div className="mt-auto flex items-center gap-2 pt-7 text-[10px] font-bold uppercase tracking-[0.14em] text-sage">
-                      <ShieldCheck size={14} /> Verified student
+                      <ShieldCheck size={14} />{' '}
+                      <span>{testimonial.programLabel || 'Verified student'}</span>
                     </div>
                   </article>
                 </div>

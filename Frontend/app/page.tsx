@@ -7,12 +7,10 @@ import {
   CalendarDays,
   Check,
   ChevronDown,
-  CircleCheck,
   Clock3,
   HeartHandshake,
   Leaf,
   MessageCircle,
-  Play,
   ShieldCheck,
   Sparkles,
   Users,
@@ -36,23 +34,6 @@ import { TeachingStepsSection } from '../components/teaching-steps-section';
 
 const asset = 'https://www.riteshyogaa.com';
 const cdn = 'https://cdn.riteshyogaa.com';
-
-const programs = [
-  {
-    title: 'Beginner Yoga Journey',
-    description: 'A gentle, step-by-step foundation course designed for complete beginners to build flexibility, strength, and calm.',
-    image: `${cdn}/programs/beginner-yoga-journey/cover.webp`,
-    icon: Leaf,
-    tone: 'sage',
-  },
-  {
-    title: 'Morning Energy & Flexibility',
-    description: 'Invigorating morning flows that clear mental fog, release spinal stiffness, and build vibrant physical endurance.',
-    image: `${cdn}/programs/morning-energy-flexibility/cover.webp`,
-    icon: Sparkles,
-    tone: 'peach',
-  },
-];
 
 const faqs = [
   {
@@ -152,17 +133,20 @@ export default function Home() {
               <ActionLink modal light>
                 Book your free session
               </ActionLink>
-              <a
-                href="#experience"
-                className="group inline-flex items-center justify-center gap-2.5 rounded-full border border-white/25 bg-white/[0.04] px-6 py-3 text-[13px] font-bold uppercase tracking-[0.06em] text-white backdrop-blur-sm transition duration-300 hover:border-sand/60 hover:bg-white/10"
+              <Link
+                href="/online-courses"
+                className="group relative inline-flex items-center justify-center gap-2.5 overflow-hidden rounded-full border border-white/30 bg-white/[0.05] px-6 py-3 text-[13px] font-bold uppercase tracking-[0.08em] text-white backdrop-blur-sm transition duration-300 hover:border-sand/70 hover:bg-white/10"
               >
-                <Play
-                  size={13}
-                  fill="currentColor"
-                  className="text-sand transition-transform duration-300 group-hover:translate-x-0.5"
+                <Sparkles
+                  size={14}
+                  className="text-sand transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110"
                 />
-                See how it works
-              </a>
+                <span>Explore Online Courses</span>
+                <ArrowUpRight
+                  size={14}
+                  className="text-sand transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
+              </Link>
             </div>
 
             <div
@@ -267,42 +251,6 @@ export default function Home() {
       <JournalPreviewSection />
 
       <StoriesSection />
-
-      <section id="programs" className="bg-sage-pale px-3 py-10 sm:px-8 sm:py-18 lg:px-0 lg:py-24">
-        <div className="mx-auto w-full max-w-[1920px] lg:w-[92%] 2xl:w-[88%] sm:h-[90vh]">
-          <Reveal>
-            <SectionHeading title="Find the right path for you" description="Start with what you need today. Build a practice that supports your body, your energy, and your life." />
-          </Reveal>
-          <div className="mx-auto mt-7 grid max-w-[1440px] gap-4 sm:mt-12 sm:gap-6 md:grid-cols-2">
-            {programs.map(({ title, description, image, icon: Icon, tone }, index) => (
-              <Reveal key={title} delay={index * 90}>
-                <article className="group h-full overflow-hidden rounded-xl border border-ink/8 bg-white shadow-[0_14px_40px_rgba(56,75,61,0.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(56,75,61,0.12)] sm:rounded-2xl"><div className="relative overflow-hidden"><img src={image} alt={title} className="aspect-[1.65] w-full object-cover transition duration-700 group-hover:scale-105" /><span className="absolute left-3.5 top-3.5 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-sage shadow-sm sm:left-4 sm:top-4"><Icon size={17} /></span></div><div className="p-4 sm:p-6"><div className="mb-2.5 flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.15em] text-sage sm:mb-3"><span className={`h-2 w-2 rounded-full ${tone === 'peach' ? 'bg-coral' : 'bg-sage'}`} /> Guided online program</div><h3 className="font-display text-xl font-semibold tracking-[-0.035em] sm:text-2xl">{title}</h3><p className="mt-2 text-sm leading-6 text-ink/60 sm:mt-3">{description}</p><Link href="/classes" className="mt-4 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.13em] text-forest transition hover:text-coral sm:mt-5">Explore program <ArrowUpRight size={14} /></Link></div></article>
-              </Reveal>
-            ))}
-          </div>
-          <Reveal delay={120}>
-            <div className="mx-auto mt-5 flex max-w-[1440px] flex-col items-start justify-between gap-3.5 rounded-xl bg-white px-4 py-4 shadow-[0_8px_24px_rgba(56,75,61,0.06)] sm:mt-8 sm:flex-row sm:items-center sm:gap-4 sm:rounded-2xl sm:px-7 sm:py-5"><div className="flex items-center gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sage/12 text-sage"><Sparkles size={15} /></span><div><p className="text-xs font-bold text-ink">Not sure which path is right for you?</p><p className="mt-0.5 text-xs text-ink/55">Let&apos;s find your perfect yoga journey together.</p></div></div><ActionLink href="/contact">Find your fit</ActionLink></div>
-          </Reveal>
-        </div>
-      </section>
-
-      <section id="my-approach" className="bg-cream px-3 py-10 sm:px-8 sm:py-20 lg:px-0 lg:py-28">
-        <div className="mx-auto w-full max-w-[1920px] space-y-12 sm:space-y-20 lg:w-[92%] lg:space-y-28 2xl:w-[88%]">
-          <FeatureRow title="One-on-one yoga" description="Private support for your body, your pace, and your goals. Each class is a conversation between movement and attention." image={`${cdn}/classes/content/coaching.webp`} checks={['100% trusted guidance', 'Learn with confidence, every step of the way', 'Dedicated support & real-time feedback', 'Practice live from anywhere, anytime']} />
-          <FeatureRow reverse title="Deep restoration for body & mind" description="Release the noise of a busy week through slow movement, supported stretches, and guided meditation." image={`${cdn}/classes/personalized-wellness-coaching/coaching.webp`} checks={['Calm the nervous system gently', 'Passive stretches with pillow & mat props', 'Guided Yoga Nidra closing meditation', 'Recharge for the week ahead']} />
-        </div>
-      </section>
-
-      <section className="bg-sage-pale px-3 py-10 sm:px-8 sm:py-20 lg:px-0 lg:py-24">
-        <div className="mx-auto grid w-full max-w-[1920px] items-center gap-7 sm:gap-10 lg:w-[92%] lg:grid-cols-[1.08fr_0.92fr] lg:gap-16 2xl:w-[88%]">
-          <Reveal>
-            <div className="overflow-hidden rounded-xl shadow-[0_20px_55px_rgba(48,68,54,0.15)] sm:rounded-2xl"><img src={`${asset}/marketing/yoga-2.webp`} alt="Live yoga class on a video call" className="aspect-[1.45] w-full object-cover" /></div>
-          </Reveal>
-          <Reveal delay={90}>
-            <div><p className="mb-3 text-[11px] font-bold uppercase tracking-[0.22em] text-sage">Together is stronger</p><h2 className="font-display text-3xl font-semibold leading-[1.1] tracking-[-0.045em] sm:text-5xl">Live yoga together, <span className="text-sage">grow stronger.</span></h2><p className="mt-4 max-w-md text-[15px] leading-6 text-ink/65 sm:mt-5 sm:leading-7">Small, welcoming groups where you receive the energy of community and the attention of a personal practice.</p><div className="mt-6 grid max-w-lg grid-cols-2 gap-2.5 sm:mt-8 sm:gap-3">{[['Live & interactive', 'Real-time guidance'], ['Small group size', 'Personal attention'], ['60+ live classes', 'Every week'], ['Track progress', 'Stay consistent']].map(([title, text]) => <div key={title} className="rounded-xl border border-sage/20 bg-white/75 p-3 sm:rounded-2xl sm:p-4"><p className="flex items-center gap-2 text-xs font-bold text-ink"><CircleCheck size={14} className="text-sage" />{title}</p><p className="mt-1.5 text-[11px] leading-5 text-ink/50 sm:mt-2">{text}</p></div>)}</div><div className="mt-5 flex justify-center sm:mt-8 lg:justify-start"><ActionLink href="/classes" size="sm" compactMobile>Join a live class</ActionLink></div></div>
-          </Reveal>
-        </div>
-      </section>
 
       <section className="bg-cream px-3 py-10 sm:px-8 sm:py-20 lg:px-0 lg:py-28">
         <div className="mx-auto grid w-full max-w-[1920px] items-center gap-8 sm:gap-12 lg:w-[92%] lg:grid-cols-[0.88fr_1.12fr] lg:gap-20 2xl:w-[88%]">
@@ -480,18 +428,5 @@ export default function Home() {
 
       <SiteFooter />
     </main>
-  );
-}
-
-function FeatureRow({ title, description, image, checks, reverse = false }: { title: string; description: string; image: string; checks: string[]; reverse?: boolean }) {
-  return (
-    <div className={`grid items-center gap-7 sm:gap-10 lg:grid-cols-2 lg:gap-20 ${reverse ? 'lg:[&>div:first-child]:order-2' : ''}`}>
-      <Reveal>
-        <div className="relative"><div className="absolute -inset-2 hidden rounded-2xl border border-sage/15 sm:-inset-3 sm:block sm:rounded-[28px]" /><img src={image} alt={title} className="relative aspect-[1.5] w-full rounded-xl object-cover shadow-[0_20px_45px_rgba(56,75,61,0.13)] sm:rounded-2xl" /></div>
-      </Reveal>
-      <Reveal delay={90}>
-        <div><p className="mb-3 text-[11px] font-bold uppercase tracking-[0.22em] text-sage">Personalized practice</p><h2 className="font-display text-3xl font-semibold leading-[1.1] tracking-[-0.045em] sm:text-5xl">{title}</h2><p className="mt-4 max-w-md text-[15px] leading-6 text-ink/62 sm:mt-5 sm:leading-7">{description}</p><ul className="mt-5 space-y-2.5 sm:mt-7 sm:space-y-3">{checks.map((check) => <li key={check} className="flex items-center gap-3 text-sm text-ink/72"><CircleCheck size={16} className="shrink-0 text-sage" />{check}</li>)}</ul><div className="mt-6 sm:mt-8"><ActionLink href="/classes">View details</ActionLink></div></div>
-      </Reveal>
-    </div>
   );
 }

@@ -13,6 +13,7 @@ import {
 } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 import {
   ArrowRight,
   Check,
@@ -34,8 +35,8 @@ type BookingContextValue = {
 };
 
 const BookingModalContext = createContext<BookingContextValue>({
-  openBooking: () => {},
-  closeBooking: () => {},
+  openBooking: () => { },
+  closeBooking: () => { },
 });
 
 export function useBookingModal() {
@@ -94,11 +95,10 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const EXIT_DURATION_MS = 680;
 
 function fieldBoxClass(hasError?: boolean) {
-  return `rounded-lg border px-3 py-2 transition-all duration-300 focus-within:bg-white focus-within:ring-2 sm:rounded-xl sm:px-3.5 sm:py-2 ${
-    hasError
+  return `rounded-lg border px-3 py-2 transition-all duration-300 focus-within:bg-white focus-within:ring-2 sm:rounded-xl sm:px-3.5 sm:py-2 ${hasError
       ? 'border-coral/70 bg-coral/[0.04] ring-2 ring-coral/15 focus-within:border-coral'
       : 'border-sage/18 bg-sage-pale/45 hover:border-sage/35 focus-within:border-forest/45 focus-within:ring-sage/15'
-  }`;
+    }`;
 }
 
 function revealMotion(entered: boolean, delayMs: number): {
@@ -106,9 +106,8 @@ function revealMotion(entered: boolean, delayMs: number): {
   style: CSSProperties;
 } {
   return {
-    className: `transition-[opacity,transform] duration-[680ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-      entered ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
-    }`,
+    className: `transition-[opacity,transform] duration-[680ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${entered ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'
+      }`,
     style: { transitionDelay: entered ? `${delayMs}ms` : '0ms' },
   };
 }
@@ -116,6 +115,7 @@ function revealMotion(entered: boolean, delayMs: number): {
 /** Global enquiry popup modal with serene slow animations and scroll-behavior management. */
 export function BookingModalProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const { data: session } = useSession();
   const [isOpen, setIsOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const [isEntered, setIsEntered] = useState(false);
@@ -232,9 +232,33 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
       setSheetHeightPx(null);
       setStatus('idle');
       setErrors({});
-      if (defaultInterest) {
-        setFields((prev) => ({ ...prev, interest: defaultInterest }));
+
+      const user = session?.user;
+      let matchedDial: CountryOption | null = null;
+      let strippedPhone = '';
+      if (user?.phone) {
+        const rawPhone = user.phone.trim();
+        const foundCountry = [...COUNTRY_OPTIONS]
+          .sort((a, b) => b.dial.length - a.dial.length)
+          .find((opt) => rawPhone.startsWith(opt.dial));
+        if (foundCountry) {
+          matchedDial = foundCountry;
+          strippedPhone = rawPhone.slice(foundCountry.dial.length).replace(/^[\s-]+/, '');
+        } else {
+          strippedPhone = rawPhone;
+        }
       }
+      if (matchedDial) {
+        setDialCountry(matchedDial);
+      }
+
+      setFields((prev) => ({
+        ...prev,
+        ...(defaultInterest ? { interest: defaultInterest } : {}),
+        fullName: prev.fullName || user?.name || '',
+        email: prev.email || user?.email || '',
+        phone: prev.phone || strippedPhone || '',
+      }));
       setIsMounted(true);
       setIsOpen(true);
 
@@ -254,7 +278,7 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
         });
       });
     },
-    [clearScheduledMotion]
+    [clearScheduledMotion, session]
   );
 
   const closeBooking = useCallback(() => {
@@ -468,11 +492,10 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
           aria-label="Begin your yogic journey"
           aria-hidden={!isOpen}
           onClick={closeBooking}
-          className={`fixed inset-0 z-[90] flex items-end justify-center p-0 transition-[opacity,backdrop-filter,background-color] duration-[720ms] ease-[cubic-bezier(0.22,1,0.36,1)] md:items-center md:p-5 ${
-            isEntered
+          className={`fixed inset-0 z-[90] flex items-end justify-center p-0 transition-[opacity,backdrop-filter,background-color] duration-[720ms] ease-[cubic-bezier(0.22,1,0.36,1)] md:items-center md:p-5 ${isEntered
               ? 'pointer-events-auto bg-forest/55 opacity-100 backdrop-blur-[5px]'
               : 'pointer-events-none bg-forest/0 opacity-0 backdrop-blur-none'
-          }`}
+            }`}
         >
           <div
             ref={sheetCardRef}
@@ -482,15 +505,13 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
                 ? ({ ['--sheet-h' as string]: `${sheetHeightPx}px` } as CSSProperties)
                 : undefined
             }
-            className={`grid w-full max-w-[850px] overflow-hidden rounded-t-2xl border border-b-0 border-sage/20 bg-white shadow-[0_32px_85px_rgba(14,28,20,0.36)] will-change-[transform,opacity,height] max-md:h-[var(--sheet-h,88dvh)] max-md:max-h-[96dvh] max-md:grid-rows-[minmax(0,1fr)] md:max-h-[93dvh] md:grid-cols-[0.86fr_1.14fr] md:rounded-2xl md:border-b ${
-              isDraggingSheet
+            className={`grid w-full max-w-[850px] overflow-hidden rounded-t-2xl border border-b-0 border-sage/20 bg-white shadow-[0_32px_85px_rgba(14,28,20,0.36)] will-change-[transform,opacity,height] max-md:h-[var(--sheet-h,88dvh)] max-md:max-h-[96dvh] max-md:grid-rows-[minmax(0,1fr)] md:max-h-[93dvh] md:grid-cols-[0.86fr_1.14fr] md:rounded-2xl md:border-b ${isDraggingSheet
                 ? 'transition-none'
                 : 'transition-[height,opacity,transform] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
-            } ${
-              isEntered
+              } ${isEntered
                 ? 'translate-y-0 scale-100 opacity-100'
                 : 'translate-y-full opacity-0 md:translate-y-9 md:scale-[0.96]'
-            }`}
+              }`}
           >
             <aside className="relative hidden flex-col justify-between overflow-hidden bg-[linear-gradient(155deg,#19382a_0%,#214c38_55%,#163023_100%)] p-7 text-white md:flex">
               <Flower2
@@ -609,9 +630,8 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
                   className="relative z-10 mx-auto flex w-full cursor-grab items-center justify-center pb-2.5 pt-2 touch-none focus:outline-none active:cursor-grabbing"
                 >
                   <span
-                    className={`block h-1.5 rounded-full transition-all duration-200 ${
-                      isDraggingSheet ? 'w-12 bg-white/80' : 'w-10 bg-white/40 hover:bg-white/65'
-                    }`}
+                    className={`block h-1.5 rounded-full transition-all duration-200 ${isDraggingSheet ? 'w-12 bg-white/80' : 'w-10 bg-white/40 hover:bg-white/65'
+                      }`}
                   />
                 </button>
                 <div className="relative z-10 flex items-center justify-between gap-3">
@@ -816,11 +836,10 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
                     </div>
 
                     <div
-                      className={`grid grid-cols-2 gap-2.5 ${
-                        activeDropdown === 'interest' || activeDropdown === 'location'
+                      className={`grid grid-cols-2 gap-2.5 ${activeDropdown === 'interest' || activeDropdown === 'location'
                           ? 'relative z-50'
                           : 'relative z-10'
-                      } ${fieldProgramReveal.className}`}
+                        } ${fieldProgramReveal.className}`}
                       style={fieldProgramReveal.style}
                     >
                       <div className={fieldBoxClass(false)}>
@@ -870,9 +889,8 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
                     </div>
 
                     <div
-                      className={`${fieldBoxClass(false)} ${
-                        activeDropdown === 'dates' ? 'relative z-50' : 'relative z-10'
-                      } ${fieldDatesReveal.className}`}
+                      className={`${fieldBoxClass(false)} ${activeDropdown === 'dates' ? 'relative z-50' : 'relative z-10'
+                        } ${fieldDatesReveal.className}`}
                       style={fieldDatesReveal.style}
                     >
                       <label

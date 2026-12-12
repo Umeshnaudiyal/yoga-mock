@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Calendar, Clock3, Flame, Laptop, Tag } from 'lucide-react';
+import { AnimatedCoursePrice } from './animated-course-price';
+import { useBookingModal } from './booking-modal';
 import { apiRequest, resolveMediaUrl } from '../lib/backend-api';
 import {
   FALLBACK_ONLINE_COURSES,
@@ -19,7 +21,16 @@ import { Reveal } from './reveal';
  * - Mobile (`< md`): compact, scannable horizontal list-view cards
  */
 export function HomeOnlineCoursesSection() {
+  const { openBooking } = useBookingModal();
   const [courses, setCourses] = useState<OnlineCourse[]>(FALLBACK_ONLINE_COURSES);
+  const [pulsingSlugs, setPulsingSlugs] = useState<Record<string, boolean>>({});
+
+  const triggerEnrollPulse = useCallback((slug: string) => {
+    setPulsingSlugs((cur) => ({ ...cur, [slug]: true }));
+    window.setTimeout(() => {
+      setPulsingSlugs((cur) => ({ ...cur, [slug]: false }));
+    }, 3000);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -48,12 +59,12 @@ export function HomeOnlineCoursesSection() {
         <Reveal>
           <div className="flex flex-col gap-3 border-b border-sage/20 pb-4 sm:flex-row sm:items-end sm:justify-between sm:pb-5">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-md border border-sage/30 bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-forest">
+              <div className="hidden items-center gap-2 rounded-md border border-sage/30 bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-forest md:inline-flex">
                 <Laptop size={12} className="text-coral" />
                 <span>Live Online Cohorts · Trending Worldwide</span>
               </div>
 
-              <h2 className="mt-2.5 font-display text-2xl font-bold leading-tight tracking-[-0.03em] text-ink sm:text-3xl lg:text-[38px]">
+              <h2 className="font-display text-2xl font-bold leading-tight tracking-[-0.03em] text-ink sm:text-3xl md:mt-2.5 lg:text-[38px]">
                 Online Yoga Courses &amp;{' '}
                 <span className="text-forest">Live Workshops</span>
               </h2>
@@ -74,17 +85,21 @@ export function HomeOnlineCoursesSection() {
 
         {/* Mobile Professional List View (< md) */}
         <div className="mt-4 flex flex-col gap-3 md:hidden">
-          {visibleCourses.map((course) => {
+          {visibleCourses.map((course, idx) => {
             const packMeta = getPackMeta(course.packCategory);
             const hasDiscount = course.originalPrice > course.price && course.discountPercent > 0;
+            const hasAnyBlast = visibleCourses.some((c) => Boolean(c.showPriceDropAnimation));
+            const showBlast = Boolean(course.showPriceDropAnimation) || (!hasAnyBlast && idx === 0);
 
             return (
-              <Link
+              <article
                 key={course.id || course.slug}
-                href={`/online-courses/${course.slug}`}
-                className="group flex items-stretch gap-3 rounded-xl border border-sage/20 bg-white p-2.5 shadow-[0_6px_18px_rgba(24,43,34,0.06)] transition active:scale-[0.99]"
+                className="group flex min-h-[128px] items-stretch overflow-hidden rounded-xl border border-sage/20 bg-white shadow-[0_6px_18px_rgba(24,43,34,0.06)]"
               >
-                <div className="relative w-28 shrink-0 overflow-hidden rounded-lg bg-[#ebe5d5]">
+                <Link
+                  href={`/online-courses/${course.slug}`}
+                  className="relative w-30 shrink-0 overflow-hidden bg-[#ebe5d5]"
+                >
                   <img
                     src={resolveMediaUrl(course.thumbnail, '/images/hero-ritesh.webp')}
                     alt={course.title}
@@ -97,50 +112,57 @@ export function HomeOnlineCoursesSection() {
                       {course.discountPercent}% OFF
                     </span>
                   )}
-                </div>
+                </Link>
 
-                <div className="flex min-w-0 flex-1 flex-col justify-between py-0.5">
-                  <div>
+                <div className="flex min-w-0 flex-1 flex-col justify-between p-3">
+                  <Link href={`/online-courses/${course.slug}`} className="block">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="rounded bg-sage-pale px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-forest">
                         {packMeta.shortLabel}
                       </span>
                       {course.isTrending && (
-                        <span className="inline-flex items-center gap-0.5 rounded bg-coral px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
-                          <Flame size={8} />
+                        <span className="inline-flex items-center gap-1 rounded border border-coral/35 bg-white px-1.5 py-0.5 text-[9px] font-bold uppercase text-ink">
+                          <Flame size={9} className="fill-[#e05d3a] text-[#e05d3a]" />
                           Trending
                         </span>
                       )}
                     </div>
 
-                    <h3 className="mt-1 line-clamp-2 font-display text-[13.5px] font-bold leading-snug text-ink">
+                    <h3 className="mt-1 line-clamp-2 min-h-[37px] font-display text-[14px] font-bold leading-snug text-ink">
                       {course.title}
                     </h3>
 
                     <p className="mt-0.5 flex items-center gap-1 text-[10.5px] text-ink/55">
-                      <Clock3 size={10} className="text-coral" />
+                      <Clock3 size={10} className="shrink-0 text-coral" />
                       <span className="truncate">{course.durationLabel}</span>
                     </p>
-                  </div>
+                  </Link>
 
                   <div className="mt-2 flex items-center justify-between gap-2 border-t border-sage/15 pt-1.5">
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="font-display text-base font-extrabold text-forest">
-                        {formatCoursePrice(course.price, course.currency)}
-                      </span>
-                      {hasDiscount && (
-                        <span className="text-[10.5px] text-ink/40 line-through">
-                          {formatCoursePrice(course.originalPrice, course.currency)}
-                        </span>
-                      )}
-                    </div>
+                    <AnimatedCoursePrice
+                      price={course.price}
+                      originalPrice={course.originalPrice}
+                      currency={course.currency}
+                      blast={showBlast}
+                      onRevealComplete={() => triggerEnrollPulse(course.slug)}
+                      className="font-display text-base font-extrabold text-forest"
+                      strikeClassName="text-[10.5px] text-ink/40 line-through"
+                    />
 
-                    <span className="inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-[0.1em] text-forest">
-                      Enroll <ArrowRight size={11} />
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => openBooking()}
+                      className={`inline-flex shrink-0 items-center gap-1 text-[11px] font-extrabold uppercase tracking-[0.12em] transition-transform duration-300 active:scale-95 ${
+                        pulsingSlugs[course.slug]
+                          ? 'scale-105 text-[#b55e43]'
+                          : 'text-[#c9785d]'
+                      }`}
+                    >
+                      Enroll <ArrowRight size={12} />
+                    </button>
                   </div>
                 </div>
-              </Link>
+              </article>
             );
           })}
 
@@ -159,6 +181,8 @@ export function HomeOnlineCoursesSection() {
             const packMeta = getPackMeta(course.packCategory);
             const hasDiscount = course.originalPrice > course.price && course.discountPercent > 0;
             const savingsAmount = Math.max(0, course.originalPrice - course.price);
+            const hasAnyBlast = visibleCourses.some((c) => Boolean(c.showPriceDropAnimation));
+            const showBlast = Boolean(course.showPriceDropAnimation) || (!hasAnyBlast && idx === 0);
 
             return (
               <Reveal key={course.id || course.slug} delay={idx * 60}>
@@ -184,8 +208,8 @@ export function HomeOnlineCoursesSection() {
                         {packMeta.shortLabel}
                       </span>
                       {course.isTrending && (
-                        <span className="inline-flex items-center gap-0.5 rounded bg-coral px-1.5 py-0.5 text-[9.5px] font-bold uppercase text-white">
-                          <Flame size={9} />
+                        <span className="inline-flex items-center gap-1 rounded border border-coral/35 bg-white/95 px-2 py-0.5 text-[9.5px] font-bold uppercase text-ink shadow-2xs">
+                          <Flame size={9} className="fill-[#e05d3a] text-[#e05d3a]" />
                           Trending
                         </span>
                       )}
@@ -229,16 +253,15 @@ export function HomeOnlineCoursesSection() {
                   {/* Highlighted Amount + Enroll Strip */}
                   <div className="flex items-center justify-between gap-2 border-t border-sage/15 bg-[#f7f4ec] px-4 py-3">
                     <div>
-                      <div className="flex items-baseline gap-1.5">
-                        <span className="font-display text-xl font-extrabold text-forest">
-                          {formatCoursePrice(course.price, course.currency)}
-                        </span>
-                        {hasDiscount && (
-                          <span className="text-[11px] font-medium text-ink/45 line-through">
-                            {formatCoursePrice(course.originalPrice, course.currency)}
-                          </span>
-                        )}
-                      </div>
+                      <AnimatedCoursePrice
+                        price={course.price}
+                        originalPrice={course.originalPrice}
+                        currency={course.currency}
+                        blast={showBlast}
+                        onRevealComplete={() => triggerEnrollPulse(course.slug)}
+                        className="font-display text-xl font-extrabold text-forest"
+                        strikeClassName="text-[11px] font-medium text-ink/45 line-through"
+                      />
                       {hasDiscount && (
                         <p className="text-[10px] font-bold text-emerald-700">
                           Save {formatCoursePrice(savingsAmount, course.currency)}
@@ -246,13 +269,18 @@ export function HomeOnlineCoursesSection() {
                       )}
                     </div>
 
-                    <Link
-                      href={`/online-courses/${course.slug}`}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-forest px-3 py-2 text-[10.5px] font-bold uppercase tracking-[0.12em] text-white transition hover:bg-[#1a2c24]"
+                    <button
+                      type="button"
+                      onClick={() => openBooking()}
+                      className={`inline-flex shrink-0 cursor-pointer items-center gap-1 text-[11px] font-extrabold uppercase tracking-[0.12em] transition-transform duration-300 hover:text-[#b55e43] ${
+                        pulsingSlugs[course.slug]
+                          ? 'scale-105 text-[#b55e43]'
+                          : 'text-[#c9785d]'
+                      }`}
                     >
-                      <span>View</span>
+                      <span>Enroll</span>
                       <ArrowRight size={12} />
-                    </Link>
+                    </button>
                   </div>
                 </article>
               </Reveal>

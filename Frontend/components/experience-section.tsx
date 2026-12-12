@@ -89,7 +89,7 @@ export function ExperienceSection() {
               ref={containerRef}
               className="flex h-full flex-col overflow-hidden rounded-2xl border border-sage/25 bg-white shadow-[0_22px_60px_rgba(24,43,34,0.12)]"
             >
-              <div className="relative aspect-video w-full flex-1 bg-forest">
+              <div className="relative aspect-video w-full overflow-hidden bg-forest lg:flex-1">
                 {shouldLoadVideo ? (
                   <iframe
                     ref={iframeRef}
@@ -99,14 +99,14 @@ export function ExperienceSection() {
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     referrerPolicy="strict-origin-when-cross-origin"
                     allowFullScreen
-                    className="h-full w-full border-0"
+                    className="absolute inset-0 h-full w-full border-0"
                   />
                 ) : (
                   <button
                     type="button"
                     onClick={() => setShouldLoadVideo(true)}
                     aria-label="Load guided yoga practice video"
-                    className="group relative h-full w-full overflow-hidden text-left"
+                    className="group absolute inset-0 h-full w-full overflow-hidden text-left"
                   >
                     <img
                       src={YOUTUBE_POSTER_SRC}

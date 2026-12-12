@@ -4,11 +4,17 @@ const registerSchema = z.object({
   name: z.string().trim().min(2, 'Please enter your full name').max(80),
   email: z.string().trim().email('Please enter a valid email address').toLowerCase(),
   phone: z
-    .string()
-    .trim()
-    .min(7, 'Please enter a valid mobile number')
-    .max(24, 'Mobile number is too long')
-    .regex(/^[+\d\s()-]{7,24}$/, 'Please enter a valid mobile number'),
+    .union([
+      z.literal(''),
+      z
+        .string()
+        .trim()
+        .min(7, 'Please enter a valid mobile number')
+        .max(24, 'Mobile number is too long')
+        .regex(/^[+\d\s()-]{7,24}$/, 'Please enter a valid mobile number'),
+    ])
+    .optional()
+    .default(''),
   password: z
     .string()
     .min(8, 'Password must be at least 8 characters long')
