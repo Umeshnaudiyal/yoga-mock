@@ -53,7 +53,7 @@ export const courseItems: CourseItem[] = [
 ];
 
 export const featuredTestimonials = [
-  { name: 'Brandi Jones', image: 'https://cdn.riteshyogaa.com/testimonials/dev.webp', quote: 'Ritesh is an exceptional yoga teacher whose calm guidance makes every class enjoyable.' },
-  { name: 'Ratiba', image: 'https://cdn.riteshyogaa.com/testimonials/anjali.webp', quote: 'Ritesh has a unique way of making every yoga session feel personal, encouraging, and deeply rewarding.' },
+  { name: 'Brandi Jones', image: 'https://cdn.riteshyogaa.com/testimonials/dev.webp', quote: 'Acharya Tejendra is an exceptional yoga teacher whose calm guidance makes every class enjoyable.' },
+  { name: 'Ratiba', image: 'https://cdn.riteshyogaa.com/testimonials/anjali.webp', quote: 'Acharya Tejendra has a unique way of making every yoga session feel personal, encouraging, and deeply rewarding.' },
   { name: 'Michael Chang', image: 'https://cdn.riteshyogaa.com/testimonials/2.webp', quote: 'A truly life-changing experience for my chronic back pain and posture.' },
 ];

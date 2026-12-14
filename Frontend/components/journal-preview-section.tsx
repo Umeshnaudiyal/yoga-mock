@@ -40,7 +40,7 @@ export function JournalPreviewSection() {
             <div>
               <p className="mb-2 inline-flex items-center gap-2 rounded-full border border-sage/20 bg-white px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.2em] text-sage">
                 <BookOpen size={12} className="text-coral" />
-                TejYog Journal
+                VEDANTYOGKULAM Journal
               </p>
               <h2 className="font-display text-3xl font-semibold leading-[1.12] tracking-[-0.035em] text-ink sm:text-4xl lg:text-[44px]">
                 Wisdom &amp; practice notes for daily life

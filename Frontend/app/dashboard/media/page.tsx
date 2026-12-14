@@ -6,7 +6,7 @@ import { MediaGalleryView } from '../../../components/admin/media-gallery-view';
 import { authOptions } from '../../../lib/auth';
 
 export const metadata: Metadata = {
-  title: 'Media Gallery Library | TejYog Sanctuary Admin',
+  title: 'Media Gallery Library | VEDANTYOGKULAM Sanctuary Admin',
   description: 'Upload and organize yoga practice images stored by reference across articles.',
 };
 

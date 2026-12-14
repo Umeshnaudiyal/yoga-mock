@@ -4,9 +4,9 @@ import { LoginSanctuary } from '../../components/login-sanctuary';
 import { isGoogleOAuthConfigured } from '../../lib/auth';
 
 export const metadata: Metadata = {
-  title: 'Member Login | TejYog Sanctuary',
+  title: 'Member Login | VEDANTYOGKULAM Sanctuary',
   description:
-    'Sign in to your TejYog dashboard with Google or studio credentials.',
+    'Sign in to your VEDANTYOGKULAM dashboard with Google or studio credentials.',
 };
 
 export default function LoginPage() {

@@ -357,7 +357,7 @@ export function ScrollStorySection() {
                   href="/classes"
                   className="group inline-flex shrink-0 items-center gap-2 border-b border-forest/40 pb-1 text-xs font-bold uppercase tracking-[0.16em] text-forest transition hover:border-coral hover:text-coral"
                 >
-                  Why TejYog
+                  Why VEDANTYOGKULAM
                   <ArrowRight
                     size={14}
                     className="transition-transform duration-200 group-hover:translate-x-1"

@@ -47,12 +47,12 @@ export async function generateMetadata({
   const data = await fetchBlogDetail(slug, false);
   if (!data?.blog) {
     return {
-      title: 'Article Not Found | TejYog Journal',
+      title: 'Article Not Found | VedantYogkulam Journal',
     };
   }
 
   const { blog } = data;
-  const metaTitle = blog.metadata?.metaTitle || `${blog.title} | TejYog`;
+  const metaTitle = blog.metadata?.metaTitle || `${blog.title} | VedantYogkulam`;
   const metaDesc = blog.metadata?.metaDescription || blog.excerpt;
   const keywords = blog.metadata?.metaKeywords
     ? blog.metadata.metaKeywords.split(',').map((k) => k.trim())
@@ -76,7 +76,7 @@ export async function generateMetadata({
       type: 'article',
       publishedTime: blog.publishedAt || blog.createdAt,
       modifiedTime: blog.updatedAt,
-      authors: [blog.author?.name || 'Acharya Ritesh'],
+      authors: [blog.author?.name || 'Acharya Tejendra'],
       images: [{ url: imageUrl, alt: blog.featuredMedia?.alt || blog.title }],
     },
     twitter: {
@@ -118,11 +118,11 @@ export default async function BlogDetailPage({
     dateModified: blog.updatedAt,
     author: {
       '@type': 'Person',
-      name: blog.author?.name || 'Acharya Ritesh',
+      name: blog.author?.name || 'Acharya Tejendra',
     },
     publisher: {
       '@type': 'Organization',
-      name: 'TejYog — Tejendra Yoga',
+      name: 'VedantYogkulam',
     },
     keywords: blog.tags.join(', '),
   };
@@ -216,7 +216,7 @@ export default async function BlogDetailPage({
 
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-ink/65 sm:gap-x-3 sm:text-[11.5px]">
                       <span className="font-semibold text-forest">
-                        By {blog.author?.name || 'Acharya Ritesh'}
+                        By {blog.author?.name || 'Acharya Tejendra'}
                       </span>
                       <span className="sm:hidden">·</span>
                       <span className="inline-flex items-center gap-1">

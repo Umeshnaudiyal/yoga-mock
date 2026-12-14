@@ -10,9 +10,9 @@ import {
 } from '../../lib/backend-api';
 
 export const metadata: Metadata = {
-  title: 'Member Dashboard | TejYog Sanctuary',
+  title: 'Member Dashboard | VEDANTYOGKULAM Sanctuary',
   description:
-    'Manage your live sessions, practice goals, and TejYog member profile.',
+    'Manage your live sessions, practice goals, and VEDANTYOGKULAM member profile.',
 };
 
 export default async function DashboardPage() {

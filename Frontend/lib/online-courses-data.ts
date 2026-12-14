@@ -120,7 +120,7 @@ export const FALLBACK_ONLINE_COURSES: OnlineCourse[] = [
     originalPrice: 3999,
     discountPercent: 38,
     thumbnail: '/images/hero-ritesh.webp',
-    instructorName: 'Acharya Ritesh',
+    instructorName: 'Acharya Tejendra',
     highlights: [
       '24 live interactive Zoom sessions every month',
       'Real-time posture & breathing corrections',
@@ -160,7 +160,7 @@ export const FALLBACK_ONLINE_COURSES: OnlineCourse[] = [
     originalPrice: 9999,
     discountPercent: 40,
     thumbnail: '/images/practice-balance.jpg',
-    instructorName: 'Acharya Ritesh',
+    instructorName: 'Acharya Tejendra',
     highlights: [
       'Save 40% over monthly enrollment',
       '72 live classes + bi-weekly 1-on-1 alignment check-in',
@@ -199,7 +199,7 @@ export const FALLBACK_ONLINE_COURSES: OnlineCourse[] = [
     originalPrice: 1499,
     discountPercent: 47,
     thumbnail: '/images/strength-ganga-bg.jpg',
-    instructorName: 'Acharya Ritesh',
+    instructorName: 'Acharya Tejendra',
     highlights: [
       '3 live 90-minute posture clinics',
       'Instant desk-worker spinal decompression sequence',
@@ -237,7 +237,7 @@ export const FALLBACK_ONLINE_COURSES: OnlineCourse[] = [
     originalPrice: 2199,
     discountPercent: 41,
     thumbnail: '/images/practice-balance.jpg',
-    instructorName: 'Acharya Ritesh',
+    instructorName: 'Acharya Tejendra',
     highlights: [
       'Complete wrist warm-up & conditioning protocol',
       'Block-assisted progressions for every body type',
@@ -275,7 +275,7 @@ export const FALLBACK_ONLINE_COURSES: OnlineCourse[] = [
     originalPrice: 2999,
     discountPercent: 43,
     thumbnail: '/images/hero-mobile-poster.jpg',
-    instructorName: 'Acharya Ritesh',
+    instructorName: 'Acharya Tejendra',
     highlights: [
       '7 consecutive guided morning sadhana sessions',
       'Step-by-step pranayama ratios & contraindications',

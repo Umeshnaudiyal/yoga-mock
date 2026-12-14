@@ -98,7 +98,7 @@ const classSchema = new mongoose.Schema(
       type: String,
       trim: true,
       maxlength: 120,
-      default: 'Ritesh & TejYog Faculty',
+      default: 'Acharya Tejendra & VedantYogkulam Faculty',
     },
     benefits: {
       type: [String],

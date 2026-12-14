@@ -251,7 +251,7 @@ function MethodologyIllustration({
   );
 }
 
-/** Asymmetric bento showcase highlighting the four core disciplines of Ritesh's craft. */
+/** Asymmetric bento showcase highlighting the four core disciplines of Acharya Tejendra's craft. */
 export function HisCraftSection() {
   const [methodStep, setMethodStep] = useState(0);
 

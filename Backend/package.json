@@ -1,7 +1,7 @@
 {
   "name": "ritesh-yoga-backend",
   "version": "1.0.0",
-  "description": "Modular JavaScript Express + MongoDB authentication and authorization API for TejYog",
+  "description": "Modular JavaScript Express + MongoDB authentication and authorization API for VEDANTYOGKULAM",
   "main": "src/server.js",
   "scripts": {
     "dev": "nodemon src/server.js",

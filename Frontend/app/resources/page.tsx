@@ -9,9 +9,9 @@ import { SiteFooter } from '../../components/site-footer';
 import { SiteHeader } from '../../components/site-header';
 
 export const metadata: Metadata = {
-  title: 'Yoga Practice Guides & Student Resources | TejYog',
+  title: 'Yoga Practice Guides & Student Resources | VEDANTYOGKULAM',
   description:
-    'Beginner checklists, live class preparation notes, timezone guidance, and helpful starting points for TejYog students.',
+    'Beginner checklists, live class preparation notes, timezone guidance, and helpful starting points for VEDANTYOGKULAM students.',
 };
 
 const resources = [

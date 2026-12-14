@@ -6,7 +6,7 @@ const register = asyncHandler(async (req, res) => {
   const session = await authService.registerUser(req.body);
   return sendSuccess(res, {
     statusCode: 201,
-    message: 'Welcome to TejYog. Account created successfully.',
+    message: 'Welcome to VEDANTYOGKULAM. Account created successfully.',
     data: session,
   });
 });

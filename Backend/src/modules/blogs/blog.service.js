@@ -64,7 +64,7 @@ function serializeBlog(doc) {
         }
       : {
           id: null,
-          name: 'Acharya Ritesh',
+          name: 'Acharya Tejendra',
           email: '',
           role: 'instructor',
           avatar: '',

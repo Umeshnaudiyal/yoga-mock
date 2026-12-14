@@ -22,7 +22,7 @@ const coursePayloadSchema = z.object({
   price: z.coerce.number().min(0, 'Price must be 0 or more'),
   originalPrice: z.coerce.number().min(0).optional().default(0),
   thumbnail: z.string().trim().max(600).optional().default('/images/hero-ritesh.webp'),
-  instructorName: z.string().trim().max(100).optional().default('Acharya Ritesh'),
+  instructorName: z.string().trim().max(100).optional().default('Acharya Tejendra'),
   highlights: z.array(z.string().trim().max(180)).optional().default([]),
   curriculum: z.array(curriculumItemSchema).optional().default([]),
   isTrending: z.boolean().optional().default(false),

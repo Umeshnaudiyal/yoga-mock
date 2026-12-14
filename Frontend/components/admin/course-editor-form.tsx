@@ -72,7 +72,7 @@ const DEFAULT_STATE: CourseFormState = {
   price: '2499',
   originalPrice: '3999',
   thumbnail: '/images/hero-ritesh.webp',
-  instructorName: 'Acharya Ritesh',
+  instructorName: 'Acharya Tejendra',
   highlightsText:
     '24 live interactive Zoom sessions\nReal-time posture & breathing corrections\nFlexible morning & evening batch switching\nFull HD class replay library for 30 days',
   curriculum: [{ step: 'Week 1', title: '', details: '' }],
@@ -178,7 +178,7 @@ export function CourseEditorForm({
           price: String(c.price),
           originalPrice: String(c.originalPrice || ''),
           thumbnail: c.thumbnail || '/images/hero-ritesh.webp',
-          instructorName: c.instructorName || 'Acharya Ritesh',
+          instructorName: c.instructorName || 'Acharya Tejendra',
           highlightsText: (c.highlights || []).join('\n'),
           curriculum:
             c.curriculum && c.curriculum.length > 0
@@ -279,7 +279,7 @@ export function CourseEditorForm({
         price: Number(form.price || 0),
         originalPrice: Number(form.originalPrice || 0),
         thumbnail: form.thumbnail.trim() || '/images/hero-ritesh.webp',
-        instructorName: form.instructorName.trim() || 'Acharya Ritesh',
+        instructorName: form.instructorName.trim() || 'Acharya Tejendra',
         highlights: form.highlightsText
           .split('\n')
           .map((line) => line.trim())

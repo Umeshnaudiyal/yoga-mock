@@ -56,7 +56,7 @@ app.use('/api', apiLimiter);
 app.get('/', (_req, res) => {
   res.json({
     success: true,
-    message: 'TejYog Backend API',
+    message: 'VEDANTYOGKULAM Backend API',
     docs: '/api/v1/health',
   });
 });

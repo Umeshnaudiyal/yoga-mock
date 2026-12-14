@@ -6,7 +6,7 @@ import { ClassEditorForm } from '../../../../components/admin/class-editor-form'
 import { authOptions } from '../../../../lib/auth';
 
 export const metadata: Metadata = {
-  title: 'Create Studio Class | TejYog Sanctuary Admin',
+  title: 'Create Studio Class | VEDANTYOGKULAM Sanctuary Admin',
   description: 'Publish a new Yoga, Pilates, or Private & Duet class with rich editorial details, FAQs, and SEO.',
 };
 

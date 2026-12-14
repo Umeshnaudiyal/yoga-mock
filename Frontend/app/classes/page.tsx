@@ -18,7 +18,7 @@ import { SiteHeader } from '../../components/site-header';
 const groups = ['Pilates', 'Yoga', 'Private & duet'] as const;
 
 export const metadata: Metadata = {
-  title: 'Live Online Yoga & Pilates Classes | TejYog',
+  title: 'Live Online Yoga & Pilates Classes | VEDANTYOGKULAM',
   description:
     'Live interactive yoga, Hatha, Vinyasa, Ashtanga, Iyengar, and Pilates sessions taught in English across UK, EU, US, UAE & APAC timezones.',
 };

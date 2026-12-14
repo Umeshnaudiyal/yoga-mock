@@ -47,7 +47,7 @@ function getLevelBadgeClass(level: string) {
   return 'border-sage/25 bg-sage-pale/60 text-forest';
 }
 
-/** Full-width TejYog Studio Blog Management view with KPIs, segmented status tabs, bulk actions, and responsive table. */
+/** Full-width VEDANTYOGKULAM Studio Blog Management view with KPIs, segmented status tabs, bulk actions, and responsive table. */
 export function BlogsAdminView() {
   const { data: session, status: sessionStatus } = useSession();
   const accessToken = session?.accessToken;
@@ -723,7 +723,7 @@ export function BlogsAdminView() {
               ) : (
                 blogs.map((b) => {
                   const thumbUrl = resolveMediaUrl(b.featuredMedia);
-                  const authorName = b.author?.name || 'Acharya Ritesh';
+                  const authorName = b.author?.name || 'Acharya Tejendra';
                   const authorInitials = authorName
                     .split(' ')
                     .map((w) => w[0])

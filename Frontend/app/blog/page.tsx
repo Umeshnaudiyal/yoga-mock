@@ -11,7 +11,7 @@ import {
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Yoga Journal & Practice Guides | TejYog Rishikesh',
+  title: 'Yoga Journal & Practice Guides | VEDANTYOGKULAM Rishikesh',
   description:
     'Explore expert articles on Hatha alignment, Nadi Shodhana pranayama, Yoga Nidra, teacher training preparation, and mindful Ayurvedic living.',
   keywords: [
@@ -20,10 +20,10 @@ export const metadata: Metadata = {
     'hatha alignment',
     'rishikesh yoga journal',
     'yoga nidra',
-    'TejYog',
+    'VEDANTYOGKULAM',
   ],
   openGraph: {
-    title: 'Yoga Journal & Practice Guides | TejYog',
+    title: 'Yoga Journal & Practice Guides | VEDANTYOGKULAM',
     description:
       'Authentic Rishikesh guidance on posture alignment, breathwork, meditation, and holistic living.',
     type: 'website',
@@ -52,7 +52,7 @@ export default async function BlogPage() {
   const blogJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Blog',
-    name: 'TejYog Yoga Journal',
+    name: 'VEDANTYOGKULAM Yoga Journal',
     description:
       'Practice notes, posture alignment guides, breathwork science, and yogic philosophy from Rishikesh.',
     blogPost: (data.blogs || []).map((post) => ({
@@ -64,7 +64,7 @@ export default async function BlogPage() {
       image: resolveMediaUrl(post.featuredMedia),
       author: {
         '@type': 'Person',
-        name: post.author?.name || 'Acharya Ritesh',
+        name: post.author?.name || 'Acharya Tejendra',
       },
       url: `/blog/${post.slug}`,
     })),
@@ -82,7 +82,7 @@ export default async function BlogPage() {
       <section className="px-3 pb-10 pt-[68px] sm:px-8 sm:pb-14 sm:pt-[78px] lg:px-0 lg:pb-16 lg:pt-[78px]">
         <div className="mx-auto w-full max-w-[1920px] lg:w-[92%] 2xl:w-[88%]">
           <h1 className="sr-only">
-            TejYog Yoga Journal — Practice notes, breathwork &amp; yogic wisdom
+            VEDANTYOGKULAM Yoga Journal — Practice notes, breathwork &amp; yogic wisdom
           </h1>
           <BlogListingClient
             initialBlogs={data.blogs}

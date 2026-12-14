@@ -57,7 +57,7 @@ export function RichBlogEditor({
   };
 
   const insertLink = () => {
-    const href = window.prompt('Enter URL (e.g. https://tejyog.com/classes):', 'https://');
+    const href = window.prompt('Enter URL (e.g. https://VEDANTYOGKULAM.com/classes):', 'https://');
     if (!href) return;
     runCmd('createLink', href);
   };

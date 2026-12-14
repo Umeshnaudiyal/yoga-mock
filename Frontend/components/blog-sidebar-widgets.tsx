@@ -139,7 +139,7 @@ export function BlogStickyQueryForm({
               Namaste, {submittedName}!
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-ink/65">
-              Your practice query has been received. Acharya Ritesh&apos;s team will reply personally within 24 hours.
+              Your practice query has been received. Acharya Tejendra&apos;s team will reply personally within 24 hours.
             </p>
           </div>
           <button
@@ -427,7 +427,7 @@ export function RecommendedBlogsCarousel({ blogs }: { blogs: YogaBlogPost[] }) {
                     )}
                     <div className="flex items-center justify-between border-t border-sage/12 pt-2 text-[11px]">
                       <span className="truncate font-medium text-ink/60">
-                        By {item.author?.name || 'Acharya Ritesh'}
+                        By {item.author?.name || 'Acharya Tejendra'}
                       </span>
                       <span className="inline-flex shrink-0 items-center gap-1 font-bold text-forest transition group-hover:text-coral">
                         Read Guide

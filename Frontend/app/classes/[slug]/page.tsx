@@ -42,10 +42,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const yogaClass = await fetchClassDetail(slug);
   if (!yogaClass) {
-    return { title: 'Class Not Found | TejYog' };
+    return { title: 'Class Not Found | VedantYogkulam' };
   }
   return {
-    title: yogaClass.seoTitle || `${yogaClass.name} | TejYog Live Classes`,
+    title: yogaClass.seoTitle || `${yogaClass.name} | VedantYogkulam Live Classes`,
     description: yogaClass.seoDescription || yogaClass.summary,
     keywords: yogaClass.seoKeywords || undefined,
   };

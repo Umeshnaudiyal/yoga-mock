@@ -1,5 +1,5 @@
 /**
- * Central API configuration constants for TejYog Frontend.
+ * Central API configuration constants for VEDANTYOGKULAM Frontend.
  *
  * Instead of relying on `.env.local` for live deployments, update
  * `PRODUCTION_BACKEND_API_URL` below with your deployed backend `/api/v1` URL

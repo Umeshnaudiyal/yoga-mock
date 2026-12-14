@@ -34,8 +34,8 @@ const DEMO_BOOKINGS = [
 
 const SEED_MEDIA_ASSETS = [
   {
-    name: 'Acharya Ritesh Ganga Meditation',
-    alt: 'Acharya Ritesh meditating in Padmasana along the Ganga riverbanks in Rishikesh',
+    name: 'Acharya Tejendra Ganga Meditation',
+    alt: 'Acharya Tejendra meditating in Padmasana along the Ganga riverbanks in Rishikesh',
     caption: 'Morning stillness beside the sacred Ganga before live guided Pranayama.',
     description: 'Featured sanctuary cover highlighting traditional Rishikesh meditation lineage.',
     path: '/images/',
@@ -150,8 +150,8 @@ const SEED_BLOGS = [
       },
     ],
     metadata: {
-      metaTitle: 'Nadi Shodhana Pranayama Guide | TejYog Rishikesh',
-      metaKeywords: 'Nadi Shodhana, alternate nostril breathing, pranayama for stress relief, TejYog',
+      metaTitle: 'Nadi Shodhana Pranayama Guide | VEDANTYOGKULAM Rishikesh',
+      metaKeywords: 'Nadi Shodhana, alternate nostril breathing, pranayama for stress relief, VEDANTYOGKULAM',
       metaDescription:
         'A clear Rishikesh guide to Nadi Shodhana Pranayama with posture setup, 4-second cadence, contraindications, and daily benefits.',
       allowIndexing: true,
@@ -203,7 +203,7 @@ const SEED_BLOGS = [
       },
     ],
     metadata: {
-      metaTitle: 'Safe Arm Balances with Yoga Blocks | TejYog Alignment Guide',
+      metaTitle: 'Safe Arm Balances with Yoga Blocks | VEDANTYOGKULAM Alignment Guide',
       metaKeywords: 'Mayurasana on blocks, yoga blocks arm balance, wrist safety yoga',
       metaDescription:
         'Learn how hardwood blocks protect wrists and accelerate safe mastery in Mayurasana and core balances.',
@@ -255,7 +255,7 @@ const SEED_BLOGS = [
     ],
     metadata: {
       metaTitle: 'Desk Spine Reset: 6 Hatha Postures for Neck & Back Relief',
-      metaKeywords: 'desk yoga, neck pain yoga, thoracic mobility hatha, TejYog',
+      metaKeywords: 'desk yoga, neck pain yoga, thoracic mobility hatha, VEDANTYOGKULAM',
       metaDescription:
         'Reverse hours of laptop slouching with a gentle 15-minute Rishikesh Hatha sequence designed for shoulder and thoracic ease.',
       allowIndexing: true,
@@ -296,14 +296,14 @@ const SEED_BLOGS = [
     `,
     faqs: [
       {
-        question: 'Is TejYog 200-hour training certified under Yoga Alliance?',
+        question: 'Is VEDANTYOGKULAM 200-hour training certified under Yoga Alliance?',
         answer:
           'Yes. Our curriculum covers classical Hatha alignment, Pranayama, practical anatomy, teaching methodology, and philosophy compliant with RYT-200 standards.',
       },
     ],
     metadata: {
-      metaTitle: 'How to Prepare for 200-Hour Yoga Teacher Training | TejYog',
-      metaKeywords: '200 hour yoga teacher training preparation, Rishikesh YTT, TejYog',
+      metaTitle: 'How to Prepare for 200-Hour Yoga Teacher Training | VEDANTYOGKULAM',
+      metaKeywords: '200 hour yoga teacher training preparation, Rishikesh YTT, VEDANTYOGKULAM',
       metaDescription:
         'Complete checklist for mind, sleep, philosophy reading, and physical readiness before starting your 200-hour Yoga Teacher Training.',
       allowIndexing: true,
@@ -347,8 +347,8 @@ const SEED_BLOGS = [
       },
     ],
     metadata: {
-      metaTitle: 'Yoga Nidra Guide for Better Sleep | TejYog Meditation',
-      metaKeywords: 'Yoga Nidra for sleep, guided body scan, restorative yoga, TejYog',
+      metaTitle: 'Yoga Nidra Guide for Better Sleep | VEDANTYOGKULAM Meditation',
+      metaKeywords: 'Yoga Nidra for sleep, guided body scan, restorative yoga, VEDANTYOGKULAM',
       metaDescription:
         'Replace late-night screen exhaustion with a gentle 20-minute Rishikesh Yoga Nidra sleep rotation practice.',
       allowIndexing: true,
@@ -385,7 +385,7 @@ const SEED_BLOGS = [
     `,
     faqs: [],
     metadata: {
-      metaTitle: 'Ayurvedic Morning Routine (Dinacharya) & Yoga | TejYog',
+      metaTitle: 'Ayurvedic Morning Routine (Dinacharya) & Yoga | VEDANTYOGKULAM',
       metaKeywords: 'Ayurvedic dinacharya, morning yoga routine, holistic health',
       metaDescription:
         'A practical morning Dinacharya guide blending warm hydration, breath awareness, and gentle movement.',
@@ -397,7 +397,7 @@ const SEED_BLOGS = [
 async function ensureSeedData() {
   const accounts = [
     {
-      name: 'Ritesh Studio Admin',
+      name: 'VedantYogkulam Admin',
       email: env.seedUsers.adminEmail,
       phone: '+91 98111 00001',
       password: env.seedUsers.adminPassword,
@@ -408,7 +408,7 @@ async function ensureSeedData() {
       emailVerified: true,
     },
     {
-      name: 'Acharya Ritesh',
+      name: 'Acharya Tejendra',
       email: env.seedUsers.instructorEmail,
       phone: '+91 98111 00002',
       password: env.seedUsers.instructorPassword,
@@ -552,7 +552,7 @@ async function ensureSeedData() {
         price: 2499,
         originalPrice: 3999,
         thumbnail: '/images/hero-ritesh.webp',
-        instructorName: 'Acharya Ritesh',
+        instructorName: 'Acharya Tejendra',
         highlights: [
           '24 live interactive Zoom sessions every month',
           'Real-time posture & breathing corrections',
@@ -589,7 +589,7 @@ async function ensureSeedData() {
         price: 5999,
         originalPrice: 9999,
         thumbnail: '/images/practice-balance.jpg',
-        instructorName: 'Acharya Ritesh',
+        instructorName: 'Acharya Tejendra',
         highlights: [
           'Save 40% over monthly enrollment',
           '72 live classes + bi-weekly 1-on-1 alignment check-in',
@@ -625,7 +625,7 @@ async function ensureSeedData() {
         price: 799,
         originalPrice: 1499,
         thumbnail: '/images/strength-ganga-bg.jpg',
-        instructorName: 'Acharya Ritesh',
+        instructorName: 'Acharya Tejendra',
         highlights: [
           '3 live 90-minute posture clinics',
           'Instant desk-worker spinal decompression sequence',
@@ -660,7 +660,7 @@ async function ensureSeedData() {
         price: 1299,
         originalPrice: 2199,
         thumbnail: '/images/practice-balance.jpg',
-        instructorName: 'Acharya Ritesh',
+        instructorName: 'Acharya Tejendra',
         highlights: [
           'Complete wrist warm-up & conditioning protocol',
           'Block-assisted progressions for every body type',
@@ -697,7 +697,7 @@ async function ensureSeedData() {
         price: 1699,
         originalPrice: 2999,
         thumbnail: '/images/hero-mobile-poster.jpg',
-        instructorName: 'Acharya Ritesh',
+        instructorName: 'Acharya Tejendra',
         highlights: [
           '7 consecutive guided morning sadhana sessions',
           'Step-by-step pranayama ratios & contraindications',

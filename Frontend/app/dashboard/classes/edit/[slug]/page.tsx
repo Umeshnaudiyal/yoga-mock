@@ -6,7 +6,7 @@ import { ClassEditorForm } from '../../../../../components/admin/class-editor-fo
 import { authOptions } from '../../../../../lib/auth';
 
 export const metadata: Metadata = {
-  title: 'Edit Studio Class | TejYog Sanctuary Admin',
+  title: 'Edit Studio Class | VedantYogkulam Sanctuary Admin',
   description: 'Update studio class content, cover media, FAQs, schedule, and SEO settings.',
 };
 

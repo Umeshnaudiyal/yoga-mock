@@ -15,7 +15,7 @@ const router = express.Router();
 
 router.get('/health', (_req, res) => {
   return sendSuccess(res, {
-    message: 'TejYog API is healthy',
+    message: 'VEDANTYOGKULAM API is healthy',
     data: {
       service: 'ritesh-yoga-backend',
       timestamp: new Date().toISOString(),

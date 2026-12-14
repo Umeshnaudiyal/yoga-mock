@@ -88,7 +88,7 @@ export function BlogArticleCard({ blog }: { blog: YogaBlogPost }) {
 
         <div className="mt-1 flex items-center justify-between border-t border-sage/12 pt-1.5 text-[11px] sm:mt-auto sm:pt-3.5 sm:text-xs">
           <span className="truncate font-semibold text-ink/70 sm:text-ink/75">
-            {blog.author?.name || 'Acharya Ritesh'}
+            {blog.author?.name || 'Acharya Tejendra'}
           </span>
           <Link
             href={`/blog/${blog.slug}`}

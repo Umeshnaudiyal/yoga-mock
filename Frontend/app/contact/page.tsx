@@ -23,9 +23,9 @@ import { SiteHeader } from '../../components/site-header';
 const asset = 'https://www.riteshyogaa.com';
 
 export const metadata: Metadata = {
-  title: 'Contact Us | TejYog',
+  title: 'Contact Us | VEDANTYOGKULAM',
   description:
-    'Share your goals, experience level, and preferred time to get matched with the right TejYog class, private session, teacher training, or retreat.',
+    'Share your goals, experience level, and preferred time to get matched with the right VEDANTYOGKULAM class, private session, teacher training, or retreat.',
 };
 
 const contactChannels = [
@@ -60,7 +60,7 @@ const contactChannels = [
 
 const nextSteps = [
   ['01', 'Share your intentions', 'Tell us where you are starting from, your schedule, and how you prefer to practice.'],
-  ['02', 'Personal recommendation', 'Ritesh or our team replies personally with the class, 1-on-1 track, or training that fits best.'],
+  ['02', 'Personal recommendation', 'Acharya Tejendra or our team replies personally with the class, 1-on-1 track, or training that fits best.'],
   ['03', 'Begin with clarity', 'Step onto the mat supported — no pressure, no rigid commitments.'],
 ] as const;
 

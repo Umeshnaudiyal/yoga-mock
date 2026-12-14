@@ -570,7 +570,7 @@ export function ContactEnquiryForm() {
         />
         <span>
           By submitting, you consent to receiving session updates, batch schedules, and emails from
-          TejYog in accordance with our privacy practices.
+          VEDANTYOGKULAM in accordance with our privacy practices.
         </span>
       </label>
 

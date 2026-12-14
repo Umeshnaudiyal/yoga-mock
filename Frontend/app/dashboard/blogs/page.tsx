@@ -6,7 +6,7 @@ import { BlogsAdminView } from '../../../components/admin/blogs-admin-view';
 import { authOptions } from '../../../lib/auth';
 
 export const metadata: Metadata = {
-  title: 'Yoga Blogs CMS | TejYog Sanctuary Admin',
+  title: 'Yoga Blogs CMS | VEDANTYOGKULAM Sanctuary Admin',
   description: 'Manage all published, draft, pending, and trashed yoga journal articles.',
 };
 

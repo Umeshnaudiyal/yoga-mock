@@ -25,7 +25,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: 'TejYog | Find Your Way Back to Yourself',
+  title: 'VEDANTYOGKULAM | Find Your Way Back to Yourself',
   description:
     'Live online yoga sessions with expert guidance, real-time support, and a practice that meets you where you are.',
 };

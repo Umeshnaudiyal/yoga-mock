@@ -109,7 +109,7 @@ const courseSchema = new mongoose.Schema(
       type: String,
       trim: true,
       maxlength: 100,
-      default: 'Acharya Ritesh',
+      default: 'Acharya Tejendra',
     },
     highlights: {
       type: [String],

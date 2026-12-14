@@ -72,7 +72,7 @@ export function ClassEditorForm({ slugOrId, isEdit }: ClassEditorFormProps) {
   const [durationMinutes, setDurationMinutes] = useState(60);
   const [scheduleLabel, setScheduleLabel] = useState('Mon – Sat · Live Online');
   const [language, setLanguage] = useState('English');
-  const [instructorName, setInstructorName] = useState('Ritesh & TejYog Faculty');
+  const [instructorName, setInstructorName] = useState('Acharya Tejendra & VedantYogkulam Faculty');
   const [benefits, setBenefits] = useState<string[]>(['']);
   const [faqs, setFaqs] = useState<ClassFaqItem[]>([]);
   const [isFeatured, setIsFeatured] = useState(false);
@@ -113,7 +113,7 @@ export function ClassEditorForm({ slugOrId, isEdit }: ClassEditorFormProps) {
       setDurationMinutes(item.durationMinutes || 60);
       setScheduleLabel(item.scheduleLabel || 'Mon – Sat · Live Online');
       setLanguage(item.language || 'English');
-      setInstructorName(item.instructorName || 'Ritesh & TejYog Faculty');
+      setInstructorName(item.instructorName || 'Acharya Tejendra & VedantYogkulam Faculty');
       setBenefits(item.benefits && item.benefits.length > 0 ? item.benefits : ['']);
       setFaqs(item.faqs || []);
       setIsFeatured(Boolean(item.isFeatured));
@@ -213,7 +213,7 @@ export function ClassEditorForm({ slugOrId, isEdit }: ClassEditorFormProps) {
       durationMinutes: Number(durationMinutes) || 60,
       scheduleLabel: scheduleLabel.trim() || 'Mon – Sat · Live Online',
       language: language.trim() || 'English',
-      instructorName: instructorName.trim() || 'Ritesh & TejYog Faculty',
+      instructorName: instructorName.trim() || 'Acharya Tejendra & VedantYogkulam Faculty',
       benefits: benefits.map((b) => b.trim()).filter(Boolean),
       faqs: faqs.filter((f) => f.question.trim() && f.answer.trim()),
       isFeatured,

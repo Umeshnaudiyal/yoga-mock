@@ -7,7 +7,7 @@ const DAILY_LIVE_SCHEDULE = [
   {
     id: 'hatha-sunrise',
     title: 'Hatha Yoga & Breath Alignment',
-    instructor: 'Acharya Ritesh',
+    instructor: 'Acharya Tejendra',
     time: '06:30 AM – 07:30 AM IST',
     focus: 'Mobility & Pranayama',
     level: 'All Levels',
@@ -23,7 +23,7 @@ const DAILY_LIVE_SCHEDULE = [
   {
     id: 'pranayama-evening',
     title: 'Sunset Nadi Shodhana & Meditation',
-    instructor: 'Acharya Ritesh',
+    instructor: 'Acharya Tejendra',
     time: '06:30 PM – 07:15 PM IST',
     focus: 'Nervous System Reset',
     level: 'Guided Breathwork',

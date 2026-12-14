@@ -7,7 +7,7 @@ export const size = {
 
 export const contentType = 'image/png';
 
-/** Generates the rounded iOS/Android touch icon matching the TejYog favicon crest. */
+/** Generates the rounded iOS/Android touch icon matching the VEDANTYOGKULAM favicon crest. */
 export default function AppleIcon() {
   return new ImageResponse(
     (

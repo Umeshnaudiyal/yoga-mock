@@ -6,7 +6,7 @@ import { BlogEditorForm } from '../../../../components/admin/blog-editor-form';
 import { authOptions } from '../../../../lib/auth';
 
 export const metadata: Metadata = {
-  title: 'Create Yoga Blog | TejYog Sanctuary Admin',
+  title: 'Create Yoga Blog | VEDANTYOGKULAM Sanctuary Admin',
   description: 'Compose a new SEO-optimized yoga practice article with gallery photography and FAQs.',
 };
 

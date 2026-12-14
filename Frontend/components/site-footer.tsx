@@ -10,7 +10,7 @@ import { FacebookIcon, InstagramIcon, XIcon, YoutubeIcon } from './social-icons'
 const asset = 'https://www.riteshyogaa.com';
 
 const exploreLinks = [
-  ['About TejYog', '/about'],
+  ['About VEDANTYOGKULAM', '/about'],
   ['Yoga Journal', '/blog'],
   ['Programs', '/courses'],
   ['Live Classes', '/classes'],
@@ -191,7 +191,7 @@ export function SiteFooter({ showBanner = true }: { showBanner?: boolean }) {
 
       <div className="border-t border-white/10 bg-[#0d2317] px-4 py-5 sm:px-8 sm:py-6">
         <div className="mx-auto flex w-full max-w-[1920px] flex-col items-center justify-between gap-3 text-center text-xs text-white/75 sm:flex-row sm:text-left lg:w-[94%] 2xl:w-[90%]">
-          <p className="sm:flex-1">© 2026 TejYog. All rights reserved.</p>
+          <p className="sm:flex-1">© 2026 VEDANTYOGKULAM. All rights reserved.</p>
 
           <div className="flex flex-wrap items-center justify-center gap-2.5 sm:flex-1">
             <Link

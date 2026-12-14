@@ -75,7 +75,7 @@ export const FALLBACK_STUDIO_CLASSES: StudioClass[] = classItems.map((item, idx)
   durationMinutes: 60,
   scheduleLabel: 'Mon – Sat · Live Online',
   language: 'English',
-  instructorName: 'Ritesh & TejYog Faculty',
+  instructorName: 'Acharya Tejendra & VedantYogkulam Faculty',
   benefits: [],
   faqs: [],
   isFeatured: idx === 0 || idx === 5 || idx === 12,

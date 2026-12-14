@@ -5,7 +5,7 @@ import { ClassesAdminView } from '../../../components/admin/classes-admin-view';
 import { authOptions } from '../../../lib/auth';
 
 export const metadata: Metadata = {
-  title: 'Studio Classes | TejYog Sanctuary Admin',
+  title: 'Studio Classes | VEDANTYOGKULAM Sanctuary Admin',
   description: 'Manage live Yoga, Pilates, and Private & Duet classes.',
 };
 

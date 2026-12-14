@@ -203,7 +203,7 @@ export default function Home() {
               <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[22px] bg-[#192b22] sm:rounded-[26px]">
                 <img
                   src="/images/hero-ritesh.webp"
-                  alt="Acharya Ritesh meditating on the peaceful banks of the Ganga in Rishikesh"
+                  alt="Acharya Tejendra meditating on the peaceful banks of the Ganga in Rishikesh"
                   className="hero-bg-zoom h-full w-full object-cover object-center"
                 />
                 <div
@@ -220,7 +220,7 @@ export default function Home() {
                       Rishikesh · By the Ganga
                     </p>
                     <p className="mt-0.5 truncate text-sm font-semibold tracking-[-0.015em] text-white sm:text-[15px]">
-                      Guided by Acharya Ritesh
+                      Guided by Acharya Tejendra
                     </p>
                   </div>
                   <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/20 bg-black/30 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white/90 backdrop-blur-md">
@@ -280,7 +280,7 @@ export default function Home() {
             <div className="max-w-2xl">
               <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.22em] text-sand">A softer way forward</p>
               <h2 className="font-display text-4xl font-semibold leading-[1.1] tracking-[-0.045em] sm:text-5xl lg:text-[56px]">Helping you build strength, balance &amp; inner calm.</h2>
-              <p className="mt-6 max-w-xl text-[15px] leading-7 text-white/80">Every journey begins with a single breath. TejYog combines traditional yogic practices with a modern, supportive teaching style to help you improve flexibility, reduce stress, build strength, and cultivate lasting wellness.</p>
+              <p className="mt-6 max-w-xl text-[15px] leading-7 text-white/80">Every journey begins with a single breath. VEDANTYOGKULAM combines traditional yogic practices with a modern, supportive teaching style to help you improve flexibility, reduce stress, build strength, and cultivate lasting wellness.</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <span className="rounded-full border border-white/20 bg-black/25 px-4 py-2 text-xs text-white/85 backdrop-blur-sm">Mindful movement</span>
                 <span className="rounded-full border border-white/20 bg-black/25 px-4 py-2 text-xs text-white/85 backdrop-blur-sm">Breath-led practice</span>

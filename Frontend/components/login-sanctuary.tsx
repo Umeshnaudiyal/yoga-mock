@@ -420,7 +420,7 @@ export function LoginSanctuary({ googleConfigured }: { googleConfigured: boolean
         </div>
 
         <p className="relative z-10 text-center text-xs text-ink/50 md:text-left">
-          © 2026 TejYog · Mindful Living
+          © 2026 VEDANTYOGKULAM · Mindful Living
         </p>
       </section>
 
@@ -460,7 +460,7 @@ export function LoginSanctuary({ googleConfigured }: { googleConfigured: boolean
           <div className="flex flex-col gap-5 rounded-3xl border border-white/15 bg-white/[0.08] p-4 sm:flex-row sm:items-stretch lg:p-5">
             <img
               src="/images/hero-Ritesh.webp"
-              alt="Acharya Ritesh meditating in Rishikesh"
+              alt="Acharya Tejendra meditating in Rishikesh"
               width={192}
               height={240}
               loading="eager"
@@ -472,7 +472,7 @@ export function LoginSanctuary({ googleConfigured }: { googleConfigured: boolean
                   Rishikesh Lineage · Daily Live
                 </p>
                 <p className="mt-2 font-display text-xl font-semibold tracking-[-0.025em] text-white lg:text-2xl">
-                  Guided by Acharya Ritesh
+                  Guided by Acharya Tejendra
                 </p>
                 <p className="mt-1.5 text-sm leading-6 text-white/75">
                   Traditional Hatha, Pranayama, and meditative alignment taught directly from the

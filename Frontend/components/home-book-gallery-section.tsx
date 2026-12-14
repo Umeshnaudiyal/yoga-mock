@@ -42,8 +42,8 @@ import { Reveal } from './reveal';
 const FALLBACK_SLIDES: MediaAsset[] = [
   {
     id: 'fallback-1',
-    name: 'Acharya Ritesh Ganga Meditation',
-    alt: 'Acharya Ritesh meditating along the Ganga riverbanks in Rishikesh',
+    name: 'Acharya Tejendra Ganga Meditation',
+    alt: 'Acharya Tejendra meditating along the Ganga riverbanks in Rishikesh',
     caption: 'Morning stillness beside the sacred Ganga before live guided Pranayama.',
     description: '',
     path: '/images/',
@@ -114,7 +114,7 @@ const FALLBACK_SLIDES: MediaAsset[] = [
   },
 ];
 
-/** Organic botanical SVG leaf & lotus backdrop matching TejYog's sage, forest & cream theme. */
+/** Organic botanical SVG leaf & lotus backdrop matching VEDANTYOGKULAM's sage, forest & cream theme. */
 function BotanicalPaperBackdrop() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">
@@ -186,7 +186,7 @@ function BotanicalPaperBackdrop() {
 
 /** Interactive Open-Book 3D Photo Gallery section placed cleanly after ScrollStorySection on Home. */
 export function HomeBookGallerySection() {
-  const { data: session } = useSession();
+  const { data: session, update: updateSession } = useSession();
   const accessToken = session?.accessToken;
   const isStaff = session?.user?.role === 'admin' || session?.user?.role === 'instructor';
 
@@ -210,7 +210,9 @@ export function HomeBookGallerySection() {
   const [uploadTitle, setUploadTitle] = useState('');
   const [uploadSubtitle, setUploadSubtitle] = useState('');
   const [uploadCaption, setUploadCaption] = useState('');
-  const [managerNotice, setManagerNotice] = useState<string | null>(null);
+  const [managerNotice, setManagerNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(
+    null
+  );
   const [savingOrder, setSavingOrder] = useState(false);
 
   const bookRef = useRef<HTMLDivElement>(null);
@@ -399,10 +401,18 @@ export function HomeBookGallerySection() {
     setManagerNotice(null);
     setLoadingLibrary(true);
     try {
-      const res = await apiRequest<MediaListResponse>('/media?limit=60', { accessToken });
+      const refreshed = await updateSession();
+      const tokenToUse = refreshed?.accessToken || accessToken;
+      const res = await apiRequest<MediaListResponse>('/media?limit=60', {
+        accessToken: tokenToUse,
+      });
       setLibraryItems(res.data.items || []);
-    } catch {
+    } catch (err) {
       setLibraryItems([]);
+      setManagerNotice({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Unable to load Media Gallery.',
+      });
     } finally {
       setLoadingLibrary(false);
     }
@@ -418,7 +428,7 @@ export function HomeBookGallerySection() {
     try {
       const uploaded = await uploadMediaFile(file, accessToken, {
         name: uploadTitle.trim() || file.name.replace(/\.[^/.]+$/, ''),
-        alt: uploadTitle.trim() || 'TejYog Sanctuary Chronicle Image',
+        alt: uploadTitle.trim() || 'VEDANTYOGKULAM Sanctuary Chronicle Image',
         caption: uploadCaption.trim() || 'Guided practice and living tradition in Rishikesh.',
         showInHomeGallery: true,
         galleryOrder: slides.length + 1,
@@ -429,11 +439,17 @@ export function HomeBookGallerySection() {
       setUploadTitle('');
       setUploadSubtitle('');
       setUploadCaption('');
-      setManagerNotice(`Added "${uploaded.name}" to the Homepage Book Gallery!`);
+      setManagerNotice({
+        type: 'ok',
+        text: `Added "${uploaded.name}" to the Homepage Book Gallery!`,
+      });
       await loadHomeGallery();
       setLibraryItems((prev) => [uploaded, ...prev]);
     } catch (err) {
-      setManagerNotice(err instanceof Error ? err.message : 'Upload failed.');
+      setManagerNotice({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Upload failed.',
+      });
     } finally {
       setUploadingSlide(false);
     }
@@ -455,7 +471,10 @@ export function HomeBookGallerySection() {
       );
       await loadHomeGallery();
     } catch (err) {
-      setManagerNotice(err instanceof Error ? err.message : 'Could not update photo.');
+      setManagerNotice({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Could not update photo.',
+      });
     }
   };
 
@@ -822,12 +841,12 @@ export function HomeBookGallerySection() {
                           href="/gallery"
                           onPointerDown={(e) => e.stopPropagation()}
                           onClick={(e) => e.stopPropagation()}
-                          className="group absolute bottom-2.5 right-2.5 z-30 inline-flex items-center gap-1.5 rounded-lg border border-white/30 bg-forest/90 px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_8px_22px_rgba(18,34,26,0.28)] transition hover:bg-[#16271f] active:scale-95 sm:bottom-auto sm:right-5 sm:top-1/2 sm:-translate-y-1/2 sm:gap-2 sm:px-4 sm:py-2 sm:text-[11px]"
+                          className="group absolute bottom-2.5 right-2.5 z-30 inline-flex items-center gap-1.5 rounded-lg border border-white/35 bg-forest/75 px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_8px_22px_rgba(18,34,26,0.22)] backdrop-blur-md transition hover:bg-forest active:scale-95 sm:bottom-3.5 sm:right-3.5 sm:top-auto sm:translate-y-0 sm:gap-1.5 sm:border-white/35 sm:bg-forest/55 sm:px-2.5 sm:py-1 sm:text-[9.5px] sm:hover:bg-forest/85"
                         >
-                          <Images size={12} className="text-sand" />
+                          <Images size={11} className="text-sand" />
                           <span>View Gallery</span>
                           <ArrowRight
-                            size={12}
+                            size={11}
                             className="transition-transform duration-200 group-hover:translate-x-0.5"
                           />
                         </Link>
@@ -838,7 +857,7 @@ export function HomeBookGallerySection() {
                             e.stopPropagation();
                             triggerFlip('next');
                           }}
-                          className="group absolute bottom-2.5 right-2.5 z-30 inline-flex items-center gap-1.5 rounded-lg border border-white/50 bg-white/70 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-forest shadow-[0_6px_18px_rgba(18,34,26,0.16)] transition hover:bg-forest hover:text-white active:scale-95 sm:bottom-auto sm:right-5 sm:top-1/2 sm:-translate-y-1/2 sm:gap-2 sm:border-sage/20 sm:bg-white/95 sm:px-3.5 sm:py-2 sm:text-[10.5px] sm:tracking-[0.14em]"
+                          className="group absolute bottom-2.5 right-2.5 z-30 inline-flex items-center gap-1.5 rounded-lg border border-white/45 bg-white/60 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-forest shadow-[0_6px_18px_rgba(18,34,26,0.16)] backdrop-blur-md transition hover:bg-forest hover:text-white active:scale-95 sm:bottom-3.5 sm:right-3.5 sm:top-auto sm:translate-y-0 sm:gap-1.5 sm:border-white/40 sm:bg-black/25 sm:px-2.5 sm:py-1 sm:text-[9.5px] sm:tracking-[0.12em] sm:text-white sm:hover:bg-white/80 sm:hover:text-forest"
                         >
                           <span className="h-1.5 w-1.5 rounded-full bg-coral" />
                           <span>
@@ -984,8 +1003,23 @@ export function HomeBookGallerySection() {
 
             <div className="flex-1 space-y-5 overflow-y-auto p-5">
               {managerNotice && (
-                <div className="rounded-lg border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-900">
-                  {managerNotice}
+                <div
+                  className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3.5 py-2.5 text-xs font-medium ${
+                    managerNotice.type === 'err'
+                      ? 'border-rose-300 bg-rose-50 text-rose-800'
+                      : 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                  }`}
+                >
+                  <span>{managerNotice.text}</span>
+                  {managerNotice.type === 'err' &&
+                    /token|expired|unauthorized/i.test(managerNotice.text) && (
+                      <Link
+                        href="/login"
+                        className="rounded-md bg-rose-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-rose-700"
+                      >
+                        Sign In Again
+                      </Link>
+                    )}
                 </div>
               )}
 

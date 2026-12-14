@@ -54,7 +54,7 @@ const REVIEWS: ReviewCardItem[] = [
     program: 'Beginner Yoga Journey',
     image: 'https://cdn.riteshyogaa.com/testimonials/dev.webp',
     quote:
-      'It was my first time trying yoga and I worried about flexibility. Ritesh eased me into every posture with calm, clear directions.',
+      'It was my first time trying yoga and I worried about flexibility. Acharya Tejendra eased me into every posture with calm, clear directions.',
     timeframe: '4 months member',
   },
   {

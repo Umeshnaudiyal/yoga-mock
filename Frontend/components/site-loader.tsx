@@ -19,7 +19,7 @@ export function LoaderCanvas({ fading = false }: { fading?: boolean }) {
     <div
       role="status"
       aria-live="polite"
-      aria-label="Loading TejYog"
+      aria-label="Loading VEDANTYOGKULAM"
       className={`fixed inset-0 z-[120] grid grid-rows-[1fr_auto_1fr] items-center justify-items-center overflow-hidden bg-[linear-gradient(155deg,#ebf4ec_0%,#f4f9f4_50%,#e0eee2_100%)] px-5 transition-opacity duration-[300ms] ease-out will-change-[opacity] select-none ${
         fading ? 'pointer-events-none opacity-0' : 'pointer-events-auto opacity-100'
       }`}
@@ -106,7 +106,7 @@ export function LoaderCanvas({ fading = false }: { fading?: boolean }) {
           <div className="absolute flex h-[74px] w-[74px] items-center justify-center rounded-full border border-sand/40 bg-gradient-to-br from-[#1b3629] to-[#11241b] shadow-[0_14px_34px_rgba(25,56,42,0.26)] sm:h-20 sm:w-20">
             <img
               src="/images/logo-mark-light.png"
-              alt="TejYog crest"
+              alt="VEDANTYOGKULAM crest"
               className="h-12 w-12 object-contain sm:h-13 sm:w-13"
             />
           </div>
@@ -117,7 +117,7 @@ export function LoaderCanvas({ fading = false }: { fading?: boolean }) {
       <div className="relative z-10 row-start-3 flex flex-col items-center self-start pt-6 text-center sm:pt-8">
         <div className="flex items-center justify-center gap-2 rounded-full bg-white/65 px-4 py-1 shadow-[0_6px_20px_rgba(35,92,61,0.08)] backdrop-blur-sm">
           <p className="font-display text-sm font-bold tracking-[-0.015em] text-[#173827] sm:text-[15px]">
-            TejYog
+            VEDANTYOGKULAM
           </p>
           <span className="inline-flex items-center gap-1" aria-hidden="true">
             <span className="animate-dot-wave will-change-transform h-1.5 w-1.5 rounded-full bg-[#235c3d]" />

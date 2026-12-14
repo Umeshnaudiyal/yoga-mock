@@ -125,9 +125,11 @@ export function AnimatedCoursePrice({
     blast && hasDiscount ? 'original' : 'revealed'
   );
   const [popActive, setPopActive] = useState(false);
+  const [isInView, setIsInView] = useState(false);
   const elRef = useRef<HTMLSpanElement>(null);
   const animatedOnceRef = useRef(false);
   const completedRef = useRef(false);
+  const inViewRef = useRef(false);
   const onRevealRef = useRef(onRevealComplete);
 
   useEffect(() => {
@@ -145,9 +147,20 @@ export function AnimatedCoursePrice({
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (!entries.some((e) => e.isIntersecting) || animatedOnceRef.current) return;
+        const intersecting = entries.some((e) => e.isIntersecting);
+        inViewRef.current = intersecting;
+        setIsInView(intersecting);
+
+        if (!intersecting) {
+          // Only stop the blast confetti animation when user scrolls away
+          if (blast) {
+            setPopActive(false);
+          }
+          return;
+        }
+
+        if (animatedOnceRef.current) return;
         animatedOnceRef.current = true;
-        observer.disconnect();
 
         if (blast) {
           // Stage 1: hold original price (700ms) -> Stage 2: slash across it (650ms)
@@ -156,7 +169,7 @@ export function AnimatedCoursePrice({
               setBlastStage('slashing');
             }, 700)
           );
-          // Stage 3: smooth readable count-UP (0 -> discounted price over 1250ms), then slow birthday blast & pops
+          // Stage 3: smooth readable count-UP (0 -> discounted price over 1250ms), then blast & pops only if still in view
           timers.push(
             window.setTimeout(() => {
               setDisplayPrice(0);
@@ -173,9 +186,11 @@ export function AnimatedCoursePrice({
                 } else {
                   setDisplayPrice(price);
                   completedRef.current = true;
-                  setPopActive(true);
+                  if (inViewRef.current) {
+                    setPopActive(true);
+                    timers.push(window.setTimeout(() => setPopActive(false), 2850));
+                  }
                   onRevealRef.current?.();
-                  timers.push(window.setTimeout(() => setPopActive(false), 2850));
                 }
               };
 
@@ -185,6 +200,7 @@ export function AnimatedCoursePrice({
           return;
         }
 
+        observer.disconnect();
         setDropping(true);
         const duration = 1100;
         const start = performance.now();
@@ -206,7 +222,7 @@ export function AnimatedCoursePrice({
 
         rafId = window.requestAnimationFrame(tick);
       },
-      { threshold: 0.25 }
+      { threshold: 0.2 }
     );
 
     observer.observe(node);
@@ -246,10 +262,10 @@ export function AnimatedCoursePrice({
 
   return (
     <span ref={elRef} className="relative inline-flex items-baseline gap-2">
-      {popActive && <ScreenConfettiCannons />}
+      {popActive && isInView && <ScreenConfettiCannons />}
 
       <span className="relative inline-flex items-center justify-center">
-        {popActive && (
+        {popActive && isInView && (
           <>
             <span
               aria-hidden="true"

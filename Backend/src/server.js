@@ -14,7 +14,7 @@ async function startServer() {
     }
 
     server = app.listen(env.port, () => {
-      console.log(`[Backend] TejYog JS server listening on http://localhost:${env.port}`);
+      console.log(`[Backend] VEDANTYOGKULAM JS server listening on http://localhost:${env.port}`);
     });
   } catch (error) {
     console.error('[Startup Error]', error.message);

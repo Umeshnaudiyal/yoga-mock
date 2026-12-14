@@ -243,7 +243,7 @@ export async function apiRequest<T>(
     });
   } catch {
     throw new Error(
-      `Unable to connect to the TejYog API server (${getBackendApiBaseUrl()}).`
+      `Unable to connect to the VEDANTYOGKULAM API server (${getBackendApiBaseUrl()}).`
     );
   }
 

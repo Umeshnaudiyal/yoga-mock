@@ -491,10 +491,10 @@ export function BlogEditorForm({ slugOrId, isEdit = false }: BlogEditorFormProps
                       Google Search Preview
                     </p>
                     <p className="mt-1 truncate text-xs text-emerald-700">
-                      tejyog.com &rsaquo; blog &rsaquo; {slug || 'your-yoga-article'}
+                      VEDANTYOGKULAM.com &rsaquo; blog &rsaquo; {slug || 'your-yoga-article'}
                     </p>
                     <p className="mt-0.5 truncate text-sm font-semibold text-[#1a0dab]">
-                      {metaTitle || title || 'TejYog Practice Guide'}
+                      {metaTitle || title || 'VEDANTYOGKULAM Practice Guide'}
                     </p>
                     <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">
                       {metaDescription ||

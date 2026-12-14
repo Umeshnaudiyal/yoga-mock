@@ -140,7 +140,7 @@ function BreathCompanionWidget() {
   );
 }
 
-/** Main interactive role-aware Member & Admin Dashboard aligned with TejYog's visual identity. */
+/** Main interactive role-aware Member & Admin Dashboard aligned with VEDANTYOGKULAM's visual identity. */
 export function DashboardShell({
   initialSummary,
   initialMembers,
@@ -449,7 +449,7 @@ export function DashboardShell({
       });
       setNotice({
         type: 'ok',
-        text: 'Welcome to TejYog! Your mobile number has been saved.',
+        text: 'Welcome to VEDANTYOGKULAM! Your mobile number has been saved.',
       });
     } catch (error) {
       setOnboardingError(
@@ -560,7 +560,7 @@ export function DashboardShell({
         </main>
 
         <p className="relative z-10 text-center text-xs text-ink/50">
-          © 2026 TejYog · Rishikesh Sanctuary
+          © 2026 VEDANTYOGKULAM · Rishikesh Sanctuary
         </p>
       </div>
     );
@@ -582,7 +582,7 @@ export function DashboardShell({
           <Link
             href="/"
             className="group inline-flex items-center gap-2.5 overflow-hidden"
-            title="TejYog Home"
+            title="VEDANTYOGKULAM Home"
           >
             {collapsed ? (
               <BrandWordmark markOnly />
@@ -853,7 +853,7 @@ export function DashboardShell({
               </button>
               <div className="min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-sage">
-                  TejYog Sanctuary
+                  VEDANTYOGKULAM Sanctuary
                 </p>
                 <h1 className="truncate font-display text-base font-semibold tracking-[-0.02em] text-ink sm:text-lg">
                   {navItems.find((item) => item.id === activeTab)?.label}

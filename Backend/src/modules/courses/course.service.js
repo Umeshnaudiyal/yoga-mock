@@ -125,7 +125,7 @@ function serializeCourse(doc) {
     originalPrice,
     discountPercent,
     thumbnail: obj.thumbnail || '/images/hero-ritesh.webp',
-    instructorName: obj.instructorName || 'Acharya Ritesh',
+    instructorName: obj.instructorName || 'Acharya Tejendra',
     highlights: Array.isArray(obj.highlights) ? obj.highlights : [],
     curriculum: Array.isArray(obj.curriculum) ? obj.curriculum : [],
     isTrending: Boolean(obj.isTrending),

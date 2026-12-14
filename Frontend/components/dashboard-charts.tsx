@@ -32,7 +32,7 @@ function buildSplinePath(points: { x: number; y: number }[]): string {
   return path;
 }
 
-/** Interactive responsive SVG spline area line chart tailored to TejYog practice & studio stats. */
+/** Interactive responsive SVG spline area line chart tailored to VEDANTYOGKULAM practice & studio stats. */
 export function DashboardStatsChart({
   completedSessions,
   weeklyGoalMinutes,

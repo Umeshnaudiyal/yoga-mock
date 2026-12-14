@@ -525,7 +525,7 @@ export function BlogListingClient({
                   <div className="mt-3 flex items-center justify-between gap-2 border-t border-sage/15 pt-2.5 sm:mt-5 sm:flex-wrap sm:gap-3 sm:pt-4">
                     <div className="flex min-w-0 items-center gap-2 truncate text-[11px] text-ink/60 sm:gap-3 sm:text-xs">
                       <span className="truncate font-semibold text-ink">
-                        {featuredHeroPost.author?.name || 'Acharya Ritesh'}
+                        {featuredHeroPost.author?.name || 'Acharya Tejendra'}
                       </span>
                       <span className="hidden sm:inline">·</span>
                       <span className="hidden sm:inline">

@@ -6,7 +6,7 @@ import { CourseEditorForm } from '../../../../../components/admin/course-editor-
 import { authOptions } from '../../../../../lib/auth';
 
 export const metadata: Metadata = {
-  title: 'Edit Online Course | TejYog Sanctuary Admin',
+  title: 'Edit Online Course | VedantYogkulam Sanctuary Admin',
   description: 'Update online course curriculum, pack pricing, discounts, and SEO settings.',
 };
 

@@ -42,7 +42,7 @@ export function AdminStudioShell({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
 
-  const userName = session?.user?.name || 'Ritesh Studio Admin';
+  const userName = session?.user?.name || 'VedantYogkulam Admin';
   const userEmail = session?.user?.email || '';
   const userRole = session?.user?.role || 'admin';
   const desktopAsideWidth = collapsed ? 'w-[76px]' : 'w-60';
@@ -70,7 +70,7 @@ export function AdminStudioShell({
             isCompact ? 'justify-center px-2.5' : 'justify-between gap-2 px-4'
           }`}
         >
-          <Link href="/" className="group inline-flex items-center overflow-hidden" title="TejYog Home">
+          <Link href="/" className="group inline-flex items-center overflow-hidden" title="VEDANTYOGKULAM Home">
             {isCompact ? (
               <BrandWordmark markOnly />
             ) : (
@@ -262,7 +262,7 @@ export function AdminStudioShell({
             </button>
             <div className="min-w-0">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-sage">
-                TejYog Studio CMS
+                VEDANTYOGKULAM Studio CMS
               </p>
               <h1 className="truncate font-display text-base font-bold tracking-[-0.025em] text-ink sm:text-lg">
                 {title}

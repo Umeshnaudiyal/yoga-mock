@@ -20,7 +20,7 @@ const classPayloadSchema = z.object({
   durationMinutes: z.coerce.number().min(15).max(240).optional().default(60),
   scheduleLabel: z.string().trim().max(140).optional().default('Mon – Sat · Live Online'),
   language: z.string().trim().max(60).optional().default('English'),
-  instructorName: z.string().trim().max(120).optional().default('Ritesh & TejYog Faculty'),
+  instructorName: z.string().trim().max(120).optional().default('Acharya Tejendra & VedantYogkulam Faculty'),
   benefits: z.array(z.string().trim().max(180)).optional().default([]),
   faqs: z.array(faqSchema).optional().default([]),
   isFeatured: z.boolean().optional().default(false),
