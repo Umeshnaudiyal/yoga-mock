@@ -830,7 +830,7 @@ export function HomeBookGallerySection() {
                           triggerFlip('prev');
                         }}
                         aria-label="Previous gallery page"
-                        className="absolute left-2.5 top-1/2 z-30 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/40 bg-white/95 text-forest shadow-md transition hover:scale-105 hover:bg-forest hover:text-white sm:left-4 sm:h-10 sm:w-10"
+                        className="absolute left-2.5 top-1/2 z-30 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/45 bg-black/25 text-white shadow-md backdrop-blur-md transition hover:scale-105 hover:bg-white/85 hover:text-forest sm:left-4 sm:h-10 sm:w-10"
                       >
                         <ArrowLeft size={15} />
                       </button>
@@ -857,19 +857,10 @@ export function HomeBookGallerySection() {
                             e.stopPropagation();
                             triggerFlip('next');
                           }}
-                          className="group absolute bottom-2.5 right-2.5 z-30 inline-flex items-center gap-1.5 rounded-lg border border-white/45 bg-white/60 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-forest shadow-[0_6px_18px_rgba(18,34,26,0.16)] backdrop-blur-md transition hover:bg-forest hover:text-white active:scale-95 sm:bottom-3.5 sm:right-3.5 sm:top-auto sm:translate-y-0 sm:gap-1.5 sm:border-white/40 sm:bg-black/25 sm:px-2.5 sm:py-1 sm:text-[9.5px] sm:tracking-[0.12em] sm:text-white sm:hover:bg-white/80 sm:hover:text-forest"
+                          aria-label="Next gallery page"
+                          className="absolute right-2.5 top-1/2 z-30 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/45 bg-black/25 text-white shadow-md backdrop-blur-md transition hover:scale-105 hover:bg-white/85 hover:text-forest sm:right-4 sm:h-10 sm:w-10"
                         >
-                          <span className="h-1.5 w-1.5 rounded-full bg-coral" />
-                          <span>
-                            Click to Flip{' '}
-                            <span className="font-mono">
-                              {activeIdx + 1}/{totalSlides}
-                            </span>
-                          </span>
-                          <ArrowRight
-                            size={11}
-                            className="transition-transform duration-200 group-hover:translate-x-0.5"
-                          />
+                          <ArrowRight size={15} />
                         </button>
                       )}
 
