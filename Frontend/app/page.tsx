@@ -9,7 +9,6 @@ import {
   ChevronDown,
   Clock3,
   HeartHandshake,
-  Leaf,
   MessageCircle,
   ShieldCheck,
   Sparkles,
@@ -19,7 +18,6 @@ import {
 import { ActionLink } from '../components/action-link';
 import { ExperienceSection } from '../components/experience-section';
 import { FooterMandala } from '../components/footer-enquiry-banner';
-import { HisCraftSection } from '../components/his-craft-section';
 import { HomeBookGallerySection } from '../components/home-book-gallery-section';
 import { HomeOnlineCoursesSection } from '../components/home-online-courses-section';
 import { HomePromoBannerSection } from '../components/home-promo-banner-section';
@@ -32,7 +30,6 @@ import { SiteHeader } from '../components/site-header';
 import { StoriesSection } from '../components/stories-section';
 import { TeachingStepsSection } from '../components/teaching-steps-section';
 
-const asset = 'https://www.riteshyogaa.com';
 const cdn = 'https://cdn.riteshyogaa.com';
 
 const faqs = [
@@ -252,13 +249,13 @@ export default function Home() {
 
       <StoriesSection />
 
-      <section className="bg-cream px-3 py-10 sm:px-8 sm:py-20 lg:px-0 lg:py-28">
+      <section className="bg-cream px-3 pb-10 pt-4 sm:px-8 sm:py-20 lg:px-0 lg:py-28">
         <div className="mx-auto grid w-full max-w-[1920px] items-center gap-8 sm:gap-12 lg:w-[92%] lg:grid-cols-[0.88fr_1.12fr] lg:gap-20 2xl:w-[88%]">
           <Reveal>
             <div><SectionHeading align="left" eyebrow="Choose your rhythm" title="Choose the way you want to practice" description="There is no one right way to begin. Choose a rhythm that feels supportive, sustainable, and genuinely yours." /><div className="mt-6 space-y-2.5 sm:mt-8 sm:space-y-3">{[['Build consistency', 'Make yoga a regular habit with guidance that keeps you motivated and accountable.', '2–4', 'sessions per month'], ['Work on your goals', 'Focus on your specific health goals with personalized 1-on-1 guidance.', '2–3', 'sessions per week'], ['Transform your lifestyle', 'Experience lasting results with a balanced approach to body, mind, and breath.', '3+', 'sessions per week']].map(([title, text, number, label]) => <div key={title} className="flex items-center gap-3.5 rounded-xl border border-sage/15 bg-white p-3.5 sm:gap-4 sm:rounded-2xl sm:p-5"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sage/10 text-sage"><Check size={17} /></span><div className="min-w-0 flex-1"><h3 className="text-sm font-bold">{title}</h3><p className="mt-1 text-xs leading-5 text-ink/55">{text}</p></div><div className="hidden border-l border-sage/15 pl-4 text-right sm:block"><p className="font-display text-xl font-semibold text-sage">{number}</p><p className="text-[10px] uppercase tracking-[0.1em] text-ink/45">{label}</p></div></div>)}</div></div>
           </Reveal>
           <Reveal delay={110}>
-            <div className="relative"><div className="absolute -inset-2.5 hidden rounded-2xl border border-sage/15 sm:-inset-4 sm:block sm:rounded-[30px]" /><img src={`${asset}/marketing/student1.webp`} alt="Yoga practitioner practicing outdoors" className="relative aspect-[0.86] w-full rounded-xl object-cover shadow-[0_22px_55px_rgba(54,74,60,0.14)] sm:rounded-2xl" /><div className="absolute -bottom-4 left-2 flex items-center gap-3 rounded-xl bg-white p-3 shadow-[0_14px_34px_rgba(42,61,48,0.14)] sm:-bottom-5 sm:-left-7 sm:rounded-2xl sm:p-4"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-sage text-white"><ShieldCheck size={19} /></span><div><p className="text-xs font-bold">Start anytime, anywhere</p><p className="mt-1 text-[11px] text-ink/50">No credit card required</p></div></div></div>
+            <div className="relative"><div className="absolute -inset-2.5 hidden rounded-2xl border border-sage/15 sm:-inset-4 sm:block sm:rounded-[30px]" /><img src="/images/practice-warrior-rishikesh.jpg" alt="Acharya Tejendra practicing Virabhadrasana II beside the Ganga in Rishikesh" className="relative aspect-[0.86] w-full rounded-xl object-cover shadow-[0_22px_55px_rgba(54,74,60,0.14)] sm:rounded-2xl" /><div className="absolute -bottom-4 left-2 flex items-center gap-3 rounded-xl bg-white p-3 shadow-[0_14px_34px_rgba(42,61,48,0.14)] sm:-bottom-5 sm:-left-7 sm:rounded-2xl sm:p-4"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-sage text-white"><ShieldCheck size={19} /></span><div><p className="text-xs font-bold">Start anytime, anywhere</p><p className="mt-1 text-[11px] text-ink/50">No credit card required</p></div></div></div>
           </Reveal>
         </div>
       </section>
@@ -293,8 +290,6 @@ export default function Home() {
           </Reveal>
         </div>
       </section>
-
-      <HisCraftSection />
 
       <section id="faqs" className="relative overflow-hidden bg-sage-pale px-3 py-10 sm:px-8 sm:py-18 lg:px-0 lg:py-24">
         <div
@@ -423,8 +418,6 @@ export default function Home() {
           </Reveal>
         </div>
       </section>
-
-      <section id="contact" className="relative overflow-hidden bg-cream px-3 py-12 sm:px-8 sm:py-20 lg:px-10 lg:py-24"><img src={`${asset}/marketing/cta-bg.webp`} alt="Calm yoga practice by the water" className="absolute inset-0 h-full w-full object-cover opacity-25" /><div className="absolute inset-0 bg-cream/60" /><Reveal><div className="relative mx-auto max-w-3xl text-center"><span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white text-sage shadow-md"><Leaf size={23} /></span><p className="mt-6 text-[11px] font-bold uppercase tracking-[0.22em] text-sage">Your yoga journey, made effortless</p><h2 className="mt-4 font-display text-3xl font-semibold leading-[1.08] tracking-[-0.045em] sm:text-5xl lg:text-[58px]">One breath can change the direction of your day.</h2><p className="mx-auto mt-4 max-w-xl text-[15px] leading-6 text-ink/62 sm:mt-5 sm:leading-7">No confusion. No pressure. Just a clear path to a healthier, happier, and more balanced you — guided with care.</p><div className="mt-7 flex flex-col items-center justify-center gap-3 sm:mt-8 sm:flex-row"><ActionLink modal>Book your free session</ActionLink><Link href="/contact" className="inline-flex items-center gap-2 rounded-full px-5 py-3 text-[11px] font-bold uppercase tracking-[0.13em] text-forest transition hover:bg-white">Ask a question <ArrowUpRight size={14} /></Link></div></div></Reveal></section>
 
       <SiteFooter />
     </main>
