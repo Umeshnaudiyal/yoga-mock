@@ -3,6 +3,8 @@ const nextConfig = {
   images: { unoptimized: true },
   outputFileTracingExcludes: {
     '*': [
+      'node_modules/@img/**',
+      'node_modules/sharp/**',
       'node_modules/@swc/core-linux-x64-gnu',
       'node_modules/@swc/core-linux-x64-musl',
       'node_modules/@esbuild/**',
