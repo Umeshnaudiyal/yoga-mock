@@ -157,14 +157,14 @@ export function SiteFooter({ showBanner = true }: { showBanner?: boolean }) {
                     className="col-span-2 flex items-start gap-2.5 transition hover:text-white sm:col-span-1"
                   >
                     <MapPin size={15} className="mt-0.5 shrink-0 text-[#8ed39f] sm:mt-1" />
-                    <span>Samsaara Retreats Nature Valley, Rishikesh, Uttarakhand India – 249201</span>
+                    <span>Chandreswar Nagar, Rishikesh, Uttarakhand India – 249201</span>
                   </a>
                   <a
-                    href="tel:+918888888888"
+                    href="tel:+918445411639"
                     className="col-span-1 flex items-start gap-2 transition hover:text-white sm:items-center sm:gap-2.5"
                   >
                     <Phone size={15} className="mt-0.5 shrink-0 text-[#8ed39f] sm:mt-0" />
-                    <span>+91 8888888888</span>
+                    <span>+91 84454 11639</span>
                   </a>
                   <div className="col-span-1 flex items-start gap-2 sm:gap-2.5">
                     <Clock3 size={15} className="mt-0.5 shrink-0 text-[#8ed39f] sm:mt-1" />
@@ -174,11 +174,11 @@ export function SiteFooter({ showBanner = true }: { showBanner?: boolean }) {
                     </span>
                   </div>
                   <a
-                    href="mailto:hello@riteshyogaa.com"
+                    href="mailto:sonukumar6267@gmail.com"
                     className="col-span-2 flex items-center gap-2.5 break-words transition hover:text-white sm:col-span-1"
                   >
                     <Mail size={15} className="shrink-0 text-[#8ed39f]" />
-                    <span>hello@riteshyogaa.com</span>
+                    <span>sonukumar6267@gmail.com</span>
                   </a>
                 </div>
               </div>

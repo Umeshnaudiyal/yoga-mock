@@ -552,6 +552,35 @@ html:not([data-site-loading="true"]) .hero-bg-zoom {
   text-decoration-color: rgba(201, 120, 93, 0.65);
 }
 
+@keyframes dock-pop-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0) scale(0.72);
+  }
+  70% {
+    opacity: 1;
+    transform: translate3d(-2px, 0, 0) scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes dock-gloss-sweep {
+  0%, 62% {
+    transform: translate3d(-140%, -140%, 0) rotate(25deg);
+    opacity: 0;
+  }
+  72% {
+    opacity: 0.55;
+  }
+  88%, 100% {
+    transform: translate3d(160%, 160%, 0) rotate(25deg);
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal,

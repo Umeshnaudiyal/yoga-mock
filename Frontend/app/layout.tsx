@@ -7,6 +7,7 @@ import { BookingModalProvider } from '../components/booking-modal';
 import { GoogleAnalyticsTracker } from '../components/google-analytics-tracker';
 import { MemberAuthModalProvider } from '../components/member-auth-modal';
 import { SiteLoader } from '../components/site-loader';
+import { StickyContactDock } from '../components/sticky-contact-dock';
 import { GA_MEASUREMENT_ID } from '../lib/analytics';
 
 const inter = Inter({
@@ -59,7 +60,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteLoader />
         <AuthProvider>
           <MemberAuthModalProvider>
-            <BookingModalProvider>{children}</BookingModalProvider>
+            <BookingModalProvider>
+              {children}
+              <StickyContactDock />
+            </BookingModalProvider>
           </MemberAuthModalProvider>
         </AuthProvider>
         <GoogleAnalyticsTracker />

@@ -18,7 +18,6 @@ import {
   Utensils,
 } from 'lucide-react';
 import { ActionLink } from '../../components/action-link';
-import { PageHero } from '../../components/page-hero';
 import { Reveal } from '../../components/reveal';
 import { SectionHeading } from '../../components/section-heading';
 import { SiteFooter } from '../../components/site-footer';
@@ -122,18 +121,9 @@ const retreatRhythm = [
 export default function RetreatsPage() {
   return (
     <main className="overflow-x-clip bg-cream text-ink">
-      <SiteHeader />
+      <SiteHeader solid />
 
-      <PageHero
-        compact
-        eyebrow="Samsaara retreats"
-        title="Come home to yourself."
-        description="Immersive yoga, Ayurvedic nourishment, and mountain stillness crafted with Samsaara Retreats across Rishikesh, Dharamsala & Goa."
-        image={`${asset}/marketing/footer-cta.webp`}
-        label="Explore upcoming retreats"
-      />
-
-      <section className="border-b border-sage/12 bg-white px-2.5 py-5 sm:px-8 sm:py-8 lg:px-0">
+      <section className="border-b border-sage/12 bg-white px-2.5 pb-5 pt-20 sm:px-8 sm:pb-8 sm:pt-24 lg:px-0 lg:pt-26">
         <div className="mx-auto grid w-full max-w-[1920px] grid-cols-2 gap-2.5 sm:gap-4 lg:w-[92%] lg:grid-cols-4 lg:gap-5 2xl:w-[88%]">
           {retreatHighlights.map(([title, sub, Icon], index) => (
             <Reveal key={title} delay={index * 60}>

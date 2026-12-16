@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowUpRight, BookOpen, CheckCircle2, Globe2, MessageCircle, Video } from 'lucide-react';
 import { ActionLink } from '../../components/action-link';
-import { PageHero } from '../../components/page-hero';
 import { Reveal } from '../../components/reveal';
 import { SectionHeading } from '../../components/section-heading';
 import { SiteFooter } from '../../components/site-footer';
@@ -48,18 +47,9 @@ const prepChecklist = [
 export default function ResourcesPage() {
   return (
     <main className="overflow-x-clip bg-cream text-ink">
-      <SiteHeader />
+      <SiteHeader solid />
 
-      <PageHero
-        compact
-        eyebrow="Resources & prep"
-        title="Keep the practice close."
-        description="Thoughtful starting points, home setup checklists, and curriculum guides for students practicing worldwide."
-        image="https://www.riteshyogaa.com/marketing/yoga.webp"
-        label="Browse resources"
-      />
-
-      <section className="px-2.5 py-8 sm:px-8 sm:py-16 lg:px-0 lg:py-24">
+      <section className="px-2.5 pb-8 pt-20 sm:px-8 sm:pb-16 sm:pt-24 lg:px-0 lg:pb-24 lg:pt-28">
         <div className="mx-auto w-full max-w-[1920px] lg:w-[92%] 2xl:w-[88%]">
           <Reveal>
             <SectionHeading

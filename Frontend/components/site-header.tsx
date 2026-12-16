@@ -11,13 +11,12 @@ import {
   Flame,
   Flower2,
   GraduationCap,
-  HeartHandshake,
+  Home,
   Laptop,
   Menu,
   MessageCircle,
   Mountain,
   Sparkles,
-  Users,
   X,
 } from 'lucide-react';
 import { ActionLink } from './action-link';
@@ -25,11 +24,8 @@ import { BrandWordmark } from './brand-wordmark';
 
 const links = [
   { label: 'About', href: '/about', icon: Sparkles },
-  { label: 'Classes', href: '/classes', icon: Users },
   { label: 'Courses', href: '/courses', icon: GraduationCap },
-  { label: 'Journal', href: '/blog', icon: BookOpen },
-  { label: 'Stories', href: '/stories', icon: HeartHandshake },
-  { label: 'Retreats', href: '/retreats', icon: Mountain },
+  { label: 'Blogs', href: '/blog', icon: BookOpen },
   { label: 'Resources', href: '/resources', icon: BookOpen },
   { label: 'Contact', href: '/contact', icon: MessageCircle },
 ] as const;
@@ -104,10 +100,32 @@ export function SiteHeader({ solid = false }: { solid?: boolean } = {}) {
                   : 'gap-6 text-[13px] xl:gap-8 xl:text-[15px]'
                 }`}
             >
+              {pathname !== '/' && (
+                <li className="animate-fade-up">
+                  <Link
+                    href="/"
+                    aria-label="Home"
+                    title="Back to Home"
+                    className={`group relative inline-flex items-center gap-1.5 py-1.5 transition-colors duration-200 ${
+                      useSolidHeader
+                        ? 'text-ink/75 hover:text-sage'
+                        : 'text-white/90 hover:text-white'
+                    }`}
+                  >
+                    <Home
+                      size={14}
+                      className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110"
+                    />
+                    <span>Home</span>
+                  </Link>
+                </li>
+              )}
               {links.map(({ label, href }) => {
                 if (href === '/courses') {
                   const coursesActive =
-                    pathname.startsWith('/courses') || pathname.startsWith('/online-courses');
+                    pathname.startsWith('/courses') ||
+                    pathname.startsWith('/online-courses') ||
+                    pathname.startsWith('/retreats');
                   return (
                     <li
                       key={href}
@@ -145,7 +163,7 @@ export function SiteHeader({ solid = false }: { solid?: boolean } = {}) {
                         )}
                       </button>
 
-                      {/* Professional Two-Tab Courses Dropdown */}
+                      {/* Professional Three-Item Courses Dropdown */}
                       <div
                         className={`absolute left-1/2 top-full z-50 w-[360px] -translate-x-1/2 pt-3 transition-all duration-200 ${
                           coursesMenuOpen
@@ -174,6 +192,24 @@ export function SiteHeader({ solid = false }: { solid?: boolean } = {}) {
                               </span>
                               <span className="mt-1 block text-[11.5px] leading-snug text-ink/65 group-hover:text-white/80">
                                 Monthly packs, 3-month immersion &amp; 3/5/7-day live workshops
+                              </span>
+                            </span>
+                          </Link>
+
+                          <Link
+                            href="/retreats"
+                            onClick={() => setCoursesMenuOpen(false)}
+                            className="group mt-1.5 flex items-start gap-3 rounded-lg p-3 transition hover:bg-sage-pale/70"
+                          >
+                            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sage/20 bg-white text-forest">
+                              <Sparkles size={17} />
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="block font-display text-sm font-bold text-ink">
+                                Retreats
+                              </span>
+                              <span className="mt-0.5 block text-[11.5px] leading-snug text-ink/60">
+                                Himalayan sanctuary immersions, pranayama &amp; silent living
                               </span>
                             </span>
                           </Link>
@@ -324,6 +360,21 @@ export function SiteHeader({ solid = false }: { solid?: boolean } = {}) {
                       <span className="rounded bg-coral px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-white">
                         Trending
                       </span>
+                    </Link>
+                    <Link
+                      href="/retreats"
+                      onClick={() => setMenuOpen(false)}
+                      className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 pl-6 text-[14px] transition-colors duration-150 ${
+                        pathname.startsWith('/retreats')
+                          ? 'border border-sage/25 bg-sage-pale/80 font-bold text-forest shadow-2xs'
+                          : 'text-ink/75 hover:bg-white/65 hover:text-forest'
+                      }`}
+                    >
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sage/12 text-sage">
+                        <Sparkles size={15} strokeWidth={1.9} />
+                      </span>
+                      <span className="flex-1 truncate">Retreats</span>
+                      <ChevronRight size={14} className="shrink-0 text-ink/30" />
                     </Link>
                     <Link
                       href="/courses"

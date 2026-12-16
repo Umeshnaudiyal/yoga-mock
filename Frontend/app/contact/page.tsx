@@ -15,12 +15,9 @@ import {
   Wind,
 } from 'lucide-react';
 import { ContactEnquiryForm } from '../../components/contact-enquiry-form';
-import { PageHero } from '../../components/page-hero';
 import { Reveal } from '../../components/reveal';
 import { SiteFooter } from '../../components/site-footer';
 import { SiteHeader } from '../../components/site-header';
-
-const asset = 'https://www.riteshyogaa.com';
 
 export const metadata: Metadata = {
   title: 'Contact Us | VEDANTYOGKULAM',
@@ -32,9 +29,9 @@ const contactChannels = [
   {
     icon: Mail,
     label: 'Email',
-    value: 'hello@riteshyogaa.com',
+    value: 'sonukumar6267@gmail.com',
     note: 'Replies within 24 hours',
-    href: 'mailto:hello@riteshyogaa.com',
+    href: 'mailto:sonukumar6267@gmail.com',
   },
   {
     icon: MessageCircle,
@@ -46,8 +43,8 @@ const contactChannels = [
   {
     icon: MapPin,
     label: 'Studio & Origin',
-    value: 'Rishikesh, India · Teaching worldwide',
-    note: 'Tapovan Nature Valley · View on map',
+    value: 'Chandreswar Nagar, Rishikesh 249201',
+    note: 'Rishikesh, Uttarakhand · View on map',
     href: '#location-map',
   },
   {
@@ -121,18 +118,9 @@ function ContactBackdropIcons() {
 export default function ContactPage() {
   return (
     <main className="overflow-x-clip bg-cream text-ink">
-      <SiteHeader />
+      <SiteHeader solid />
 
-      <PageHero
-        compact
-        eyebrow="Start a conversation"
-        title="Your next step can be simple."
-        description="Tell us what you are looking for and we will help you find the right class, course, or retreat to begin with."
-        image={`${asset}/marketing/cta-bg.webp`}
-        label="Get in touch"
-      />
-
-      <section className="relative overflow-hidden bg-cream px-2.5 py-7 sm:px-8 sm:py-16 lg:px-0 lg:py-24">
+      <section className="relative overflow-hidden bg-cream px-2.5 pb-7 pt-20 sm:px-8 sm:pb-16 sm:pt-24 lg:px-0 lg:pb-24 lg:pt-28">
         <ContactBackdropIcons />
 
         <div className="relative z-10 mx-auto grid w-full min-w-0 max-w-[1920px] items-start gap-4 sm:gap-6 lg:w-[92%] lg:grid-cols-[0.78fr_1.22fr] lg:gap-x-14 lg:gap-y-8 xl:gap-x-18 2xl:w-[88%]">
@@ -255,11 +243,10 @@ export default function ContactPage() {
               Find us
             </p>
             <h2 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.035em] text-ink sm:text-4xl lg:text-[42px]">
-              Samsaara Retreats
+              VedantYogkulam Ashram
             </h2>
             <p className="mt-2.5 text-sm leading-6 text-ink/65 sm:text-base">
-              Tapovan Nature Valley, above Laxman Jhula in Rishikesh — peaceful Himalayan views steps
-              from the Ganga.
+              Chandreswar Nagar, Rishikesh 249201 — peaceful Himalayan sanctuary steps from the sacred Ganga.
             </p>
           </Reveal>
 
@@ -277,8 +264,8 @@ export default function ContactPage() {
                 </a>
 
                 <iframe
-                  src="https://maps.google.com/maps?q=Samsaara+Retreats+Nature+Valley,+Tapovan,+Rishikesh,+Uttarakhand&t=&z=15&ie=UTF8&iwloc=&output=embed"
-                  title="Samsaara Retreats Location Map in Rishikesh"
+                  src="https://maps.google.com/maps?q=Chandreshwar+Nagar,+Rishikesh,+Uttarakhand+249201&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                  title="VedantYogkulam Location Map in Rishikesh"
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
                   className="h-[300px] w-full border-0 sm:h-[380px] lg:h-[430px]"
@@ -293,7 +280,7 @@ export default function ContactPage() {
                       Location
                     </p>
                     <p className="mt-0.5 text-xs font-bold text-ink">
-                      Tapovan Nature Valley, Rishikesh 249201
+                      Chandreswar Nagar, Rishikesh 249201
                     </p>
                   </div>
                 </div>
