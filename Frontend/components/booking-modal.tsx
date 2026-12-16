@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { COUNTRY_OPTIONS, CountryOption, DialPhoneInput } from './country-dial';
 import { CustomSelect, CustomSelectOption } from './custom-select';
+import { trackEvent } from '../lib/analytics';
 
 type BookingContextValue = {
   openBooking: (defaultInterest?: string) => void;
@@ -232,6 +233,9 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
       setSheetHeightPx(null);
       setStatus('idle');
       setErrors({});
+      trackEvent('open_booking_modal', {
+        interest: defaultInterest || '1-on-1 Free Trial',
+      });
 
       const user = session?.user;
       let matchedDial: CountryOption | null = null;
@@ -457,6 +461,11 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
     if (Object.keys(nextErrors).length > 0) return;
 
     setStatus('submitting');
+    trackEvent('generate_lead', {
+      lead_source: 'booking_modal',
+      program_interest: fields.interest,
+      preferred_location: fields.location,
+    });
     window.setTimeout(() => setStatus('submitted'), 340);
   };
 

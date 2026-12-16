@@ -21,6 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import { apiRequest } from '../lib/backend-api';
+import { trackEvent } from '../lib/analytics';
 import { FooterMandala } from './footer-enquiry-banner';
 import { useMemberAuthModal } from './member-auth-modal';
 import { Reveal } from './reveal';
@@ -198,6 +199,10 @@ export function FooterPublicRatingSection() {
       if (res.data?.averageRating) setAverageRating(res.data.averageRating);
       if (res.data?.totalCount) setTotalCount(res.data.totalCount);
       setSubmitted(true);
+      trackEvent('submit_review', {
+        rating: selectedRating,
+        program_label: programLabel.trim() || 'Verified student',
+      });
       setQuote('');
       setBody('');
       window.setTimeout(() => {

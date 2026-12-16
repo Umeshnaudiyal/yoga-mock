@@ -4,8 +4,10 @@ import { Inter } from 'next/font/google';
 import Script from 'next/script';
 import { AuthProvider } from '../components/auth-provider';
 import { BookingModalProvider } from '../components/booking-modal';
+import { GoogleAnalyticsTracker } from '../components/google-analytics-tracker';
 import { MemberAuthModalProvider } from '../components/member-auth-modal';
 import { SiteLoader } from '../components/site-loader';
+import { GA_MEASUREMENT_ID } from '../lib/analytics';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -60,8 +62,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <BookingModalProvider>{children}</BookingModalProvider>
           </MemberAuthModalProvider>
         </AuthProvider>
+        <GoogleAnalyticsTracker />
         <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-9QT6W9C1ZS"
+          src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
           strategy="afterInteractive"
         />
         <Script id="google-analytics" strategy="afterInteractive">
@@ -69,7 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-            gtag('config', 'G-9QT6W9C1ZS');
+            gtag('config', '${GA_MEASUREMENT_ID}');
           `}
         </Script>
       </body>

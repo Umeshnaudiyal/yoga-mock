@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { COUNTRY_OPTIONS, CountryOption, DialPhoneInput } from './country-dial';
 import { CustomSelect } from './custom-select';
+import { trackEvent } from '../lib/analytics';
 
 const INTEREST_OPTIONS = [
   'Live group yoga classes',
@@ -287,6 +288,11 @@ export function ContactEnquiryForm() {
     if (!validateAndFocus()) return;
 
     setStatus('submitting');
+    trackEvent('generate_lead', {
+      lead_source: 'contact_page',
+      program_interest: fields.interest,
+      preferred_location: fields.location,
+    });
     window.setTimeout(() => setStatus('submitted'), 380);
   };
 
