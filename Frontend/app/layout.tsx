@@ -1,6 +1,7 @@
 import './globals.css';
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
+import Script from 'next/script';
 import { AuthProvider } from '../components/auth-provider';
 import { BookingModalProvider } from '../components/booking-modal';
 import { MemberAuthModalProvider } from '../components/member-auth-modal';
@@ -28,6 +29,9 @@ export const metadata: Metadata = {
   title: 'VEDANTYOGKULAM | Find Your Way Back to Yourself',
   description:
     'Live online yoga sessions with expert guidance, real-time support, and a practice that meets you where you are.',
+  verification: {
+    google: 'bNhmbBsYI9yopSyNNB8UnkDuWvWMGpXrJ4MVvYqWmRw',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -56,6 +60,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <BookingModalProvider>{children}</BookingModalProvider>
           </MemberAuthModalProvider>
         </AuthProvider>
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-9QT6W9C1ZS"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-9QT6W9C1ZS');
+          `}
+        </Script>
       </body>
     </html>
   );
