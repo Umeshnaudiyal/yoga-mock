@@ -50,7 +50,7 @@ const INTEREST_OPTIONS: readonly CustomSelectOption[] = [
   { value: 'Ashtanga Vinyasa YTTC', label: 'Ashtanga YTTC', hint: 'Teacher certification' },
   { value: '200 Hour Teacher Training', label: '200-Hr YTTC', hint: 'RYT-200 foundation' },
   { value: 'Beginner Yoga Journey', label: 'Beginner Yoga', hint: 'Guided first steps' },
-  { value: 'Samsaara Retreats', label: 'Retreats', hint: 'Himalayan immersions' },
+  { value: 'VedantYogkulam Retreats', label: 'Retreats', hint: 'Himalayan immersions' },
 ];
 
 const LOCATION_OPTIONS: readonly CustomSelectOption[] = [

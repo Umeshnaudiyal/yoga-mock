@@ -30,7 +30,7 @@ const INTEREST_OPTIONS = [
   'Ashtanga Vinyasa YTTC',
   '100 / 200 / 300 Hour Teacher Training',
   'Beginner Yoga Journey',
-  'Samsaara Retreats',
+  'VedantYogkulam Retreats',
   'Free intro / trial session',
 ] as const;
 
@@ -45,7 +45,7 @@ const EXPERIENCE_OPTIONS = [
 const LOCATION_OPTIONS = [
   'Live online worldwide (Zoom)',
   'Rishikesh, India campus',
-  'Samsaara retreat immersion',
+  'VedantYogkulam retreat immersion',
   'Hybrid (online + residential)',
 ] as const;
 

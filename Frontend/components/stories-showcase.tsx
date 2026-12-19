@@ -73,7 +73,7 @@ const REVIEWS: ReviewCardItem[] = [
     location: 'Dubai, UAE',
     role: 'Wellness Founder',
     category: 'Retreats & Training',
-    program: 'Samsaara Immersion · Rishikesh',
+    program: 'VedantYogkulam Immersion · Rishikesh',
     image: 'https://cdn.riteshyogaa.com/testimonials/anjali.webp',
     quote:
       'Even the simplest movements teach presence when guided this thoughtfully. Walking above the Ganga after pranayama was unforgettable.',

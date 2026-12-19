@@ -591,7 +591,7 @@ export function FooterPublicRatingSection() {
                         <option value="90-Day Transformation">90-Day Transformation</option>
                         <option value="3/5/7-Day Workshop">3 / 5 / 7-Day Workshop</option>
                         <option value="200H Teacher Training">200H Teacher Training</option>
-                        <option value="Samsaara Retreats">Samsaara Retreats</option>
+                        <option value="VedantYogkulam Retreats">VedantYogkulam Retreats</option>
                       </select>
                     </label>
 

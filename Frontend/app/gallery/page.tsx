@@ -23,6 +23,16 @@ export const metadata: Metadata = {
     description:
       'A curated visual chronicle of traditional Hatha posture alignment, sacred Ganga rituals, and mindful breathwork.',
     type: 'website',
+    images: [
+      {
+        url: '/images/strength-ganga-bg.jpg',
+        alt: 'Acharya Tejendra — Vedant Yogkulam Gallery',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['/images/strength-ganga-bg.jpg'],
   },
   alternates: {
     canonical: '/gallery',

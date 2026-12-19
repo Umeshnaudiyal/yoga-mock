@@ -18,12 +18,26 @@ import { SectionHeading } from '../../components/section-heading';
 import { SiteFooter } from '../../components/site-footer';
 import { SiteHeader } from '../../components/site-header';
 
-const asset = 'https://www.riteshyogaa.com';
-
 export const metadata: Metadata = {
-  title: 'About VEDANTYOGKULAM | Traditional Lineage & Global Online Practice',
+  title: 'About VedantYogkulam | Traditional Lineage & Global Online Practice',
   description:
-    'Rooted in Rishikesh and teaching students across 50+ countries. Discover VEDANTYOGKULAM’s lineage, Yoga Alliance credentials, and beginner-friendly philosophy.',
+    'Rooted in Rishikesh and teaching students across 50+ countries. Discover VedantYogkulam’s lineage, Yoga Alliance credentials, and beginner-friendly philosophy.',
+  openGraph: {
+    title: 'About VedantYogkulam | Traditional Lineage & Global Online Practice',
+    description:
+      'Rooted in Rishikesh and teaching students across 50+ countries. Discover VedantYogkulam’s lineage, Yoga Alliance credentials, and beginner-friendly philosophy.',
+    type: 'website',
+    images: [
+      {
+        url: '/images/strength-ganga-bg.jpg',
+        alt: 'Acharya Tejendra meditating by the Ganga in Rishikesh — VEDANTYOGKULAM',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['/images/strength-ganga-bg.jpg'],
+  },
 };
 
 const impactMetrics = [
@@ -78,7 +92,7 @@ const globalRegions = [
   ['North America & UK', 'New York, Toronto & London morning/evening slots'],
   ['Continental Europe', 'Berlin, Amsterdam, Paris & Madrid small-group rooms'],
   ['Middle East & Asia-Pacific', 'Dubai, Singapore, Tokyo & Sydney live sessions'],
-  ['Rishikesh, India Sanctuary', 'Samsaara Retreats & residential teacher training'],
+  ['Rishikesh, India Sanctuary', 'VedantYogkulam Retreats & residential teacher training'],
 ] as const;
 
 export default function AboutPage() {
@@ -88,32 +102,38 @@ export default function AboutPage() {
 
       <PageHero
         compact
-        eyebrow="About VEDANTYOGKULAM"
+        eyebrow="About VedantYogkulam"
         title="Learn with guidance, not pressure."
         description="Authentic Himalayan yoga rooted in Rishikesh, thoughtfully adapted in clear English for international students worldwide."
-        image={`${asset}/marketing/student1.webp`}
+        image="/images/strength-ganga-bg.jpg"
       />
 
-      <section className="px-3 py-10 sm:px-8 sm:py-18 lg:px-0 lg:py-24">
-        <div className="mx-auto grid w-full max-w-[1920px] items-center gap-8 sm:gap-12 lg:w-[92%] lg:grid-cols-[0.9fr_1.1fr] lg:gap-18 2xl:w-[88%]">
+      <section className="px-3 py-8 sm:px-8 sm:py-14 lg:px-0 lg:py-20">
+        <div className="mx-auto grid w-full max-w-[1920px] items-center gap-7 sm:gap-12 lg:w-[92%] lg:grid-cols-[0.92fr_1.08fr] lg:gap-16 2xl:w-[88%]">
           <Reveal className="relative">
-            <div className="absolute -inset-2.5 hidden rounded-2xl border border-sage/15 sm:-inset-4 sm:block sm:rounded-[26px]" />
-            <img
-              src={`${asset}/marketing/experience.webp`}
-              alt="Students practicing yoga together in class"
-              className="relative aspect-[1.12] w-full rounded-xl object-cover shadow-[0_18px_48px_rgba(54,74,60,0.14)] sm:rounded-2xl"
-            />
+            <div className="absolute -inset-2.5 hidden rounded-2xl border border-sage/20 bg-white/40 sm:-inset-3.5 sm:block sm:rounded-[24px]" />
+            <div className="relative overflow-hidden rounded-xl border border-sage/20 bg-white shadow-[0_22px_54px_rgba(35,59,48,0.14)] sm:rounded-2xl">
+              <img
+                src="/images/practice-warrior-rishikesh.jpg"
+                alt="Acharya Tejendra practicing Virabhadrasana II beside the Ganga in Rishikesh"
+                className="aspect-[4/3] w-full object-cover object-center sm:aspect-[1.08]"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent"
+              />
+            </div>
             <div className="relative mt-3 flex items-center justify-between gap-3 rounded-xl border border-sage/20 bg-white px-4 py-3 shadow-sm sm:absolute sm:-bottom-5 sm:left-5 sm:mt-0 sm:gap-5 sm:px-5 sm:py-3.5 sm:shadow-[0_14px_34px_rgba(35,59,48,0.14)]">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sage-pale text-forest">
-                  <Globe2 size={18} />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-forest text-sand">
+                  <Globe2 size={17} />
                 </span>
                 <div>
                   <p className="text-xs font-extrabold text-ink">Teaching in 50+ Countries</p>
                   <p className="text-[11px] text-ink/55">Rishikesh roots · Live global community</p>
                 </div>
               </div>
-              <span className="hidden rounded-lg bg-forest px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-sand sm:inline-block">
+              <span className="hidden rounded-lg bg-sage-pale px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-forest sm:inline-block">
                 RYT-500
               </span>
             </div>
@@ -124,12 +144,12 @@ export default function AboutPage() {
               align="left"
               eyebrow="The why behind the work"
               title="Yoga should meet you where you are."
-              description="VEDANTYOGKULAM began in Rishikesh with a simple conviction: a great class is never about forcing yourself into extreme shapes. It is about learning to listen to your breath, move intelligently, and step off the mat steadier than you arrived."
+              description="VedantYogkulam began in Rishikesh with a simple conviction: a great class is never about forcing yourself into extreme shapes. It is about learning to listen to your breath, move intelligently, and step off the mat steadier than you arrived."
             />
             <p className="mt-4 max-w-xl text-sm leading-6 text-ink/65 sm:mt-5 sm:text-[15px] sm:leading-7">
-              Today we guide complete beginners, busy professionals, travelers, and future teachers
-              across Europe, North America, the Middle East, and Asia-Pacific through live Zoom
-              coaching, Yoga Alliance teacher trainings, and Himalayan retreats.
+              Today Acharya Tejendra guides complete beginners, busy professionals, travelers, and
+              future teachers across Europe, North America, the Middle East, and Asia-Pacific
+              through live Zoom coaching, Yoga Alliance teacher trainings, and Himalayan retreats.
             </p>
 
             <div className="mt-5 flex flex-wrap gap-2">
@@ -137,7 +157,7 @@ export default function AboutPage() {
                 'Yoga Alliance USA',
                 '100% English Instruction',
                 'Live Posture Adjustments',
-                'Samsaara Retreats Rishikesh',
+                'VedantYogkulam Rishikesh',
               ].map((badge) => (
                 <span
                   key={badge}
@@ -150,7 +170,7 @@ export default function AboutPage() {
             </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8">
-              <ActionLink href="/classes">Explore the classes</ActionLink>
+              <ActionLink href="/online-courses">Explore online courses</ActionLink>
               <ActionLink href="/courses" light>
                 View teacher training
               </ActionLink>

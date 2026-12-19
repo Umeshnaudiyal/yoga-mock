@@ -23,6 +23,22 @@ export const metadata: Metadata = {
   title: 'Contact Us | VEDANTYOGKULAM',
   description:
     'Share your goals, experience level, and preferred time to get matched with the right VEDANTYOGKULAM class, private session, teacher training, or retreat.',
+  openGraph: {
+    title: 'Contact Us | VEDANTYOGKULAM',
+    description:
+      'Share your goals, experience level, and preferred time to get matched with the right VEDANTYOGKULAM class, private session, teacher training, or retreat.',
+    type: 'website',
+    images: [
+      {
+        url: '/images/strength-ganga-bg.jpg',
+        alt: 'Acharya Tejendra — VEDANTYOGKULAM Rishikesh',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['/images/strength-ganga-bg.jpg'],
+  },
 };
 
 const contactChannels = [

@@ -1,102 +1,49 @@
 'use client';
 
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { type MutableRefObject, useEffect, useRef, useState } from 'react';
+import confetti from 'canvas-confetti';
 import { formatCoursePrice } from '../lib/online-courses-data';
 
-const CONFETTI_PARTICLES = [
-  { tx: '-42px', ty: '-34px', color: '#c9785d', size: 'h-2 w-2 rounded-full' },
-  { tx: '44px', ty: '-36px', color: '#059669', size: 'h-2 w-2 rounded-full' },
-  { tx: '-54px', ty: '4px', color: '#eab308', size: 'h-2.5 w-1.5 rounded-sm' },
-  { tx: '56px', ty: '6px', color: '#c9785d', size: 'h-2.5 w-1.5 rounded-sm' },
-  { tx: '-32px', ty: '34px', color: '#10b981', size: 'h-2 w-2 rounded-full' },
-  { tx: '34px', ty: '36px', color: '#f59e0b', size: 'h-2 w-2 rounded-full' },
-  { tx: '0px', ty: '-44px', color: '#c9785d', size: 'h-2.5 w-2.5 rotate-45 rounded-[2px]' },
-  { tx: '-20px', ty: '-40px', color: '#1e4635', size: 'h-1.5 w-1.5 rounded-full' },
-  { tx: '22px', ty: '-38px', color: '#f97316', size: 'h-2 w-2 rotate-45 rounded-[2px]' },
-  { tx: '4px', ty: '40px', color: '#059669', size: 'h-2 w-2 rotate-45 rounded-[2px]' },
-];
+const SIDE_CANNON_COLORS = ['#a786ff', '#fd8bbc', '#eca184', '#f8deb1'];
 
-const LEFT_SCREEN_CONFETTI = [
-  { bottom: '16%', tx: '18vw', ty: '-52vh', rot: '340deg', delay: '0ms', color: '#ff5e5b', cls: 'h-3.5 w-1.5 rounded-xs' },
-  { bottom: '24%', tx: '28vw', ty: '-62vh', rot: '460deg', delay: '25ms', color: '#facc15', cls: 'h-3 w-3 rounded-full' },
-  { bottom: '12%', tx: '38vw', ty: '-46vh', rot: '310deg', delay: '45ms', color: '#10b981', cls: 'h-4 w-2 rounded-xs' },
-  { bottom: '32%', tx: '24vw', ty: '-68vh', rot: '540deg', delay: '15ms', color: '#ec4899', cls: 'h-3 w-3 rotate-45 rounded-[2px]' },
-  { bottom: '20%', tx: '46vw', ty: '-40vh', rot: '390deg', delay: '65ms', color: '#3b82f6', cls: 'h-2.5 w-2.5 rounded-full' },
-  { bottom: '28%', tx: '34vw', ty: '-72vh', rot: '490deg', delay: '10ms', color: '#f97316', cls: 'h-3.5 w-1.5 rounded-xs' },
-  { bottom: '14%', tx: '22vw', ty: '-38vh', rot: '280deg', delay: '50ms', color: '#8b5cf6', cls: 'h-3 w-3 rotate-45 rounded-[2px]' },
-  { bottom: '38%', tx: '16vw', ty: '-56vh', rot: '420deg', delay: '30ms', color: '#14b8a6', cls: 'h-4 w-1.5 rounded-xs' },
-  { bottom: '44%', tx: '30vw', ty: '-52vh', rot: '510deg', delay: '70ms', color: '#f59e0b', cls: 'h-2.5 w-2.5 rounded-full' },
-  { bottom: '52%', tx: '20vw', ty: '-44vh', rot: '360deg', delay: '40ms', color: '#ff5e5b', cls: 'h-3.5 w-2 rounded-xs' },
-  { bottom: '34%', tx: '48vw', ty: '-58vh', rot: '600deg', delay: '55ms', color: '#facc15', cls: 'h-3 w-3 rotate-45 rounded-[2px]' },
-  { bottom: '18%', tx: '12vw', ty: '-44vh', rot: '270deg', delay: '20ms', color: '#10b981', cls: 'h-2.5 w-2.5 rounded-full' },
-  { bottom: '58%', tx: '26vw', ty: '-36vh', rot: '440deg', delay: '85ms', color: '#ec4899', cls: 'h-3.5 w-1.5 rounded-xs' },
-  { bottom: '22%', tx: '32vw', ty: '-64vh', rot: '520deg', delay: '180ms', color: '#facc15', cls: 'h-4 w-2 rounded-xs' },
-  { bottom: '30%', tx: '42vw', ty: '-50vh', rot: '410deg', delay: '210ms', color: '#3b82f6', cls: 'h-3 w-3 rounded-full' },
-  { bottom: '16%', tx: '26vw', ty: '-58vh', rot: '370deg', delay: '195ms', color: '#ff5e5b', cls: 'h-3 w-3 rotate-45 rounded-[2px]' },
-  { bottom: '40%', tx: '36vw', ty: '-66vh', rot: '560deg', delay: '230ms', color: '#10b981', cls: 'h-3.5 w-1.5 rounded-xs' },
-  { bottom: '26%', tx: '52vw', ty: '-44vh', rot: '480deg', delay: '250ms', color: '#ec4899', cls: 'h-2.5 w-2.5 rounded-full' },
-  { bottom: '48%', tx: '22vw', ty: '-54vh', rot: '390deg', delay: '200ms', color: '#8b5cf6', cls: 'h-4 w-1.5 rounded-xs' },
-  { bottom: '14%', tx: '40vw', ty: '-34vh', rot: '320deg', delay: '240ms', color: '#f97316', cls: 'h-3 w-3 rotate-45 rounded-[2px]' },
-  { bottom: '36%', tx: '18vw', ty: '-62vh', rot: '450deg', delay: '220ms', color: '#facc15', cls: 'h-3 w-3 rounded-full' },
-  { bottom: '56%', tx: '34vw', ty: '-40vh', rot: '350deg', delay: '260ms', color: '#14b8a6', cls: 'h-3.5 w-2 rounded-xs' },
-  { bottom: '20%', tx: '14vw', ty: '-48vh', rot: '400deg', delay: '190ms', color: '#3b82f6', cls: 'h-3 w-1.5 rounded-xs' },
-  { bottom: '42%', tx: '44vw', ty: '-56vh', rot: '540deg', delay: '275ms', color: '#ff5e5b', cls: 'h-2.5 w-2.5 rounded-full' },
-];
+function fireSideCannons(
+  inViewRef: MutableRefObject<boolean>,
+  cancelRef: MutableRefObject<number | null>
+) {
+  const end = Date.now() + 2200;
 
-const RIGHT_SCREEN_CONFETTI = LEFT_SCREEN_CONFETTI.map((item) => ({
-  ...item,
-  tx: `-${item.tx}`,
-  rot: `-${item.rot}`,
-}));
+  const frame = () => {
+    if (!inViewRef.current || Date.now() > end) {
+      cancelRef.current = null;
+      return;
+    }
 
-function ScreenConfettiCannons() {
-  return (
-    <div
-      aria-hidden="true"
-      style={{ contain: 'layout style paint' }}
-      className="pointer-events-none fixed inset-0 z-50 overflow-hidden"
-    >
-      {LEFT_SCREEN_CONFETTI.map((p, idx) => (
-        <span
-          key={`l-${idx}`}
-          style={
-            {
-              left: '4px',
-              bottom: p.bottom,
-              backgroundColor: p.color,
-              '--tx': p.tx,
-              '--ty': p.ty,
-              '--rot': p.rot,
-              animation: `screen-confetti-blast 2.55s cubic-bezier(0.16, 1, 0.3, 1) ${p.delay} forwards`,
-            } as CSSProperties
-          }
-          className={`absolute will-change-transform ${p.cls}`}
-        />
-      ))}
-      {RIGHT_SCREEN_CONFETTI.map((p, idx) => (
-        <span
-          key={`r-${idx}`}
-          style={
-            {
-              right: '4px',
-              bottom: p.bottom,
-              backgroundColor: p.color,
-              '--tx': p.tx,
-              '--ty': p.ty,
-              '--rot': p.rot,
-              animation: `screen-confetti-blast 2.55s cubic-bezier(0.16, 1, 0.3, 1) ${p.delay} forwards`,
-            } as CSSProperties
-          }
-          className={`absolute will-change-transform ${p.cls}`}
-        />
-      ))}
-    </div>
-  );
+    confetti({
+      particleCount: 2,
+      angle: 60,
+      spread: 55,
+      startVelocity: 60,
+      origin: { x: 0, y: 0.5 },
+      colors: SIDE_CANNON_COLORS,
+    });
+    confetti({
+      particleCount: 2,
+      angle: 120,
+      spread: 55,
+      startVelocity: 60,
+      origin: { x: 1, y: 0.5 },
+      colors: SIDE_CANNON_COLORS,
+    });
+
+    cancelRef.current = window.requestAnimationFrame(frame);
+  };
+
+  cancelRef.current = window.requestAnimationFrame(frame);
 }
 
 /**
  * Displays course price with either:
- * - Theatrical Special Discount choreography (`blast`): shows original MRP -> slashes it -> counts UP to the discounted price -> blasts with left & right birthday confetti cannons
+ * - Theatrical Special Discount choreography (`blast`): shows original MRP -> slashes it -> counts UP to the discounted price -> triggers Magic UI Side Cannons (`canvas-confetti`) while visible
  * - Standard price-drop countdown roll (`!blast`)
  */
 export function AnimatedCoursePrice({
@@ -125,11 +72,11 @@ export function AnimatedCoursePrice({
     blast && hasDiscount ? 'original' : 'revealed'
   );
   const [popActive, setPopActive] = useState(false);
-  const [isInView, setIsInView] = useState(false);
   const elRef = useRef<HTMLSpanElement>(null);
   const animatedOnceRef = useRef(false);
   const completedRef = useRef(false);
   const inViewRef = useRef(false);
+  const cannonRafRef = useRef<number | null>(null);
   const onRevealRef = useRef(onRevealComplete);
 
   useEffect(() => {
@@ -145,16 +92,24 @@ export function AnimatedCoursePrice({
     let rafId = 0;
     const timers: number[] = [];
 
+    const stopSideCannons = () => {
+      if (cannonRafRef.current !== null) {
+        window.cancelAnimationFrame(cannonRafRef.current);
+        cannonRafRef.current = null;
+      }
+      confetti.reset();
+      setPopActive(false);
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
         const intersecting = entries.some((e) => e.isIntersecting);
         inViewRef.current = intersecting;
-        setIsInView(intersecting);
 
         if (!intersecting) {
-          // Only stop the blast confetti animation when user scrolls away
+          // Stop only the blast side-cannon confetti when the user scrolls away
           if (blast) {
-            setPopActive(false);
+            stopSideCannons();
           }
           return;
         }
@@ -169,7 +124,7 @@ export function AnimatedCoursePrice({
               setBlastStage('slashing');
             }, 700)
           );
-          // Stage 3: smooth readable count-UP (0 -> discounted price over 1250ms), then blast & pops only if still in view
+          // Stage 3: smooth readable count-UP (0 -> discounted price over 1250ms), then Magic UI Side Cannons if still in view
           timers.push(
             window.setTimeout(() => {
               setDisplayPrice(0);
@@ -188,7 +143,8 @@ export function AnimatedCoursePrice({
                   completedRef.current = true;
                   if (inViewRef.current) {
                     setPopActive(true);
-                    timers.push(window.setTimeout(() => setPopActive(false), 2850));
+                    fireSideCannons(inViewRef, cannonRafRef);
+                    timers.push(window.setTimeout(() => setPopActive(false), 2300));
                   }
                   onRevealRef.current?.();
                 }
@@ -229,6 +185,10 @@ export function AnimatedCoursePrice({
     return () => {
       observer.disconnect();
       if (rafId) window.cancelAnimationFrame(rafId);
+      if (cannonRafRef.current !== null) {
+        window.cancelAnimationFrame(cannonRafRef.current);
+        cannonRafRef.current = null;
+      }
       timers.forEach((id) => window.clearTimeout(id));
       if (!completedRef.current) {
         animatedOnceRef.current = false;
@@ -262,32 +222,13 @@ export function AnimatedCoursePrice({
 
   return (
     <span ref={elRef} className="relative inline-flex items-baseline gap-2">
-      {popActive && isInView && <ScreenConfettiCannons />}
-
       <span className="relative inline-flex items-center justify-center">
-        {popActive && isInView && (
-          <>
-            <span
-              aria-hidden="true"
-              style={{ animation: 'blast-ring 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards' }}
-              className="pointer-events-none absolute inset-0 rounded-xl border-2 border-coral/80 bg-coral/10"
-            />
-            {CONFETTI_PARTICLES.map((p, idx) => (
-              <span
-                key={idx}
-                aria-hidden="true"
-                style={
-                  {
-                    '--tx': p.tx,
-                    '--ty': p.ty,
-                    backgroundColor: p.color,
-                    animation: 'confetti-pop 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-                  } as CSSProperties
-                }
-                className={`pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 ${p.size}`}
-              />
-            ))}
-          </>
+        {popActive && (
+          <span
+            aria-hidden="true"
+            style={{ animation: 'blast-ring 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards' }}
+            className="pointer-events-none absolute inset-0 rounded-xl border-2 border-coral/80 bg-coral/10"
+          />
         )}
 
         <span
@@ -310,4 +251,3 @@ export function AnimatedCoursePrice({
     </span>
   );
 }
-

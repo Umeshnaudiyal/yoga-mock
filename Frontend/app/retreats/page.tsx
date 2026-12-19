@@ -26,9 +26,25 @@ import { SiteHeader } from '../../components/site-header';
 const asset = 'https://www.riteshyogaa.com';
 
 export const metadata: Metadata = {
-  title: 'Samsaara Retreats · Rishikesh, Himalayas & Coastal Immersions | VEDANTYOGKULAM',
+  title: 'VedantYogkulam Retreats · Rishikesh, Himalayas & Coastal Immersions | VEDANTYOGKULAM',
   description:
-    'Join intimate Samsaara Retreats across Tapovan Rishikesh, Dharamsala & Goa — boutique nature stays, organic sattvic cuisine, Ayurveda, sound healing, and breathwork.',
+    'Join intimate VedantYogkulam Retreats across Tapovan Rishikesh, Dharamsala & Goa — boutique nature stays, organic sattvic cuisine, Ayurveda, sound healing, and breathwork.',
+  openGraph: {
+    title: 'VedantYogkulam Retreats · Rishikesh, Himalayas & Coastal Immersions | VEDANTYOGKULAM',
+    description:
+      'Join intimate VedantYogkulam Retreats across Tapovan Rishikesh, Dharamsala & Goa — boutique nature stays, organic sattvic cuisine, Ayurveda, sound healing, and breathwork.',
+    type: 'website',
+    images: [
+      {
+        url: '/images/strength-ganga-bg.jpg',
+        alt: 'Acharya Tejendra — VedantYogkulam Retreats',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['/images/strength-ganga-bg.jpg'],
+  },
 };
 
 const retreatHighlights = [
@@ -59,7 +75,7 @@ const retreatEditions = [
     summary:
       'Cool pine-scented elevation designed for burnout recovery, guided silent mornings, cedar ridge walks, and deep Yoga Nidra.',
     highlights: ['Cedar trails', 'Tibetan singing bowls', 'Herbal therapies'],
-    image: `${asset}/marketing/cta-bg.webp`,
+    image: '/images/strength-ganga-bg.jpg',
   },
   {
     badge: 'Winter Immersion',
@@ -74,7 +90,7 @@ const retreatEditions = [
   },
 ] as const;
 
-const samsaaraSchedule = [
+const retreatSchedule = [
   ['06:00 AM', 'Morning Yoga & Alignment', 'Wake gently with breath-led Hatha and spinal opening'],
   ['07:15 AM', 'Pranayama & Meditation', 'Clear mental fatigue on open terrace or nature ridge'],
   ['08:30 AM', 'Organic Sattvic Breakfast', 'Fresh tropical fruit, herbal teas & warm nourishment'],
@@ -149,7 +165,7 @@ export default function RetreatsPage() {
                 align="left"
                 eyebrow="Curated retreat editions"
                 title="Three tranquil sanctuaries across India."
-                description="Each Samsaara edition hosts up to 12 guests so every practice, meal, and silence feels personal."
+                description="Each VedantYogkulam retreat hosts up to 12 guests so every practice, meal, and silence feels personal."
               />
               <Link
                 href="/contact"
@@ -230,16 +246,16 @@ export default function RetreatsPage() {
                 </span>
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-sage">
-                    Samsaara daily flow
+                    VedantYogkulam daily flow
                   </p>
                   <h2 className="font-display text-lg font-extrabold text-ink sm:text-2xl">
-                    A typical day at Samsaara
+                    A typical day at VedantYogkulam
                   </h2>
                 </div>
               </div>
 
               <div className="mt-4 space-y-2.5 sm:mt-5">
-                {samsaaraSchedule.map(([time, title, detail]) => (
+                {retreatSchedule.map(([time, title, detail]) => (
                   <div
                     key={time}
                     className="flex flex-col gap-1 rounded-lg bg-cream/65 p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"

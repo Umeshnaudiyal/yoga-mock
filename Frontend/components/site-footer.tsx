@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Clock3, Heart, Mail, MapPin, Phone } from 'lucide-react';
+import { Clock3, Mail, MapPin, Phone } from 'lucide-react';
 import { BrandWordmark } from './brand-wordmark';
 import { FooterEnquiryBanner, FooterMandala } from './footer-enquiry-banner';
 import { FooterPublicRatingSection } from './footer-public-rating-section';
@@ -14,8 +14,6 @@ const exploreLinks = [
   ['Yoga Journal', '/blog'],
   ['Programs', '/courses'],
   ['Live Classes', '/classes'],
-  ['Teacher Training', '/courses'],
-  ['Yoga Guides', '/resources'],
   ['Member Login', '/login'],
   ['Dashboard', '/dashboard'],
   ['Contact Us', '/contact'],
@@ -25,7 +23,7 @@ const programLinks = [
   ['Beginner Yoga Journey', '/classes'],
   ['Morning Energy & Flexibility', '/classes'],
   ['200 Hour Training', '/courses/200-hour-teacher-training'],
-  ['Samsaara Retreats', '/retreats'],
+  ['VedantYogkulam Retreats', '/retreats'],
 ] as const;
 
 const socialLinks = [
@@ -209,8 +207,17 @@ export function SiteFooter({ showBanner = true }: { showBanner?: boolean }) {
           </div>
 
           <p className="flex items-center gap-1.5 text-white/75 sm:flex-1 sm:justify-end">
-            <span>Made with Love</span>
-            <Heart size={12} className="fill-[#e85a5a] text-[#e85a5a]" aria-hidden="true" />
+            <span>
+              Designed and Developed by{' '}
+              <a
+                href="https://www.linkedin.com/in/umesh-naudiyal-44b06b34b"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#e6c47a] underline decoration-[#e6c47a]/45 underline-offset-4 transition hover:text-[#f5dca0] hover:decoration-[#f5dca0]"
+              >
+                Umesh Naudiyal
+              </a>
+            </span>
           </p>
         </div>
       </div>

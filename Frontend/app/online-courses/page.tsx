@@ -28,6 +28,16 @@ export const metadata: Metadata = {
     description:
       'Monthly memberships, 90-day transformation packs, and 3/5/7-day workshops with live posture correction from Rishikesh.',
     type: 'website',
+    images: [
+      {
+        url: '/images/strength-ganga-bg.jpg',
+        alt: 'Acharya Tejendra — Vedant Yogkulam Online Yoga Courses',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['/images/strength-ganga-bg.jpg'],
   },
   alternates: {
     canonical: '/online-courses',

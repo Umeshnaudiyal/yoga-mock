@@ -1161,7 +1161,7 @@ export function DashboardShell({
                       <option>Beginner Yoga Journey</option>
                       <option>Morning Energy &amp; Flexibility</option>
                       <option>200 Hour Teacher Training</option>
-                      <option>Samsaara Retreats</option>
+                      <option>VedantYogkulam Retreats</option>
                     </select>
                   </label>
 

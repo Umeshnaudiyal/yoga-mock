@@ -28,6 +28,16 @@ export const metadata: Metadata = {
       'Authentic Rishikesh guidance on posture alignment, breathwork, meditation, and holistic living.',
     type: 'website',
     url: '/blog',
+    images: [
+      {
+        url: '/images/strength-ganga-bg.jpg',
+        alt: 'Acharya Tejendra — VEDANTYOGKULAM Yoga Journal',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    images: ['/images/strength-ganga-bg.jpg'],
   },
 };
 

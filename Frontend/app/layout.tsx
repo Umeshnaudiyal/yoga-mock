@@ -28,10 +28,34 @@ const inter = Inter({
   adjustFontFallback: true,
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://vedantyogkulam.com';
+const defaultOgImage = {
+  url: '/images/strength-ganga-bg.jpg',
+  width: 1200,
+  height: 800,
+  alt: 'Acharya Tejendra meditating by the Ganga in Rishikesh — VEDANTYOGKULAM',
+};
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: 'VEDANTYOGKULAM | Find Your Way Back to Yourself',
   description:
     'Live online yoga sessions with expert guidance, real-time support, and a practice that meets you where you are.',
+  openGraph: {
+    title: 'VEDANTYOGKULAM | Find Your Way Back to Yourself',
+    description:
+      'Live online yoga sessions with expert guidance, real-time support, and a practice that meets you where you are.',
+    type: 'website',
+    siteName: 'VEDANTYOGKULAM',
+    images: [defaultOgImage],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'VEDANTYOGKULAM | Find Your Way Back to Yourself',
+    description:
+      'Live online yoga sessions with expert guidance, real-time support, and a practice that meets you where you are.',
+    images: ['/images/strength-ganga-bg.jpg'],
+  },
   verification: {
     google: 'bNhmbBsYI9yopSyNNB8UnkDuWvWMGpXrJ4MVvYqWmRw',
   },

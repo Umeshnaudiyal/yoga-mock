@@ -13,7 +13,7 @@ export function BrandWordmark({
   if (markOnly) {
     return (
       <img
-        src="/images/logo-mark-light.png"
+        src="/images/logo-v2-mark-light.png"
         alt="Vedant Yogkulam"
         className={`h-9 w-9 shrink-0 object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.28)] ${className}`}
       />
@@ -31,10 +31,10 @@ export function BrandWordmark({
 
   return (
     <img
-      src={light ? '/images/logo-light.png' : '/images/logo-dark.png'}
+      src={light ? '/images/logo-v2-light.png' : '/images/logo-v2-dark.png'}
       alt="Vedant Yogkulam"
-      width={674}
-      height={399}
+      width={1567}
+      height={903}
       decoding="sync"
       className={`${heightClass} w-auto shrink-0 object-contain transition-transform duration-300 [image-rendering:-webkit-optimize-contrast] ${className}`}
     />
