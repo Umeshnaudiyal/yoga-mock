@@ -12,7 +12,6 @@ import {
   EyeOff,
   Lock,
   Mail,
-  ShieldCheck,
   Sparkles,
   User,
 } from 'lucide-react';
@@ -73,7 +72,7 @@ export function LoginSanctuary({ googleConfigured }: { googleConfigured: boolean
     'Beginner' | 'Intermediate' | 'Deepening Practice' | 'Teacher Trainee'
   >('Beginner');
   const [showPassword, setShowPassword] = useState(false);
-  const [submitting, setSubmitting] = useState<'idle' | 'credentials' | 'google' | 'demo-student' | 'demo-admin'>('idle');
+  const [submitting, setSubmitting] = useState<'idle' | 'credentials' | 'google'>('idle');
   const [errorMessage, setErrorMessage] = useState(
     authErrorParam
       ? authErrorParam === 'OAuthAccountNotLinked'
@@ -85,7 +84,7 @@ export function LoginSanctuary({ googleConfigured }: { googleConfigured: boolean
   const performCredentialsLogin = async (
     targetEmail: string,
     targetPassword: string,
-    source: 'credentials' | 'demo-student' | 'demo-admin' = 'credentials'
+    source: 'credentials' = 'credentials'
   ) => {
     setErrorMessage('');
     setSubmitting(source);
@@ -154,25 +153,13 @@ export function LoginSanctuary({ googleConfigured }: { googleConfigured: boolean
     setErrorMessage('');
     if (!googleConfigured) {
       setErrorMessage(
-        'Google OAuth keys in Frontend/.env.local are still placeholders. Add real GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET to enable Google Login, or sign in with email / demo accounts below.'
+        'Google OAuth keys in Frontend/.env.local are still placeholders. Add real GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET to enable Google Login, or sign in with email below.'
       );
       return;
     }
 
     setSubmitting('google');
     await signIn('google', { callbackUrl });
-  };
-
-  const handleDemoLogin = async (role: 'student' | 'admin') => {
-    const creds =
-      role === 'admin'
-        ? { email: 'admin@riteshyogaa.com', password: 'RiteshAdmin@2026', tag: 'demo-admin' as const }
-        : { email: 'student@riteshyogaa.com', password: 'YogaStudent@2026', tag: 'demo-student' as const };
-
-    setMode('login');
-    setEmail(creds.email);
-    setPassword(creds.password);
-    await performCredentialsLogin(creds.email, creds.password, creds.tag);
   };
 
   const isBusy = submitting !== 'idle';
@@ -389,33 +376,6 @@ export function LoginSanctuary({ googleConfigured }: { googleConfigured: boolean
               />
             </button>
           </form>
-
-            {mode === 'login' && (
-              <div className="mt-5 rounded-2xl border border-sage/18 bg-sage-pale/75 p-3.5">
-                <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-forest">
-                  <ShieldCheck size={13} className="text-sage" />
-                  Quick Demo Role Access
-                </p>
-                <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    disabled={isBusy}
-                    onClick={() => handleDemoLogin('student')}
-                    className="rounded-xl border border-sage/25 bg-white px-3 py-2 text-xs font-semibold text-forest transition hover:border-forest hover:bg-forest hover:text-white disabled:opacity-60"
-                  >
-                    {submitting === 'demo-student' ? 'Signing in...' : 'Demo Student'}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={isBusy}
-                    onClick={() => handleDemoLogin('admin')}
-                    className="rounded-xl border border-sage/25 bg-white px-3 py-2 text-xs font-semibold text-forest transition hover:border-coral hover:bg-coral hover:text-white disabled:opacity-60"
-                  >
-                    {submitting === 'demo-admin' ? 'Signing in...' : 'Demo Admin'}
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
         </div>
 

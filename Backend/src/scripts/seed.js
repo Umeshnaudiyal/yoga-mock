@@ -408,6 +408,17 @@ async function ensureSeedData() {
       emailVerified: true,
     },
     {
+      name: 'Acharya Tejendra Admin',
+      email: 'tejendrayoga@gmail.com',
+      phone: '+91 84454 11639',
+      password: 'teju@123',
+      role: ROLES.ADMIN,
+      practiceLevel: 'Deepening Practice',
+      completedSessions: 120,
+      weeklyGoalMinutes: 420,
+      emailVerified: true,
+    },
+    {
       name: 'Acharya Tejendra',
       email: env.seedUsers.instructorEmail,
       phone: '+91 98111 00002',
