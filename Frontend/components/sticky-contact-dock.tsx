@@ -9,15 +9,13 @@ import { trackEvent } from '../lib/analytics';
 const WHATSAPP_URL =
   'https://wa.me/918445411639?text=Namaste%20VedantYogkulam%2C%20I%20would%20like%20to%20enquire%20about%20your%20yoga%20classes%20and%20online%20courses.';
 
-function WhatsAppIcon({ compact = false }: { compact?: boolean }) {
+function WhatsAppIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
       fill="currentColor"
       aria-hidden="true"
-      className={
-        compact ? 'h-[19px] w-[19px] md:h-[16px] md:w-[16px]' : 'h-[20px] w-[20px] md:h-[20px] md:w-[20px]'
-      }
+      className="h-[20px] w-[20px]"
     >
       <path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.88.52 3.72 1.51 5.31L2 22l4.84-1.46A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2Zm5.84 14.12c-.24.68-1.41 1.3-1.95 1.38-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.6-1.21-3.06 0-1.45.76-2.17 1.03-2.46.27-.29.59-.36.79-.36.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.66 2.06 1.14 1.01 2.1 1.33 2.4 1.48.3.15.48.12.66-.07.18-.2.76-.88.96-1.18.2-.3.4-.25.67-.15.27.1 1.72.81 2.01.96.3.15.49.22.56.34.07.12.07.7-.17 1.38Z" />
     </svg>
@@ -31,17 +29,26 @@ function WhatsAppIcon({ compact = false }: { compact?: boolean }) {
 export function StickyContactDock() {
   const pathname = usePathname();
   const { openBooking } = useBookingModal();
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [isScrolling, setIsScrolling] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   useEffect(() => {
+    let scrollEndTimer: ReturnType<typeof setTimeout> | null = null;
+
     const onScroll = () => {
-      setIsScrolled(window.scrollY > 80);
+      setIsScrolling(true);
+      if (scrollEndTimer) clearTimeout(scrollEndTimer);
+      scrollEndTimer = setTimeout(() => {
+        setIsScrolling(false);
+      }, 260);
     };
-    onScroll();
+
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (scrollEndTimer) clearTimeout(scrollEndTimer);
+    };
   }, []);
 
   // Keep admin studio and login screens distraction-free
@@ -49,7 +56,7 @@ export function StickyContactDock() {
     return null;
   }
 
-  const compact = isScrolled && !isHovered;
+  const compact = isScrolling && !isHovered;
 
   const getScaleClass = (idx: number) => {
     if (hoveredIdx === idx) return 'md:-translate-x-1.5 md:scale-[1.24] z-20';
@@ -59,11 +66,8 @@ export function StickyContactDock() {
     return '';
   };
 
-  const iconBaseClass = `group relative flex items-center justify-center rounded-full border backdrop-blur-md shadow-[inset_0_1px_1px_rgba(255,255,255,0.8),0_2px_6px_rgba(15,28,22,0.08)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:scale-95 md:backdrop-blur-none md:border-transparent md:text-white md:shadow-[0_8px_18px_rgba(15,28,22,0.22),inset_0_1px_1px_rgba(255,255,255,0.65)] md:after:pointer-events-none md:after:absolute md:after:inset-x-1 md:after:top-0.5 md:after:h-[42%] md:after:rounded-t-[10px] md:after:bg-gradient-to-b md:after:from-white/45 md:after:to-transparent ${
-    compact
-      ? 'h-9 w-9 md:h-9 md:w-9 md:rounded-[11px]'
-      : 'h-9 w-9 md:h-11 md:w-11 md:rounded-[14px]'
-  }`;
+  const iconBaseClass =
+    'group relative flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md shadow-[inset_0_1px_1px_rgba(255,255,255,0.8),0_2px_6px_rgba(15,28,22,0.08)] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:scale-95 md:h-11 md:w-11 md:rounded-[14px] md:backdrop-blur-none md:border-transparent md:text-white md:shadow-[0_8px_18px_rgba(15,28,22,0.22),inset_0_1px_1px_rgba(255,255,255,0.65)] md:after:pointer-events-none md:after:absolute md:after:inset-x-1 md:after:top-0.5 md:after:h-[42%] md:after:rounded-t-[10px] md:after:bg-gradient-to-b md:after:from-white/45 md:after:to-transparent';
 
   const mobileItemWrapClass =
     'flex flex-col items-center justify-center gap-0.5 px-0.5 md:flex-none md:px-0';
@@ -93,17 +97,11 @@ export function StickyContactDock() {
         setIsHovered(false);
         setHoveredIdx(null);
       }}
-      className={`fixed z-40 transition-all duration-300 max-md:left-1/2 max-md:-translate-x-1/2 ${
-        compact
-          ? 'bottom-2 md:bottom-auto md:right-2.5 md:top-1/2 md:-translate-y-1/2'
-          : 'bottom-2.5 md:bottom-auto md:right-4 md:top-1/2 md:-translate-y-1/2'
-      }`}
+      className="fixed bottom-2.5 z-40 max-md:left-1/2 max-md:-translate-x-1/2 md:bottom-auto md:right-4 md:top-1/2 md:-translate-y-1/2"
     >
       <div
-        className={`relative flex w-auto flex-row items-center justify-center border border-white/75 bg-white/55 shadow-[0_12px_32px_rgba(12,24,18,0.18),0_2px_8px_rgba(12,24,18,0.08),inset_0_1px_1px_rgba(255,255,255,0.95),inset_0_-1px_1px_rgba(255,255,255,0.35)] ring-1 ring-black/[0.04] backdrop-blur-2xl backdrop-saturate-150 transition-all duration-300 md:flex-col md:border-white/60 md:bg-white/45 md:shadow-[0_20px_48px_rgba(18,34,26,0.18),inset_0_1px_1px_rgba(255,255,255,0.9)] md:ring-0 md:backdrop-saturate-100 ${
-          compact
-            ? 'gap-1.5 rounded-full px-2.5 py-1 opacity-95 md:gap-1.5 md:rounded-[18px] md:p-1.5 md:opacity-85'
-            : 'gap-2 rounded-full px-3 py-1.5 opacity-100 md:gap-2.5 md:rounded-[22px] md:p-2'
+        className={`relative flex w-auto origin-bottom flex-row items-center justify-center gap-2 rounded-full border border-white/75 bg-white/55 px-3 py-1.5 shadow-[0_12px_32px_rgba(12,24,18,0.18),0_2px_8px_rgba(12,24,18,0.08),inset_0_1px_1px_rgba(255,255,255,0.95),inset_0_-1px_1px_rgba(255,255,255,0.35)] ring-1 ring-black/[0.04] backdrop-blur-2xl backdrop-saturate-150 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform md:origin-right md:flex-col md:gap-2.5 md:rounded-[22px] md:border-white/60 md:bg-white/45 md:p-2 md:shadow-[0_20px_48px_rgba(18,34,26,0.18),inset_0_1px_1px_rgba(255,255,255,0.9)] md:ring-0 md:backdrop-saturate-100 ${
+          compact ? 'scale-[0.84] opacity-85' : 'scale-100 opacity-100'
         }`}
       >
         {/* Top iOS/macOS glass specular rim */}
@@ -159,7 +157,7 @@ export function StickyContactDock() {
           >
             {glossSweepSpan('1.8s')}
             <span className="relative z-10 transition-transform duration-300 group-hover:scale-110 md:group-hover:rotate-6">
-              <WhatsAppIcon compact={compact} />
+              <WhatsAppIcon />
             </span>
             <span className={tooltipClass}>WhatsApp Us</span>
           </span>
@@ -169,11 +167,7 @@ export function StickyContactDock() {
         {/* Subtle Divider */}
         <span
           aria-hidden="true"
-          className={`bg-sage/20 transition-all duration-300 md:bg-ink/15 ${
-            compact
-              ? 'h-5 w-px md:my-0 md:h-px md:w-4'
-              : 'h-6 w-px md:my-0.5 md:h-px md:w-6'
-          }`}
+          className="h-6 w-px bg-sage/20 md:my-0.5 md:h-px md:w-6 md:bg-ink/15"
         />
 
         {/* 3. Direct Call */}

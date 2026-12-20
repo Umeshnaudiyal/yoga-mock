@@ -419,7 +419,7 @@ export function LoginSanctuary({ googleConfigured }: { googleConfigured: boolean
 
           <div className="flex flex-col gap-5 rounded-3xl border border-white/15 bg-white/[0.08] p-4 sm:flex-row sm:items-stretch lg:p-5">
             <img
-              src="/images/hero-Ritesh.webp"
+              src="/images/hero-ritesh.webp"
               alt="Acharya Tejendra meditating in Rishikesh"
               width={192}
               height={240}

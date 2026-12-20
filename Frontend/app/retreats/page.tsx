@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
+  ArrowRight,
   ArrowUpRight,
+  Award,
   BedDouble,
   CalendarDays,
   Check,
@@ -9,11 +11,9 @@ import {
   Compass,
   Leaf,
   MapPin,
-  MoonStar,
-  PlaneLanding,
+  MessageCircle,
   Sparkles,
-  Sun,
-  Sunrise,
+  UserCheck,
   Users,
   Utensils,
 } from 'lucide-react';
@@ -22,22 +22,23 @@ import { Reveal } from '../../components/reveal';
 import { SectionHeading } from '../../components/section-heading';
 import { SiteFooter } from '../../components/site-footer';
 import { SiteHeader } from '../../components/site-header';
-
-const asset = 'https://www.riteshyogaa.com';
+import { resolveMediaUrl } from '../../lib/backend-api';
+import { BACKEND_API_URL } from '../../lib/constants';
+import type { OnlineCourse } from '../../lib/online-courses-data';
 
 export const metadata: Metadata = {
-  title: 'VedantYogkulam Retreats · Rishikesh, Himalayas & Coastal Immersions | VEDANTYOGKULAM',
+  title: 'Offline Yoga Courses & Rishikesh Retreats | VEDANTYOGKULAM',
   description:
-    'Join intimate VedantYogkulam Retreats across Tapovan Rishikesh, Dharamsala & Goa — boutique nature stays, organic sattvic cuisine, Ayurveda, sound healing, and breathwork.',
+    'Train in person with Acharya Tejendra at VedantYogkulam in Rishikesh. Explore offline Hatha, Pranayama, alignment intensives, and residential retreats.',
   openGraph: {
-    title: 'VedantYogkulam Retreats · Rishikesh, Himalayas & Coastal Immersions | VEDANTYOGKULAM',
+    title: 'Offline Yoga Courses & Rishikesh Retreats | VEDANTYOGKULAM',
     description:
-      'Join intimate VedantYogkulam Retreats across Tapovan Rishikesh, Dharamsala & Goa — boutique nature stays, organic sattvic cuisine, Ayurveda, sound healing, and breathwork.',
+      'Train in person with Acharya Tejendra at VedantYogkulam in Rishikesh — offline yoga courses, alignment intensives, and riverside retreats.',
     type: 'website',
     images: [
       {
         url: '/images/strength-ganga-bg.jpg',
-        alt: 'Acharya Tejendra — VedantYogkulam Retreats',
+        alt: 'Acharya Tejendra — VedantYogkulam Rishikesh Offline Courses & Retreats',
       },
     ],
   },
@@ -47,101 +48,224 @@ export const metadata: Metadata = {
   },
 };
 
-const retreatHighlights = [
-  ['5–7 Nights', 'Deep nervous-system reset', CalendarDays],
-  ['Tapovan & Mountains', 'Curated Indian sanctuaries', MapPin],
-  ['Max 12 Guests', 'Intimate personal guidance', Users],
-  ['All-Inclusive', 'Stay, sattvic dining & tours', Utensils],
+const WHATSAPP_OFFLINE_URL =
+  'https://wa.me/918445411639?text=Namaste%20Acharya%20Tejendra%2C%20I%20would%20like%20to%20enquire%20about%20offline%20yoga%20courses%20and%20retreats%20in%20Rishikesh.';
+
+const studioHighlights = [
+  ['1-on-1 & Small Group', 'Personal guidance by Acharya Tejendra', UserCheck],
+  ['Rishikesh Studio', 'Chandreswar Nagar, Rishikesh 249201', MapPin],
+  ['Hands-On Alignment', 'Posture, props, bolsters & breathwork', Users],
+  ['Residential Support', 'Guidance on stay & sattvic meals', Utensils],
 ] as const;
 
-const retreatEditions = [
+const studioGallery = [
   {
-    badge: 'Flagship Sanctuary',
-    location: 'Tapovan, Rishikesh',
-    season: 'Spring & Autumn Batches',
-    duration: '7 Nights · From $890 USD',
-    title: 'Himalayan Silence & Ganga Awakening',
-    summary:
-      'Rooted in the hills above Laxman Jhula with morning pranayama terraces, sacred Ganga Aarti ceremonies, and restorative movement.',
-    highlights: ['Mountain cottages', 'Ganga Aarti walk', 'Sound healing'],
-    image: `${asset}/marketing/footer.webp`,
+    title: 'Assisted Spine & Backbend Alignment',
+    tag: 'Studio Practice',
+    caption:
+      'Guided standing backbends and shoulder opening in our sunlit Himalayan studio hall with personal posture cues from Acharya Tejendra.',
+    image: '/images/retreat-studio-backbend.jpg',
   },
   {
-    badge: 'Summer Sanctuary',
-    location: 'Dharamsala, Himalayas',
-    season: 'June – August Batches',
-    duration: '6 Nights · From $840 USD',
-    title: 'Cedar Mist Meditation & Somatic Flow',
-    summary:
-      'Cool pine-scented elevation designed for burnout recovery, guided silent mornings, cedar ridge walks, and deep Yoga Nidra.',
-    highlights: ['Cedar trails', 'Tibetan singing bowls', 'Herbal therapies'],
-    image: '/images/strength-ganga-bg.jpg',
+    title: 'Grounding Hip & Floor Sadhana',
+    tag: 'Mindful Mobility',
+    caption:
+      'Unhurried floor sequences using blocks and breath awareness to release deep tension safely at your own pace.',
+    image: '/images/retreat-studio-floor.jpg',
   },
   {
-    badge: 'Winter Immersion',
-    location: 'Coastal Sanctuary, Goa',
-    season: 'December – February Batches',
-    duration: '5 Nights · From $950 USD',
-    title: 'Coastal Ayurveda & Nervous System Rest',
-    summary:
-      'Warm sea breeze mornings paired with detoxifying Ayurvedic dining, ocean-horizon breathwork, and spacious afternoon stillness.',
-    highlights: ['Ayurvedic consults', 'Organic seasonal menu', 'Sunset yin'],
-    image: 'https://www.vinyasayogaashram.com/dev/wp-content/uploads/2026/09/sound-healing-home.jpeg',
+    title: 'Restorative Bolster & Pranayama',
+    tag: 'Deep Recovery',
+    caption:
+      'Supported heart-opening and guided breathwork on bolsters to calm the nervous system after intensive practice.',
+    image: '/images/retreat-studio-bolster.jpg',
   },
 ] as const;
 
-const retreatSchedule = [
-  ['06:00 AM', 'Morning Yoga & Alignment', 'Wake gently with breath-led Hatha and spinal opening'],
-  ['07:15 AM', 'Pranayama & Meditation', 'Clear mental fatigue on open terrace or nature ridge'],
-  ['08:30 AM', 'Organic Sattvic Breakfast', 'Fresh tropical fruit, herbal teas & warm nourishment'],
-  ['10:30 AM', 'Nature Walks & Chanting', 'Guided forest/river walks, mindfulness & philosophy'],
-  ['01:00 PM', 'Mindful Lunch & Free Hours', 'Sattvic meals followed by quiet journaling or Ayurveda spa'],
-  ['05:00 PM', 'Restorative Flow & Sound Healing', 'Evening slow yin release, singing bowls & deep rest'],
+const offlineTracks = [
+  {
+    eyebrow: 'Personal Mentorship',
+    title: '1-on-1 Private Offline Sadhana',
+    summary:
+      'Tailored daily sessions in Rishikesh directly with Acharya Tejendra — built around your posture, flexibility, recovery goals, and breathing rhythm.',
+    points: [
+      'Custom Hatha, Ashtanga & Pranayama progression',
+      'Direct hands-on alignment & prop work',
+      'Flexible morning or evening Rishikesh timings',
+    ],
+  },
+  {
+    eyebrow: 'Small-Group Intensive',
+    title: 'Offline Studio Immersion (Rishikesh)',
+    summary:
+      'Train in an intimate studio batch with Acharya Tejendra combining morning asana, alignment mechanics, pranayama, and restorative yoga.',
+    points: [
+      'Small-group attention in our Rishikesh hall',
+      'Aerial, bolster & block-assisted alignment',
+      'Ideal for 1-week to 4-week stays in Rishikesh',
+    ],
+  },
+  {
+    eyebrow: 'Riverside & Ashram Flow',
+    title: 'VedantYogkulam Retreat Experience',
+    summary:
+      'Step away from screen fatigue and practice beside the Ganga with guided meditation, mantra chanting, and calm Himalayan stillness.',
+    points: [
+      'Sunrise Ganga bank meditation & pranayama',
+      'Sattvic nourishment & quiet reflection',
+      'Dehradun (DED) arrival guidance available',
+    ],
+  },
 ] as const;
 
-const stayFeatures = [
-  'Private or twin stone-and-timber nature rooms with serene valley light',
-  '3 warm sattvic vegetarian / vegan meals cooked fresh daily (gluten/dairy flexible)',
-  'Ayurvedic herbal infusions, fire rituals & Ganga waterfall outings included',
-  'Seamless Dehradun (DED) airport coordination & English-speaking hosts',
+const dailyFlow = [
+  ['06:30 AM', 'Morning Pranayama & Dhyana', 'Breath awareness and stillness led by Acharya Tejendra'],
+  ['07:30 AM', 'Hatha & Alignment Practice', 'Guided posture work with blocks, bolsters, and personal cues'],
+  ['09:00 AM', 'Sattvic Breakfast & Rest', 'Unhurried nourishment and quiet time in Rishikesh'],
+  ['11:00 AM', 'Technique & Mobility Workshop', 'Backbends, hip opening, or breath mechanics in small groups'],
+  ['05:00 PM', 'Restorative Yin & Relaxation', 'Supported bolster practice and evening calm'],
 ] as const;
 
-const audienceFit = [
-  'Founders, leaders & creatives stepping away from chronic screen urgency',
-  'Solo international travelers seeking a safe, authentic Indian sanctuary',
-  'Beginners & intermediates looking for personal alignment instead of crowded halls',
-  'Anyone longing for unhurried mornings, honest conversation & deep sleep',
+const includedSupport = [
+  'Direct personal training exclusively with Acharya Tejendra',
+  'All studio props provided — mats, wooden blocks, bolsters & aerial silks',
+  'Assistance finding peaceful nearby ashram or guest-house rooms in Rishikesh',
+  'Direct WhatsApp & Dehradun (DED) airport arrival coordination',
 ] as const;
 
-const retreatRhythm = [
-  [
-    '01',
-    'Move',
-    'Morning asana and pranayama calibrated to your body’s mobility rather than rigid intensity.',
-    Sunrise,
-  ],
-  [
-    '02',
-    'Restore',
-    'Organic Ayurvedic meals, forest walks, and optional body therapies that reset digestion and sleep.',
-    Sun,
-  ],
-  [
-    '03',
-    'Return',
-    'Evening stillness, fire ceremonies, and lasting tools you actually bring back into city life.',
-    MoonStar,
-  ],
+const whoJoins = [
+  'Students traveling to Rishikesh who want authentic, uncrowded guidance',
+  'Beginners & intermediates seeking safe hands-on posture correction',
+  'Practitioners recovering from stiffness, burnout, or desk posture',
+  'Online students ready to meet Acharya Tejendra in person',
 ] as const;
 
-export default function RetreatsPage() {
+async function fetchLiveCourses(): Promise<OnlineCourse[]> {
+  try {
+    const res = await fetch(`${BACKEND_API_URL.replace(/\/+$/, '')}/courses`, {
+      cache: 'no-store',
+    });
+    if (!res.ok) return [];
+    const json = (await res.json()) as { data?: { courses?: OnlineCourse[] } };
+    return (json?.data?.courses || []).filter((c) => c.status === 'published');
+  } catch {
+    return [];
+  }
+}
+
+export default async function RetreatsPage() {
+  const liveCourses = await fetchLiveCourses();
+
   return (
     <main className="overflow-x-clip bg-cream text-ink">
       <SiteHeader solid />
 
-      <section className="border-b border-sage/12 bg-white px-2.5 pb-5 pt-20 sm:px-8 sm:pb-8 sm:pt-24 lg:px-0 lg:pt-26">
+      {/* Editorial Hero: Image-first showcase for Offline Courses & Retreats in Rishikesh */}
+      <section className="relative overflow-hidden border-b border-sage/15 bg-gradient-to-b from-white via-[#faf8f3] to-cream px-3 pb-10 pt-22 sm:px-8 sm:pb-16 sm:pt-28 lg:px-0 lg:pb-20 lg:pt-30">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-sage-pale/60 blur-3xl"
+        />
+        <div className="mx-auto grid w-full max-w-[1920px] items-center gap-8 lg:w-[92%] lg:grid-cols-12 lg:gap-12 2xl:w-[88%]">
+          <div className="lg:col-span-6">
+            <Reveal>
+              <span className="inline-flex items-center gap-2 rounded-full border border-sage/25 bg-sage-pale/70 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-forest">
+                <MapPin size={12} className="text-coral" />
+                Rishikesh · Offline Courses &amp; Retreats
+              </span>
+              <h1 className="mt-4 font-display text-3xl font-extrabold leading-[1.08] tracking-[-0.03em] text-ink sm:text-5xl lg:text-[54px]">
+                Practice in person with{' '}
+                <span className="text-forest">Acharya Tejendra.</span>
+              </h1>
+              <p className="mt-4 max-w-xl text-sm leading-6 text-ink/72 sm:text-base sm:leading-7">
+                Join VedantYogkulam in Chandreswar Nagar, Rishikesh for focused offline yoga
+                courses, hands-on alignment intensives, and serene riverside retreats — guided
+                personally by Acharya Tejendra in small, unhurried batches.
+              </p>
+
+              <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8">
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center gap-2 rounded-full bg-forest px-6 py-3 text-xs font-bold uppercase tracking-[0.14em] text-white shadow-[0_14px_30px_rgba(24,49,38,0.22)] transition hover:-translate-y-0.5 hover:bg-[#193326]"
+                >
+                  <span>Apply for Offline Course</span>
+                  <ArrowRight size={14} />
+                </Link>
+                <a
+                  href={WHATSAPP_OFFLINE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-forest/25 bg-white px-6 py-3 text-xs font-bold uppercase tracking-[0.14em] text-forest transition hover:border-forest hover:bg-sage-pale/60"
+                >
+                  <MessageCircle size={14} />
+                  <span>WhatsApp for Dates</span>
+                </a>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-sage/15 pt-5 text-xs font-semibold text-ink/70">
+                <span className="inline-flex items-center gap-1.5">
+                  <UserCheck size={14} className="text-coral" />
+                  1-on-1 &amp; Small Group Mentorship
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Award size={14} className="text-forest" />
+                  Traditional Rishikesh Lineage
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <CalendarDays size={14} className="text-forest" />
+                  Custom &amp; Seasonal Dates
+                </span>
+              </div>
+            </Reveal>
+          </div>
+
+          <div className="lg:col-span-6">
+            <Reveal delay={90}>
+              <div className="grid grid-cols-12 gap-3 sm:gap-4">
+                <div className="col-span-7 overflow-hidden rounded-2xl border border-sage/20 bg-white p-1.5 shadow-[0_22px_54px_rgba(25,46,35,0.12)]">
+                  <div className="relative overflow-hidden rounded-xl">
+                    <img
+                      src="/images/strength-ganga-bg.jpg"
+                      alt="Acharya Tejendra meditating beside the Ganga in Rishikesh"
+                      className="aspect-[4/4.5] w-full object-cover object-center"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0f2017]/90 via-[#0f2017]/40 to-transparent p-3.5 text-white sm:p-4">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-sand">
+                        Lead Trainer · Founder
+                      </p>
+                      <p className="mt-0.5 font-display text-sm font-bold sm:text-base">
+                        Acharya Tejendra · Rishikesh
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="col-span-5 flex flex-col gap-3 sm:gap-4">
+                  <div className="overflow-hidden rounded-2xl border border-sage/20 bg-white p-1.5 shadow-[0_16px_40px_rgba(25,46,35,0.1)]">
+                    <img
+                      src="/images/retreat-studio-backbend.jpg"
+                      alt="Studio backbend alignment practice at VedantYogkulam Rishikesh"
+                      className="aspect-[4/3.6] w-full rounded-xl object-cover object-center"
+                    />
+                  </div>
+                  <div className="overflow-hidden rounded-2xl border border-sage/20 bg-white p-1.5 shadow-[0_16px_40px_rgba(25,46,35,0.1)]">
+                    <img
+                      src="/images/practice-warrior-rishikesh.jpg"
+                      alt="Acharya Tejendra practicing Warrior II by the Ganga"
+                      className="aspect-[4/3.4] w-full rounded-xl object-cover object-center"
+                    />
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* 4-column Highlights Strip */}
+      <section className="border-b border-sage/12 bg-white px-2.5 py-5 sm:px-8 sm:py-7 lg:px-0">
         <div className="mx-auto grid w-full max-w-[1920px] grid-cols-2 gap-2.5 sm:gap-4 lg:w-[92%] lg:grid-cols-4 lg:gap-5 2xl:w-[88%]">
-          {retreatHighlights.map(([title, sub, Icon], index) => (
+          {studioHighlights.map(([title, sub, Icon], index) => (
             <Reveal key={title} delay={index * 60}>
               <div className="flex h-full items-start gap-2.5 rounded-lg border border-sage/15 bg-cream/65 p-3 sm:items-center sm:gap-3.5 sm:rounded-xl sm:p-4">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-forest text-sand sm:h-10 sm:w-10">
@@ -149,7 +273,7 @@ export default function RetreatsPage() {
                 </span>
                 <div className="min-w-0">
                   <p className="text-xs font-extrabold text-ink sm:text-sm">{title}</p>
-                  <p className="mt-0.5 text-[11px] leading-snug text-ink/60 sm:text-xs">{sub}</p>
+                  <p className="mt-0.5 text-[11px] leading-4 text-ink/60 sm:text-xs">{sub}</p>
                 </div>
               </div>
             </Reveal>
@@ -157,77 +281,48 @@ export default function RetreatsPage() {
         </div>
       </section>
 
-      <section className="px-2.5 py-8 sm:px-8 sm:py-16 lg:px-0 lg:py-22">
+      {/* Real Studio Visual Showcase using the 3 newly shared images */}
+      <section className="px-2.5 py-10 sm:px-8 sm:py-16 lg:px-0 lg:py-22">
         <div className="mx-auto w-full max-w-[1920px] lg:w-[92%] 2xl:w-[88%]">
           <Reveal>
-            <div className="mb-6 flex flex-col justify-between gap-3 sm:mb-10 sm:flex-row sm:items-end">
+            <div className="mb-7 flex flex-col justify-between gap-4 sm:mb-10 sm:flex-row sm:items-end">
               <SectionHeading
                 align="left"
-                eyebrow="Curated retreat editions"
-                title="Three tranquil sanctuaries across India."
-                description="Each VedantYogkulam retreat hosts up to 12 guests so every practice, meal, and silence feels personal."
+                eyebrow="Inside Our Rishikesh Studio"
+                title="Real sessions. Authentic alignment."
+                description="Every offline course is taught personally by Acharya Tejendra in our sunlit Rishikesh hall equipped with mats, wooden blocks, bolsters, and aerial silks."
               />
               <Link
                 href="/contact"
                 className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold uppercase tracking-[0.13em] text-forest transition hover:text-coral"
               >
-                <span>Tapovan flagship map</span>
+                <span>Visit Rishikesh Campus</span>
                 <ArrowUpRight size={14} />
               </Link>
             </div>
           </Reveal>
 
           <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
-            {retreatEditions.map((edition, index) => (
-              <Reveal key={edition.title} delay={index * 80}>
-                <article className="group flex h-full flex-col overflow-hidden rounded-lg border border-sage/18 bg-white shadow-[0_12px_34px_rgba(56,75,61,0.06)] transition duration-300 hover:-translate-y-1 sm:rounded-xl">
+            {studioGallery.map((item, index) => (
+              <Reveal key={item.title} delay={index * 80}>
+                <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-sage/18 bg-white shadow-[0_14px_38px_rgba(56,75,61,0.07)] transition duration-300 hover:-translate-y-1">
                   <div className="relative overflow-hidden">
                     <img
-                      src={edition.image}
-                      alt={edition.title}
-                      className="aspect-[1.5] w-full object-cover transition duration-700 group-hover:scale-105"
+                      src={item.image}
+                      alt={item.title}
+                      className="aspect-[1.25] w-full object-cover object-center transition duration-700 group-hover:scale-105"
                     />
                     <span className="absolute left-3 top-3 rounded-md bg-sand px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-forest shadow-xs">
-                      {edition.badge}
-                    </span>
-                    <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-md bg-forest/88 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-white backdrop-blur-xs">
-                      <MapPin size={11} className="text-sand" />
-                      {edition.location}
+                      {item.tag}
                     </span>
                   </div>
-
-                  <div className="flex flex-1 flex-col p-3.5 sm:p-6">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-sage">
-                      {edition.season}
+                  <div className="flex flex-1 flex-col p-4 sm:p-6">
+                    <h2 className="font-display text-lg font-extrabold text-ink sm:text-xl">
+                      {item.title}
+                    </h2>
+                    <p className="mt-2 flex-1 text-xs leading-5 text-ink/68 sm:text-sm sm:leading-6">
+                      {item.caption}
                     </p>
-                    <h3 className="mt-1.5 font-display text-xl font-bold leading-snug tracking-[-0.025em] text-ink sm:text-2xl">
-                      {edition.title}
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-6 text-ink/62">{edition.summary}</p>
-
-                    <div className="mt-3.5 flex flex-wrap gap-1.5">
-                      {edition.highlights.map((item) => (
-                        <span
-                          key={item}
-                          className="rounded-md bg-sage-pale px-2 py-1 text-[11px] font-semibold text-forest"
-                        >
-                          {item}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="mt-auto pt-4 sm:pt-5">
-                      <div className="flex items-center justify-between border-t border-sage/12 pt-3 text-xs">
-                        <span className="font-bold text-ink/70">{edition.duration}</span>
-                        <Link
-                          href="/contact"
-                          className="inline-flex items-center gap-1 font-bold uppercase tracking-[0.12em] text-forest transition hover:text-coral"
-                        >
-                          <span>Check dates</span>
-                          <ArrowUpRight size={14} />
-                        </Link>
-                      </div>
-                    </div>
                   </div>
                 </article>
               </Reveal>
@@ -236,8 +331,147 @@ export default function RetreatsPage() {
         </div>
       </section>
 
-      <section className="bg-sage-pale px-2.5 py-8 sm:px-8 sm:py-16 lg:px-0 lg:py-22">
-        <div className="mx-auto grid w-full max-w-[1920px] gap-5 sm:gap-8 lg:w-[92%] lg:grid-cols-[1.08fr_0.92fr] lg:items-start 2xl:w-[88%]">
+      {/* Offline Courses & Training Formats */}
+      <section className="border-y border-sage/12 bg-white px-2.5 py-10 sm:px-8 sm:py-16 lg:px-0 lg:py-22">
+        <div className="mx-auto w-full max-w-[1920px] lg:w-[92%] 2xl:w-[88%]">
+          <Reveal>
+            <div className="mb-7 flex flex-col justify-between gap-4 sm:mb-10 sm:flex-row sm:items-end">
+              <SectionHeading
+                align="left"
+                eyebrow="Offline Programs in Rishikesh"
+                title="Choose how you want to train offline."
+                description="All offline courses are guided directly by Acharya Tejendra — our sole lead trainer — so your practice receives complete personal focus."
+              />
+              <a
+                href={WHATSAPP_OFFLINE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold uppercase tracking-[0.13em] text-forest transition hover:text-coral"
+              >
+                <span>Ask about offline fees &amp; dates</span>
+                <ArrowUpRight size={14} />
+              </a>
+            </div>
+          </Reveal>
+
+          <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
+            {offlineTracks.map((track, index) => (
+              <Reveal key={track.title} delay={index * 80}>
+                <article className="flex h-full flex-col justify-between rounded-xl border border-sage/20 bg-cream/45 p-5 shadow-[0_12px_32px_rgba(56,75,61,0.05)] sm:p-7">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-coral">
+                      {track.eyebrow}
+                    </p>
+                    <h3 className="mt-2 font-display text-xl font-extrabold text-ink sm:text-2xl">
+                      {track.title}
+                    </h3>
+                    <p className="mt-2.5 text-xs leading-6 text-ink/70 sm:text-sm">
+                      {track.summary}
+                    </p>
+                    <ul className="mt-4 space-y-2 border-t border-sage/12 pt-4">
+                      {track.points.map((point) => (
+                        <li
+                          key={point}
+                          className="flex items-start gap-2 text-xs leading-5 text-ink/80"
+                        >
+                          <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-forest text-white">
+                            <Check size={10} strokeWidth={2.5} />
+                          </span>
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="mt-6 pt-2">
+                    <Link
+                      href="/contact"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-forest px-5 py-2.5 text-xs font-bold uppercase tracking-[0.13em] text-white transition hover:bg-[#193326]"
+                    >
+                      <span>Enquire &amp; Reserve</span>
+                      <ArrowRight size={13} />
+                    </Link>
+                  </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Live Published Courses from Database (No static fake courses) */}
+      {liveCourses.length > 0 && (
+        <section className="px-2.5 py-10 sm:px-8 sm:py-16 lg:px-0 lg:py-20">
+          <div className="mx-auto w-full max-w-[1920px] lg:w-[92%] 2xl:w-[88%]">
+            <Reveal>
+              <div className="mb-7 flex flex-col justify-between gap-4 sm:mb-10 sm:flex-row sm:items-end">
+                <SectionHeading
+                  align="left"
+                  eyebrow="Live Schedule & Programs"
+                  title="Currently open courses with Acharya Tejendra."
+                  description="Active cohorts published from our studio catalog — join online now or request an offline Rishikesh seat."
+                />
+                <Link
+                  href="/online-courses"
+                  className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold uppercase tracking-[0.13em] text-forest transition hover:text-coral"
+                >
+                  <span>View all live courses</span>
+                  <ArrowUpRight size={14} />
+                </Link>
+              </div>
+            </Reveal>
+
+            <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+              {liveCourses.slice(0, 3).map((course, index) => (
+                <Reveal key={course.slug} delay={index * 70}>
+                  <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-sage/18 bg-white shadow-[0_12px_34px_rgba(56,75,61,0.06)] transition duration-300 hover:-translate-y-1">
+                    <div className="relative overflow-hidden">
+                      <img
+                        src={resolveMediaUrl(course.thumbnail, '/images/hero-ritesh.webp')}
+                        alt={course.title}
+                        className="aspect-[1.52] w-full object-cover transition duration-700 group-hover:scale-105"
+                      />
+                      {course.durationLabel && (
+                        <span className="absolute left-3 top-3 rounded-md bg-sand px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-forest shadow-xs">
+                          {course.durationLabel}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-1 flex-col p-4 sm:p-6">
+                      <h3 className="font-display text-lg font-extrabold text-ink sm:text-xl">
+                        {course.title}
+                      </h3>
+                      <p className="mt-2 flex-1 text-xs leading-5 text-ink/65 sm:text-sm sm:leading-6">
+                        {course.summary || course.subtitle}
+                      </p>
+                      <div className="mt-4 flex items-center justify-between border-t border-sage/12 pt-3.5">
+                        <Link
+                          href={`/online-courses/${course.slug}`}
+                          className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.13em] text-forest transition hover:text-coral"
+                        >
+                          <span>View Program</span>
+                          <ArrowRight size={13} />
+                        </Link>
+                        <Link
+                          href="/contact"
+                          className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.13em] text-coral transition hover:text-forest"
+                        >
+                          <span>Enquire Offline</span>
+                          <ArrowUpRight size={13} />
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Daily Schedule & Inclusions */}
+      <section className="px-2.5 py-8 sm:px-8 sm:py-16 lg:px-0 lg:py-22">
+        <div className="mx-auto grid w-full max-w-[1920px] gap-4 sm:gap-8 lg:w-[92%] lg:grid-cols-[1.15fr_0.85fr] 2xl:w-[88%]">
           <Reveal>
             <div className="rounded-lg border border-sage/18 bg-white p-3.5 shadow-[0_12px_34px_rgba(56,75,61,0.06)] sm:rounded-xl sm:p-7">
               <div className="flex items-center gap-2.5 border-b border-sage/12 pb-3.5">
@@ -249,13 +483,13 @@ export default function RetreatsPage() {
                     VedantYogkulam daily flow
                   </p>
                   <h2 className="font-display text-lg font-extrabold text-ink sm:text-2xl">
-                    A typical day at VedantYogkulam
+                    A typical day in Rishikesh
                   </h2>
                 </div>
               </div>
 
               <div className="mt-4 space-y-2.5 sm:mt-5">
-                {retreatSchedule.map(([time, title, detail]) => (
+                {dailyFlow.map(([time, title, detail]) => (
                   <div
                     key={time}
                     className="flex flex-col gap-1 rounded-lg bg-cream/65 p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
@@ -281,12 +515,15 @@ export default function RetreatsPage() {
                     <BedDouble size={16} />
                   </span>
                   <h3 className="font-display text-base font-extrabold text-ink sm:text-xl">
-                    Stays, dining &amp; airport arrival
+                    Studio props, stays &amp; arrival
                   </h3>
                 </div>
                 <ul className="mt-3.5 space-y-2.5">
-                  {stayFeatures.map((item) => (
-                    <li key={item} className="flex items-start gap-2.5 text-xs leading-5 text-ink/75 sm:text-sm">
+                  {includedSupport.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-2.5 text-xs leading-5 text-ink/75 sm:text-sm"
+                    >
                       <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-sage/15 text-forest">
                         <Check size={12} strokeWidth={2.5} />
                       </span>
@@ -304,12 +541,15 @@ export default function RetreatsPage() {
                     <Compass size={16} />
                   </span>
                   <h3 className="font-display text-base font-extrabold text-ink sm:text-xl">
-                    Designed for global rest seekers
+                    Who joins our offline sessions
                   </h3>
                 </div>
                 <ul className="mt-3.5 space-y-2.5">
-                  {audienceFit.map((item) => (
-                    <li key={item} className="flex items-start gap-2.5 text-xs leading-5 text-ink/75 sm:text-sm">
+                  {whoJoins.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-2.5 text-xs leading-5 text-ink/75 sm:text-sm"
+                    >
                       <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-sage-pale text-forest">
                         <Sparkles size={11} />
                       </span>
@@ -323,74 +563,41 @@ export default function RetreatsPage() {
         </div>
       </section>
 
-      <section className="px-2.5 py-8 sm:px-8 sm:py-16 lg:px-0 lg:py-22">
-        <div className="mx-auto w-full max-w-[1920px] lg:w-[92%] 2xl:w-[88%]">
-          <Reveal>
-            <SectionHeading
-              eyebrow="The sanctuary philosophy"
-              title="A retreat is a return, not an escape."
-            />
-          </Reveal>
-
-          <div className="mt-6 grid gap-3 sm:mt-10 sm:gap-5 md:grid-cols-3">
-            {retreatRhythm.map(([step, title, text, Icon], index) => (
-              <Reveal key={title} delay={index * 80}>
-                <article className="h-full rounded-lg border border-sage/15 bg-white p-4 shadow-[0_10px_28px_rgba(56,75,61,0.05)] sm:rounded-xl sm:p-6">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-sage">
-                      {step}
-                    </span>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sage-pale text-forest">
-                      <Icon size={16} />
-                    </span>
-                  </div>
-                  <h3 className="mt-4 font-display text-xl font-bold text-ink sm:mt-6 sm:text-2xl">
-                    {title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-6 text-ink/62">{text}</p>
-                </article>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
+      {/* Bottom CTA */}
       <section className="relative overflow-hidden bg-forest px-2.5 py-10 text-white sm:px-8 sm:py-18 lg:px-10">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_20%,rgba(211,181,129,0.18),transparent_34%)]" />
         <Reveal>
           <div className="relative mx-auto max-w-3xl text-center">
             <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.22em] text-sand">
               <Leaf size={13} />
-              Priority seasonal invitations
+              Chandreswar Nagar, Rishikesh 249201
             </p>
             <h2 className="mt-3 font-display text-2xl font-bold leading-tight tracking-[-0.035em] sm:mt-4 sm:text-5xl">
-              Bring less. Feel more.
+              Step onto the mat with Acharya Tejendra.
             </h2>
             <p className="mt-3 text-sm leading-6 text-white/75 sm:mt-4 sm:text-[15px] sm:leading-7">
-              Share which sanctuary fits your travel calendar and receive upcoming dates, room options,
-              and Dehradun arrival support.
+              Share your preferred travel dates in Rishikesh and whether you want 1-on-1 offline
+              mentorship or a small-group studio batch.
             </p>
             <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:mt-8 sm:flex-row">
               <ActionLink href="/contact" light>
-                Request retreat dates
+                Enquire for Offline Dates
               </ActionLink>
-              <Link
-                href="/contact"
+              <a
+                href={WHATSAPP_OFFLINE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="group inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.15em] text-sand transition hover:text-white"
               >
-                <PlaneLanding size={14} />
-                <span>View Rishikesh sanctuary map</span>
-                <ArrowUpRight
-                  size={14}
-                  className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                />
-              </Link>
+                <span>Message on WhatsApp</span>
+                <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5" />
+              </a>
             </div>
           </div>
         </Reveal>
       </section>
 
-      <SiteFooter showBanner={false} />
+      <SiteFooter />
     </main>
   );
 }
