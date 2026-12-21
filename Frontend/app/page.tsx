@@ -19,6 +19,7 @@ import { ActionLink } from '../components/action-link';
 import { ExperienceSection } from '../components/experience-section';
 import { FooterMandala } from '../components/footer-enquiry-banner';
 import { HomeBookGallerySection } from '../components/home-book-gallery-section';
+import { LiveGuidanceSection } from '../components/live-guidance-section';
 import { HomeOnlineCoursesSection } from '../components/home-online-courses-section';
 import { HomePromoBannerSection } from '../components/home-promo-banner-section';
 import { JournalPreviewSection } from '../components/journal-preview-section';
@@ -101,44 +102,53 @@ export default function Home() {
 
         <div
           id="top"
-          className="relative z-10 mx-auto grid min-h-[84svh] w-full max-w-[1920px] grid-cols-1 items-center gap-10 px-4 pb-20 pt-28 sm:px-8 sm:pb-24 sm:pt-36 lg:min-h-0 lg:w-[92%] lg:grid-cols-12 lg:gap-12 lg:px-0 lg:pb-32 lg:pt-36 xl:gap-16 xl:pt-40 2xl:w-[86%]"
+          className="relative z-10 mx-auto grid min-h-[84svh] w-full max-w-[1920px] grid-cols-1 items-center gap-8 px-4 pb-20 pt-28 sm:gap-10 sm:px-8 sm:pb-24 sm:pt-36 lg:min-h-0 lg:w-[92%] lg:grid-cols-12 lg:gap-12 lg:px-0 lg:pb-32 lg:pt-36 xl:gap-16 xl:pt-40 2xl:w-[86%]"
         >
           <div className="lg:col-span-6 xl:col-span-7">
-            <div className="hero-enter mb-5 inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.07] px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-sand backdrop-blur-sm sm:mb-6">
+            <div className="hero-enter mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.16em] text-sand backdrop-blur-sm sm:mb-6 sm:gap-2.5 sm:px-3.5 sm:py-2 sm:text-[10px] sm:tracking-[0.2em]">
               <span className="h-1.5 w-1.5 rounded-full bg-sand" />
-              Live online yoga · Rishikesh lineage
+              LIVE ONLINE YOGA CLASSES
             </div>
 
             <h1
               style={{ '--hero-delay': '110ms' } as React.CSSProperties}
-              className="hero-enter font-display text-[2.75rem] font-semibold leading-[1.03] tracking-[-0.055em] sm:text-6xl lg:text-[66px] xl:text-[78px]"
+              className="hero-enter font-display text-[1.85rem] font-bold leading-[1.16] tracking-[-0.035em] sm:text-5xl sm:leading-[1.12] sm:tracking-[-0.04em] lg:text-[52px] xl:text-[60px]"
             >
-              Come home to <span className="text-sand">yourself.</span>
+              Transform Your Body &amp; Mind With{' '}
+              <span className="text-sand">Live Online Yoga Classes</span>
             </h1>
 
             <p
               style={{ '--hero-delay': '210ms' } as React.CSSProperties}
-              className="hero-enter mt-5 max-w-xl text-[15.5px] leading-7 text-white/78 sm:mt-6 sm:text-[17px] lg:text-lg"
+              className="hero-enter mt-3 max-w-xl text-[13.5px] leading-5 text-white/78 sm:mt-6 sm:text-[17px] sm:leading-7 lg:text-lg"
             >
-              Live yoga sessions with expert guidance, real-time support, and a practice that meets you exactly where you are.
+              <span className="sm:hidden">
+                Join expert-led live yoga sessions from home to build flexibility, strength, and
+                daily calm with personal guidance.
+              </span>
+              <span className="hidden sm:inline">
+                Join expert-led live yoga sessions from the comfort of your home. Improve flexibility,
+                build strength, reduce everyday stress, and develop a healthier lifestyle with
+                personal guidance from experienced yoga teachers.
+              </span>
             </p>
 
             <div
               style={{ '--hero-delay': '310ms' } as React.CSSProperties}
-              className="hero-enter mt-8 flex flex-col gap-3 sm:flex-row sm:items-center"
+              className="hero-enter mt-5 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:items-center sm:gap-3"
             >
               <ActionLink modal light>
-                Book your free session
+                BOOK YOUR FREE TRIAL
               </ActionLink>
               <Link
                 href="/online-courses"
-                className="group relative inline-flex items-center justify-center gap-2.5 overflow-hidden rounded-full border border-white/30 bg-white/[0.05] px-6 py-3 text-[13px] font-bold uppercase tracking-[0.08em] text-white backdrop-blur-sm transition duration-300 hover:border-sand/70 hover:bg-white/10"
+                className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full border border-white/30 bg-white/[0.05] px-5 py-2.5 text-[12px] font-bold uppercase tracking-[0.08em] text-white backdrop-blur-sm transition duration-300 hover:border-sand/70 hover:bg-white/10 sm:gap-2.5 sm:px-6 sm:py-3 sm:text-[13px]"
               >
                 <Sparkles
                   size={14}
                   className="text-sand transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110"
                 />
-                <span>Explore Online Courses</span>
+                <span>EXPLORE YOGA PROGRAMS</span>
                 <ArrowUpRight
                   size={14}
                   className="text-sand transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
@@ -148,37 +158,41 @@ export default function Home() {
 
             <div
               style={{ '--hero-delay': '400ms' } as React.CSSProperties}
-              className="hero-enter mt-8 flex flex-wrap items-center gap-3 text-xs text-white/72 sm:mt-10"
+              className="hero-enter mt-5 flex flex-wrap items-center gap-2.5 text-[11px] text-white/80 sm:mt-10 sm:gap-3 sm:text-xs"
             >
-              <span className="flex -space-x-2">
+              <span className="flex shrink-0 -space-x-2">
                 {['dev.webp', 'anjali.webp', '1.webp', '2.webp'].map((image) => (
                   <img
                     key={image}
                     src={`${cdn}/testimonials/${image}`}
                     alt="Student"
-                    className="h-8 w-8 rounded-full border-2 border-[#1b3026] object-cover"
+                    className="h-7 w-7 rounded-full border-2 border-[#1b3026] object-cover sm:h-8 sm:w-8"
                   />
                 ))}
               </span>
-              <span>
-                <span className="font-bold text-white">1,000+ students</span> have found their flow
+              <span className="max-w-md leading-4 sm:leading-5">
+                <span className="sm:hidden">Growing community practising live together</span>
+                <span className="hidden sm:inline">
+                  Join a growing community of yoga practitioners learning and practising together.
+                </span>
               </span>
               <span className="text-sand">★★★★★</span>
             </div>
 
             <div
               style={{ '--hero-delay': '480ms' } as React.CSSProperties}
-              className="hero-enter mt-8 grid max-w-xl grid-cols-3 gap-4 border-t border-white/10 pt-6"
+              className="hero-enter mt-5 grid max-w-2xl grid-cols-2 gap-x-3 gap-y-2 border-t border-white/10 pt-4 sm:mt-8 sm:grid-cols-4 sm:gap-x-4 sm:gap-y-3 sm:pt-6"
             >
               {[
-                { label: 'Yoga Alliance', value: 'Certified lineage' },
-                { label: '1-on-1 & Small Group', value: 'Personal cues' },
-                { label: 'Global Live Access', value: 'All time zones' },
-              ].map((item) => (
-                <div key={item.label} className="min-w-0">
-                  <p className="text-[11px] font-semibold text-white sm:text-xs">{item.label}</p>
-                  <p className="mt-0.5 text-[10px] tracking-[0.04em] text-white/55 sm:text-[11px]">
-                    {item.value}
+                'Live Interactive Yoga Sessions',
+                'Expert Teacher Guidance',
+                'Beginner-Friendly Classes',
+                'Practice From Anywhere',
+              ].map((point) => (
+                <div key={point} className="flex min-w-0 items-start gap-1.5 sm:gap-2">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-sand" />
+                  <p className="text-[10.5px] font-semibold leading-4 text-white/90 sm:text-xs">
+                    {point}
                   </p>
                 </div>
               ))}
@@ -235,7 +249,7 @@ export default function Home() {
 
       <ScrollStorySection />
 
-      <HomeBookGallerySection />
+      <LiveGuidanceSection />
 
       <HomeOnlineCoursesSection />
 
@@ -243,11 +257,9 @@ export default function Home() {
 
       <ExperienceSection />
 
-      <HomePromoBannerSection />
-
-      <JournalPreviewSection />
-
       <StoriesSection />
+
+      <HomeBookGallerySection />
 
       <section className="bg-cream px-3 pb-10 pt-4 sm:px-8 sm:py-20 lg:px-0 lg:py-28">
         <div className="mx-auto grid w-full max-w-[1920px] items-center gap-8 sm:gap-12 lg:w-[92%] lg:grid-cols-[0.88fr_1.12fr] lg:gap-20 2xl:w-[88%]">
@@ -290,6 +302,10 @@ export default function Home() {
           </Reveal>
         </div>
       </section>
+
+      <HomePromoBannerSection />
+
+      <JournalPreviewSection />
 
       <section id="faqs" className="relative overflow-hidden bg-sage-pale px-3 py-10 sm:px-8 sm:py-18 lg:px-0 lg:py-24">
         <div

@@ -197,15 +197,15 @@ export function ScrollStorySection() {
     <section
       ref={sectionRef}
       aria-label="Our guided yoga philosophy"
-      className="relative bg-cream lg:min-h-[120vh]"
+      className="relative bg-cream lg:min-h-[108vh]"
     >
       {/* Natural flow on mobile (zero sticky lag); concise sticky stage on desktop */}
       <div
         ref={stickyStageRef}
-        className="relative px-4 pb-10 pt-5 sm:px-8 sm:pb-12 sm:pt-7 lg:sticky lg:top-[72px] lg:flex lg:min-h-[calc(100svh-72px)] lg:items-start lg:px-0 lg:pb-6 lg:pt-6"
+        className="relative px-3 pb-6 pt-2 sm:px-8 sm:pb-8 sm:pt-4 lg:sticky lg:top-[72px] lg:flex lg:min-h-[calc(100svh-72px)] lg:items-start lg:px-0 lg:pb-5 lg:pt-4"
       >
         <div className="mx-auto w-full max-w-[1920px] lg:w-[92%] 2xl:w-[88%]">
-          <div className="relative grid items-start gap-4 sm:gap-6 lg:grid-cols-12 lg:items-center lg:gap-10 xl:gap-14">
+          <div className="relative grid items-start gap-2.5 sm:gap-5 lg:grid-cols-12 lg:items-center lg:gap-10 xl:gap-14">
             {/* Left column: original larger editorial scale + sticky scroll illumination + curvy arrow */}
             <div
               ref={leftStageRef}
@@ -234,7 +234,7 @@ export function ScrollStorySection() {
                 ))}
               </h2>
 
-              <div className="mt-5 flex items-center gap-3 sm:mt-6">
+              <div className="mt-3 flex items-center gap-3 sm:mt-5">
                 <div className="h-[2.5px] w-28 overflow-hidden rounded-full bg-forest/12 sm:w-32">
                   <div
                     ref={progressBarRef}
@@ -282,8 +282,8 @@ export function ScrollStorySection() {
             </div>
 
             {/* Mobile / tablet downward curvy arrow */}
-            <div aria-hidden="true" className="flex justify-center py-0.5 lg:hidden">
-              <svg viewBox="0 0 90 68" fill="none" className="h-14 w-18 text-coral sm:h-16 sm:w-20">
+            <div aria-hidden="true" className="flex justify-center py-0 lg:hidden">
+              <svg viewBox="0 0 90 68" fill="none" className="h-11 w-14 text-coral sm:h-14 sm:w-18">
                 <path
                   ref={mobileShaftRef}
                   pathLength={1}
@@ -354,7 +354,7 @@ export function ScrollStorySection() {
                   Whether you&apos;re a beginner finding steadiness or an experienced yogi refining arm balances and pranayama, our live sessions nurture flexibility, focus, and mindful self-care.
                 </p>
                 <Link
-                  href="/classes"
+                  href="/about"
                   className="group inline-flex shrink-0 items-center gap-2 border-b border-forest/40 pb-1 text-xs font-bold uppercase tracking-[0.16em] text-forest transition hover:border-coral hover:text-coral"
                 >
                   Why VEDANTYOGKULAM

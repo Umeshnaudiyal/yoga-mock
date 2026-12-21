@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { CalendarCheck2, Mail, PhoneCall } from 'lucide-react';
 import { useBookingModal } from './booking-modal';
@@ -32,16 +32,32 @@ export function StickyContactDock() {
   const [isScrolling, setIsScrolling] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const isScrollingRef = useRef(false);
 
   useEffect(() => {
     let scrollEndTimer: ReturnType<typeof setTimeout> | null = null;
+    let lastScrollY = window.scrollY;
 
     const onScroll = () => {
-      setIsScrolling(true);
+      const currentY = window.scrollY;
+      const delta = Math.abs(currentY - lastScrollY);
+      lastScrollY = currentY;
+
+      // Ignore subpixel / tiny momentum-tail ticks when already settled
+      if (!isScrollingRef.current && delta < 6) {
+        return;
+      }
+
+      if (!isScrollingRef.current) {
+        isScrollingRef.current = true;
+        setIsScrolling(true);
+      }
+
       if (scrollEndTimer) clearTimeout(scrollEndTimer);
       scrollEndTimer = setTimeout(() => {
+        isScrollingRef.current = false;
         setIsScrolling(false);
-      }, 260);
+      }, 420);
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -100,8 +116,8 @@ export function StickyContactDock() {
       className="fixed bottom-2.5 z-40 max-md:left-1/2 max-md:-translate-x-1/2 md:bottom-auto md:right-4 md:top-1/2 md:-translate-y-1/2"
     >
       <div
-        className={`relative flex w-auto origin-bottom flex-row items-center justify-center gap-2 rounded-full border border-white/75 bg-white/55 px-3 py-1.5 shadow-[0_12px_32px_rgba(12,24,18,0.18),0_2px_8px_rgba(12,24,18,0.08),inset_0_1px_1px_rgba(255,255,255,0.95),inset_0_-1px_1px_rgba(255,255,255,0.35)] ring-1 ring-black/[0.04] backdrop-blur-2xl backdrop-saturate-150 transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform md:origin-right md:flex-col md:gap-2.5 md:rounded-[22px] md:border-white/60 md:bg-white/45 md:p-2 md:shadow-[0_20px_48px_rgba(18,34,26,0.18),inset_0_1px_1px_rgba(255,255,255,0.9)] md:ring-0 md:backdrop-saturate-100 ${
-          compact ? 'scale-[0.84] opacity-85' : 'scale-100 opacity-100'
+        className={`relative flex w-auto origin-bottom flex-row items-center justify-center gap-2 rounded-full border border-white/75 bg-white/55 px-3 py-1.5 shadow-[0_12px_32px_rgba(12,24,18,0.18),0_2px_8px_rgba(12,24,18,0.08),inset_0_1px_1px_rgba(255,255,255,0.95),inset_0_-1px_1px_rgba(255,255,255,0.35)] ring-1 ring-black/[0.04] backdrop-blur-2xl backdrop-saturate-150 transition-[transform,opacity] duration-[380ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform md:origin-right md:flex-col md:gap-2.5 md:rounded-[22px] md:border-white/60 md:bg-white/45 md:p-2 md:shadow-[0_20px_48px_rgba(18,34,26,0.18),inset_0_1px_1px_rgba(255,255,255,0.9)] md:ring-0 md:backdrop-saturate-100 ${
+          compact ? 'scale-[0.86] opacity-90' : 'scale-100 opacity-100'
         }`}
       >
         {/* Top iOS/macOS glass specular rim */}

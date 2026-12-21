@@ -52,24 +52,29 @@ export function HomeOnlineCoursesSection() {
   return (
     <section
       id="home-online-courses"
-      className="border-b border-sage/20 bg-cream px-3 py-8 sm:px-6 sm:py-10 lg:px-0 lg:py-12"
+      className="border-b border-sage/20 bg-cream px-3 py-5 sm:px-6 sm:py-7 lg:px-0 lg:py-8"
     >
       <div className="mx-auto w-full max-w-[1920px] lg:w-[92%] 2xl:w-[88%]">
         {/* Aligned Editorial Section Header */}
         <Reveal>
           <div className="flex flex-col gap-3 border-b border-sage/20 pb-4 sm:flex-row sm:items-end sm:justify-between sm:pb-5">
-            <div>
+            <div className="max-w-3xl">
               <div className="hidden items-center gap-2 rounded-md border border-sage/30 bg-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-forest md:inline-flex">
                 <Laptop size={12} className="text-coral" />
-                <span>Live Online Cohorts · Trending Worldwide</span>
+                <span>FIND YOUR YOGA PROGRAM</span>
               </div>
 
               <h2 className="font-display text-2xl font-bold leading-tight tracking-[-0.03em] text-ink sm:text-3xl md:mt-2.5 lg:text-[38px]">
-                Online Yoga Courses &amp;{' '}
-                <span className="text-forest">Live Workshops</span>
+                Find the Right Yoga Program for{' '}
+                <span className="text-forest">Your Lifestyle</span>
               </h2>
-              <p className="mt-1 text-xs leading-relaxed text-ink/65 sm:text-sm">
-                Monthly memberships, 3-month transformation packs &amp; 3/5/7-day live intensives with launch discounts.
+              <p className="mt-1.5 text-xs leading-relaxed text-ink/65 sm:text-sm">
+                Whether you want to build a daily yoga habit, improve flexibility, deepen your
+                breathing practice or experience a complete lifestyle transformation, we have a
+                guided program for you.
+              </p>
+              <p className="mt-1 text-xs font-medium leading-relaxed text-forest/80 sm:text-sm">
+                Choose a program that matches your goals, schedule and experience level.
               </p>
             </div>
 
