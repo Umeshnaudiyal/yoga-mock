@@ -64,7 +64,7 @@ export function LiveGuidanceSection() {
           </Reveal>
 
           {/* Lead Magnet Card */}
-          <Reveal delay={90} className="lg:col-span-5">
+          <Reveal delay={90} variant="pop-in" className="lg:col-span-5">
             <div className="relative overflow-hidden rounded-2xl border border-forest/20 bg-gradient-to-br from-[#193326] via-[#1f3d2e] to-[#13261d] p-5 text-white shadow-[0_22px_54px_rgba(24,49,38,0.18)] sm:p-6">
               <div
                 aria-hidden="true"
@@ -103,7 +103,7 @@ export function LiveGuidanceSection() {
         {/* Three Feature Cards */}
         <div className="mt-8 grid gap-4 sm:mt-11 sm:gap-6 md:grid-cols-3">
           {FEATURE_CARDS.map(({ number, title, description, icon: Icon }, index) => (
-            <Reveal key={number} delay={index * 80}>
+            <Reveal key={number} delay={index * 90} variant="pop-in">
               <article className="group flex h-full flex-col justify-between rounded-2xl border border-sage/18 bg-cream/55 p-5 shadow-[0_12px_34px_rgba(56,75,61,0.05)] transition duration-300 hover:-translate-y-1 hover:border-forest/30 hover:bg-white sm:p-7">
                 <div>
                   <div className="flex items-center justify-between">

@@ -7,6 +7,7 @@ import { BookingModalProvider } from '../components/booking-modal';
 import { GoogleAnalyticsTracker } from '../components/google-analytics-tracker';
 import { MemberAuthModalProvider } from '../components/member-auth-modal';
 import { SiteLoader } from '../components/site-loader';
+import { SmoothScrollProvider } from '../components/smooth-scroll-provider';
 import { StickyContactDock } from '../components/sticky-contact-dock';
 import { GA_MEASUREMENT_ID } from '../lib/analytics';
 
@@ -82,6 +83,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </style>
         </noscript>
         <SiteLoader />
+        <SmoothScrollProvider />
         <AuthProvider>
           <MemberAuthModalProvider>
             <BookingModalProvider>

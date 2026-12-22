@@ -26,20 +26,22 @@ function getSharedObserver(): IntersectionObserver | null {
         sharedObserver?.unobserve(entry.target);
       }
     },
-    { threshold: 0.06, rootMargin: '0px 0px -36px 0px' }
+    { threshold: 0.04, rootMargin: '0px 0px -24px 0px' }
   );
 
   return sharedObserver;
 }
 
-/** Lightweight GPU-composited bottom-up scroll reveal synced with site loader readiness. */
+/** Lightweight GPU-composited pop-up / pop-in scroll reveal synced with site loader readiness. */
 export function Reveal({
   children,
   delay = 0,
+  variant = 'pop-up',
   className = '',
 }: {
   children: React.ReactNode;
   delay?: number;
+  variant?: 'pop-up' | 'pop-in' | 'fade';
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -89,10 +91,13 @@ export function Reveal({
     };
   }, []);
 
+  const variantClass =
+    variant === 'pop-in' ? 'reveal--pop-in' : variant === 'fade' ? 'reveal--fade' : '';
+
   return (
     <div
       ref={ref}
-      className={`reveal min-w-0 ${className}`}
+      className={`reveal ${variantClass} min-w-0 ${className}`}
       style={{ '--reveal-delay': `${delay}ms` } as React.CSSProperties}
     >
       {children}
