@@ -273,7 +273,7 @@ export default function Home() {
       </section>
 
       <section className="relative isolate flex min-h-[420px] items-center bg-forest px-3 py-12 text-white [clip-path:inset(0)] sm:min-h-[520px] sm:px-8 sm:py-20 lg:min-h-[600px] lg:px-0 lg:py-28">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 lg:fixed">
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
           <img
             src="/images/strength-ganga-bg.jpg"
             alt=""

@@ -274,7 +274,7 @@ export function StickyContactDock() {
         <div
           aria-hidden="true"
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-30 bg-black/25 transition-opacity duration-200 md:hidden"
+          className="fixed inset-0 z-30 bg-black/20 backdrop-blur-[1.5px] transition-opacity duration-300 md:hidden"
         />
       )}
 
@@ -303,7 +303,7 @@ export function StickyContactDock() {
                 <span
                   className={`relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-b ${item.gradient} text-white shadow-[0_10px_22px_rgba(15,28,22,0.28),inset_0_1px_1px_rgba(255,255,255,0.65)] after:pointer-events-none after:absolute after:inset-x-1.5 after:top-0.5 after:h-[40%] after:rounded-t-full after:bg-gradient-to-b after:from-white/40 after:to-transparent`}
                 >
-                  {mobileOpen && glossSweepSpan(`${idx * 0.9}s`)}
+                  {glossSweepSpan(`${idx * 0.9}s`)}
                   <span className="relative z-10">{item.icon}</span>
                 </span>
               </>
