@@ -14,6 +14,8 @@ export function SmoothScrollProvider() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Let mobile/touch devices use native 60-120Hz hardware-accelerated momentum scrolling
+    if (window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768) return;
 
     const lenis = new Lenis({
       lerp: 0.085,
