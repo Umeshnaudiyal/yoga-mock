@@ -274,7 +274,7 @@ export function StickyContactDock() {
         <div
           aria-hidden="true"
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-30 bg-black/20 backdrop-blur-[1.5px] transition-opacity duration-300 md:hidden"
+          className="fixed inset-0 z-30 bg-black/25 transition-opacity duration-200 md:hidden"
         />
       )}
 
@@ -293,17 +293,16 @@ export function StickyContactDock() {
             const inner = (
               <>
                 <span
-                  style={{ transitionDelay: mobileOpen ? `${(3 - idx) * 45 + 40}ms` : '0ms' }}
-                  className={`rounded-full border border-white/80 bg-white/92 px-3.5 py-1.5 text-[11px] font-bold tracking-wide text-ink shadow-[0_8px_22px_rgba(12,24,18,0.16)] backdrop-blur-xl transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                    mobileOpen ? 'translate-x-0 opacity-100' : 'translate-x-3 opacity-0'
+                  style={{ transitionDelay: mobileOpen ? `${(3 - idx) * 28}ms` : '0ms' }}
+                  className={`rounded-full border border-sage/20 bg-white/95 px-3.5 py-1.5 text-[11px] font-bold tracking-wide text-ink shadow-[0_6px_16px_rgba(12,24,18,0.14)] transition-[transform,opacity] duration-200 ease-out ${
+                    mobileOpen ? 'translate-x-0 opacity-100' : 'translate-x-2 opacity-0'
                   }`}
                 >
                   {item.label}
                 </span>
                 <span
-                  className={`relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-b ${item.gradient} text-white shadow-[0_10px_22px_rgba(15,28,22,0.28),inset_0_1px_1px_rgba(255,255,255,0.65)] after:pointer-events-none after:absolute after:inset-x-1.5 after:top-0.5 after:h-[40%] after:rounded-t-full after:bg-gradient-to-b after:from-white/40 after:to-transparent`}
+                  className={`relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-b ${item.gradient} text-white shadow-[0_8px_18px_rgba(15,28,22,0.24),inset_0_1px_1px_rgba(255,255,255,0.6)]`}
                 >
-                  {glossSweepSpan(`${idx * 0.9}s`)}
                   <span className="relative z-10">{item.icon}</span>
                 </span>
               </>
@@ -312,10 +311,10 @@ export function StickyContactDock() {
             const animStyle = {
               transitionDelay: item.delay,
             };
-            const rowClass = `flex items-center gap-2.5 transition-all duration-[420ms] ease-[cubic-bezier(0.34,1.56,0.64,1)] active:scale-95 ${
+            const rowClass = `flex items-center gap-2.5 transition-[transform,opacity] duration-220 ease-out active:scale-95 ${
               mobileOpen
                 ? 'translate-y-0 scale-100 opacity-100'
-                : 'translate-y-6 scale-75 opacity-0'
+                : 'translate-y-3 scale-90 opacity-0'
             }`;
 
             if (item.href) {
@@ -356,24 +355,20 @@ export function StickyContactDock() {
           aria-expanded={mobileOpen}
           aria-label={mobileOpen ? 'Close quick contact menu' : 'Open quick contact menu'}
           onClick={() => setMobileOpen((prev) => !prev)}
-          className={`relative flex h-13 w-13 items-center justify-center rounded-full transition-all duration-[360ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-90 ${
+          className={`relative flex h-13 w-13 items-center justify-center rounded-full shadow-[0_12px_26px_rgba(20,158,72,0.34),inset_0_1px_1px_rgba(255,255,255,0.6)] transition-[transform,opacity] duration-200 ease-out active:scale-90 ${
             mobileOpen
-              ? 'rotate-90 bg-gradient-to-b from-[#2b4c3b] to-[#16271f] text-white shadow-[0_14px_28px_rgba(15,28,22,0.35),inset_0_1px_1px_rgba(255,255,255,0.45)]'
-              : `dock-fab-float bg-gradient-to-b from-[#3ae070] via-[#25d366] to-[#149e48] text-white ${
-                  compact ? 'scale-[0.88] opacity-90' : 'scale-100 opacity-100'
+              ? 'rotate-90 bg-gradient-to-b from-[#2b4c3b] to-[#16271f] text-white'
+              : `bg-gradient-to-b from-[#3ae070] via-[#25d366] to-[#149e48] text-white ${
+                  compact ? 'scale-[0.9] opacity-90' : 'scale-100 opacity-100'
                 }`
           }`}
         >
-          {!mobileOpen && glossSweepSpan('0.6s')}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-2 top-0.5 h-[42%] rounded-t-full bg-gradient-to-b from-white/45 to-transparent"
+            className="pointer-events-none absolute inset-x-2 top-0.5 h-[42%] rounded-t-full bg-gradient-to-b from-white/40 to-transparent"
           />
           {!mobileOpen && (
-            <span className="absolute -right-0.5 -top-0.5 z-20 flex h-3 w-3">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-300 opacity-80" />
-              <span className="relative inline-flex h-3 w-3 rounded-full border-2 border-white bg-coral" />
-            </span>
+            <span className="absolute -right-0.5 -top-0.5 z-20 flex h-3 w-3 rounded-full border-2 border-white bg-coral" />
           )}
           <span
             className={`relative z-10 transition-all duration-300 ${

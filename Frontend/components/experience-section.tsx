@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -18,32 +18,11 @@ const YOUTUBE_VIDEO_ID = 'LqXZ628YNj4';
 const YOUTUBE_EMBED_SRC = `https://www.youtube.com/embed/${YOUTUBE_VIDEO_ID}?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&loop=1&playlist=${YOUTUBE_VIDEO_ID}&enablejsapi=1`;
 const YOUTUBE_POSTER_SRC = `https://i.ytimg.com/vi/${YOUTUBE_VIDEO_ID}/hqdefault.jpg`;
 
-/** Auto-playing YouTube practice preview on the left paired with rich live-session context on the right. */
+/** Click-to-play YouTube practice preview on the left paired with rich live-session context on the right. */
 export function ExperienceSection() {
-  const containerRef = useRef<HTMLDivElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [isMuted, setIsMuted] = useState(true);
-  const [shouldLoadVideo, setShouldLoadVideo] = useState(
-    () => typeof window !== 'undefined' && !('IntersectionObserver' in window)
-  );
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el || shouldLoadVideo || !('IntersectionObserver' in window)) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setShouldLoadVideo(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '260px 0px' }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [shouldLoadVideo]);
+  const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
 
   const toggleMute = () => {
     const frameWindow = iframeRef.current?.contentWindow;
@@ -86,7 +65,6 @@ export function ExperienceSection() {
           {/* Left Column: Framed Guided Video Showcase */}
           <Reveal className="lg:col-span-7">
             <div
-              ref={containerRef}
               className="flex h-full flex-col overflow-hidden rounded-2xl border border-sage/25 bg-white shadow-[0_22px_60px_rgba(24,43,34,0.12)]"
             >
               <div className="relative aspect-video w-full overflow-hidden bg-forest lg:flex-1">
@@ -141,14 +119,16 @@ export function ExperienceSection() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={toggleMute}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-sage/25 bg-sage-pale px-3 py-1.5 text-xs font-bold text-forest transition hover:border-forest hover:bg-forest hover:text-white"
-                  >
-                    {isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
-                    <span>{isMuted ? 'Unmute sound' : 'Mute sound'}</span>
-                  </button>
+                  {shouldLoadVideo && (
+                    <button
+                      type="button"
+                      onClick={toggleMute}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-sage/25 bg-sage-pale px-3 py-1.5 text-xs font-bold text-forest transition hover:border-forest hover:bg-forest hover:text-white"
+                    >
+                      {isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+                      <span>{isMuted ? 'Unmute sound' : 'Mute sound'}</span>
+                    </button>
+                  )}
                   <Link
                     href="/online-courses"
                     className="inline-flex items-center gap-1.5 rounded-lg bg-[#c9785d] px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-white shadow-[0_8px_18px_rgba(201,120,93,0.32)] transition hover:bg-[#b86348] lg:hidden"

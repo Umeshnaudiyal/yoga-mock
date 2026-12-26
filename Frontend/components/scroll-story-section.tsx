@@ -148,26 +148,27 @@ export function ScrollStorySection() {
         return;
       }
 
+      const isDesktop = window.innerWidth >= 1024;
+      if (!isDesktop) {
+        // On mobile/tablet (< lg), reveal immediately with zero per-scroll DOM work
+        applyProgress(1);
+        return;
+      }
+
       const rect = sectionEl.getBoundingClientRect();
       const vh = window.innerHeight || 800;
-      const isDesktop = window.innerWidth >= 1024;
 
-      if (isDesktop && stickyStageRef.current) {
+      if (stickyStageRef.current) {
         // Exact desktop unpin coordinate so completion aligns directly with unpinning (zero dead ticks)
         const startY = vh * 0.44;
         const unpinTop = 72 + stickyStageRef.current.offsetHeight - sectionEl.offsetHeight;
         const span = Math.max(startY - unpinTop, 220);
         applyProgress((startY - rect.top) / span);
-        return;
       }
-
-      // Mobile / tablet: no sticky hold, smooth continuous viewport-scroll progress
-      const mobileStartY = vh * 0.78;
-      const mobileSpan = Math.max(vh * 0.64, 340);
-      applyProgress((mobileStartY - rect.top) / mobileSpan);
     };
 
     const schedulePaint = () => {
+      if (window.innerWidth < 1024) return;
       if (rafId) return;
       rafId = window.requestAnimationFrame(measureAndPaint);
     };

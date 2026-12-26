@@ -71,7 +71,7 @@ export function SiteHeader({ solid = false }: { solid?: boolean } = {}) {
     <>
       <header
         className={`fixed inset-x-0 top-0 z-50 w-full border-b transition-all duration-500 ease-out ${useSolidHeader
-            ? 'border-sage/15 bg-white/95 text-ink shadow-[0_8px_28px_rgba(24,43,34,0.08)] backdrop-blur-md'
+            ? 'border-sage/15 bg-white/97 text-ink shadow-[0_8px_28px_rgba(24,43,34,0.08)] lg:bg-white/95 lg:backdrop-blur-md'
             : 'border-transparent bg-transparent text-white'
           }`}
       >

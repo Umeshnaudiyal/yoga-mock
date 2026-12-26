@@ -37,7 +37,7 @@ export function LiveGuidanceSection() {
     <section className="relative overflow-hidden border-y border-sage/12 bg-white px-3 py-7 sm:px-8 sm:py-10 lg:px-0 lg:py-12">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-24 top-12 h-72 w-72 rounded-full bg-sage-pale/60 blur-3xl"
+        className="pointer-events-none absolute -left-24 top-12 hidden h-72 w-72 rounded-full bg-sage-pale/60 blur-3xl md:block"
       />
       <div className="relative mx-auto w-full max-w-[1920px] lg:w-[92%] 2xl:w-[88%]">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
