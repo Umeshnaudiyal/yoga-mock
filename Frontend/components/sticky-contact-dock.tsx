@@ -29,6 +29,7 @@ export function StickyContactDock() {
   const [isHovered, setIsHovered] = useState(false);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [openPathname, setOpenPathname] = useState<string | null>(null);
+  const [greetingDismissed, setGreetingDismissed] = useState(false);
   const isScrollingRef = useRef(false);
 
   const mobileOpen = openPathname === (pathname || '/');
@@ -274,18 +275,48 @@ export function StickyContactDock() {
         <div
           aria-hidden="true"
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-30 bg-black/25 transition-opacity duration-200 md:hidden"
+          className="fixed inset-0 z-40 bg-black/25 transition-opacity duration-200 md:hidden"
         />
       )}
 
-      {/* Mobile WhatsApp-Style Single FAB + Upward Staggered Speed Dial (< md) */}
+      {/* Mobile Yoga-Branded FAB + Namaste Greeting Bubble + Staggered Speed Dial (< md) */}
       <aside
         aria-label="Quick contact actions"
-        className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-3 md:hidden"
+        className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2.5 md:hidden"
       >
-        {/* Upward Animated 4-Button Stack */}
+        {/* Yoga Greeting Bubble (sits directly above the FAB when closed) */}
+        {!mobileOpen && !greetingDismissed && (
+          <div className="relative flex max-w-[235px] items-start gap-2 rounded-2xl border border-sand/30 bg-[#15261e]/95 px-3.5 py-2.5 text-white shadow-[0_14px_32px_rgba(10,20,15,0.34)]">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              className="touch-manipulation text-left text-[11.5px] font-medium leading-[1.45] text-white/95"
+            >
+              <span className="font-bold text-sand">Namaste!</span> Need help choosing a yoga
+              class or free trial?
+            </button>
+            <button
+              type="button"
+              aria-label="Dismiss greeting"
+              onClick={(e) => {
+                e.stopPropagation();
+                setGreetingDismissed(true);
+              }}
+              className="mt-0.5 flex h-5 w-5 shrink-0 touch-manipulation items-center justify-center rounded-full text-white/60 transition hover:bg-white/10 hover:text-white"
+            >
+              <X size={13} />
+            </button>
+            {/* Subtle speech-bubble pointer toward FAB */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-1.5 right-5 h-3 w-3 rotate-45 border-b border-r border-sand/30 bg-[#15261e]"
+            />
+          </div>
+        )}
+
+        {/* Upward Animated 4-Button Stack (positioned above FAB so it takes zero space when closed) */}
         <div
-          className={`flex flex-col items-end gap-2.5 ${
+          className={`absolute bottom-[68px] right-0 flex w-max flex-col items-end gap-2.5 pr-1.5 ${
             mobileOpen ? 'pointer-events-auto' : 'pointer-events-none'
           }`}
         >
@@ -294,7 +325,7 @@ export function StickyContactDock() {
               <>
                 <span
                   style={{ transitionDelay: mobileOpen ? `${(3 - idx) * 28}ms` : '0ms' }}
-                  className={`rounded-full border border-sage/20 bg-white/95 px-3.5 py-1.5 text-[11px] font-bold tracking-wide text-ink shadow-[0_6px_16px_rgba(12,24,18,0.14)] transition-[transform,opacity] duration-200 ease-out ${
+                  className={`whitespace-nowrap rounded-full border border-sage/20 bg-white/95 px-3.5 py-1.5 text-[11px] font-bold tracking-wide text-ink shadow-[0_6px_16px_rgba(12,24,18,0.14)] transition-[transform,opacity] duration-200 ease-out ${
                     mobileOpen ? 'translate-x-0 opacity-100' : 'translate-x-2 opacity-0'
                   }`}
                 >
@@ -349,36 +380,41 @@ export function StickyContactDock() {
           })}
         </div>
 
-        {/* Single Bottom-Right Trigger Button */}
+        {/* Single Bottom-Right Yoga Branded Trigger Button (large 56x56 tap target) */}
         <button
           type="button"
           aria-expanded={mobileOpen}
           aria-label={mobileOpen ? 'Close quick contact menu' : 'Open quick contact menu'}
           onClick={() => setMobileOpen((prev) => !prev)}
-          className={`relative flex h-13 w-13 items-center justify-center rounded-full shadow-[0_12px_26px_rgba(20,158,72,0.34),inset_0_1px_1px_rgba(255,255,255,0.6)] transition-[transform,opacity] duration-200 ease-out active:scale-90 ${
+          className={`relative flex h-14 w-14 touch-manipulation select-none items-center justify-center rounded-full border transition-transform duration-200 ease-out active:scale-92 ${
             mobileOpen
-              ? 'rotate-90 bg-gradient-to-b from-[#2b4c3b] to-[#16271f] text-white'
-              : `bg-gradient-to-b from-[#3ae070] via-[#25d366] to-[#149e48] text-white ${
-                  compact ? 'scale-[0.9] opacity-90' : 'scale-100 opacity-100'
-                }`
+              ? 'border-white/25 bg-gradient-to-b from-[#2b4c3b] to-[#16271f] text-white shadow-[0_14px_28px_rgba(15,28,22,0.38)]'
+              : 'border-sand/60 bg-gradient-to-b from-[#1f3b2d] via-[#172b21] to-[#0f1d16] text-white shadow-[0_14px_30px_rgba(12,24,18,0.42),inset_0_1px_1px_rgba(226,200,159,0.42)]'
           }`}
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-2 top-0.5 h-[42%] rounded-t-full bg-gradient-to-b from-white/40 to-transparent"
+            className="pointer-events-none absolute inset-x-2 top-0.5 h-[38%] rounded-t-full bg-gradient-to-b from-white/20 to-transparent"
           />
           {!mobileOpen && (
-            <span className="absolute -right-0.5 -top-0.5 z-20 flex h-3 w-3 rounded-full border-2 border-white bg-coral" />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute right-0 top-0 z-20 h-3.5 w-3.5 rounded-full border-2 border-[#14251d] bg-emerald-400"
+            />
           )}
           <span
-            className={`relative z-10 transition-all duration-300 ${
-              mobileOpen ? '-rotate-90 scale-100' : 'rotate-0 scale-100'
+            className={`pointer-events-none relative z-10 flex items-center justify-center transition-transform duration-200 ${
+              mobileOpen ? 'rotate-90' : 'rotate-0'
             }`}
           >
             {mobileOpen ? (
-              <X size={22} strokeWidth={2.4} />
+              <X size={22} strokeWidth={2.4} className="-rotate-90" />
             ) : (
-              <WhatsAppIcon className="h-6 w-6" />
+              <img
+                src="/images/logo-v2-mark-light.png"
+                alt="VedantYogkulam"
+                className="h-11 w-11 scale-[1.35] object-contain"
+              />
             )}
           </span>
         </button>

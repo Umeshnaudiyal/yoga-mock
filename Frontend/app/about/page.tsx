@@ -206,11 +206,21 @@ export default function AboutPage() {
               ))}
             </ul>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8">
-              <ActionLink href="/online-courses">Explore online courses</ActionLink>
-              <ActionLink href="/retreats" light>
-                Offline Rishikesh studio
-              </ActionLink>
+            <div className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+              <Link
+                href="/online-courses"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-forest px-3 py-3 text-[10.5px] font-bold uppercase tracking-[0.08em] text-white shadow-[0_12px_26px_rgba(24,49,38,0.2)] transition hover:-translate-y-0.5 hover:bg-[#193326] sm:gap-2 sm:px-6 sm:py-3.5 sm:text-xs sm:tracking-[0.14em]"
+              >
+                <span className="truncate">Online Courses</span>
+                <ArrowRight size={14} className="shrink-0" />
+              </Link>
+              <Link
+                href="/retreats"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-sage/30 bg-white px-3 py-3 text-[10.5px] font-bold uppercase tracking-[0.08em] text-forest shadow-2xs transition hover:border-forest hover:bg-sage-pale/50 sm:gap-2 sm:px-6 sm:py-3.5 sm:text-xs sm:tracking-[0.14em]"
+              >
+                <span className="truncate">Rishikesh Studio</span>
+                <ArrowUpRight size={14} className="shrink-0" />
+              </Link>
             </div>
           </Reveal>
         </div>

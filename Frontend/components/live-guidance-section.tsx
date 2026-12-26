@@ -34,7 +34,7 @@ export function LiveGuidanceSection() {
   const { openBooking } = useBookingModal();
 
   return (
-    <section className="relative overflow-hidden border-y border-sage/12 bg-white px-3 py-7 sm:px-8 sm:py-10 lg:px-0 lg:py-12">
+    <section className="relative hidden overflow-hidden border-y border-sage/12 bg-white px-3 py-7 sm:px-8 sm:py-10 md:block lg:px-0 lg:py-12">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -left-24 top-12 hidden h-72 w-72 rounded-full bg-sage-pale/60 blur-3xl md:block"

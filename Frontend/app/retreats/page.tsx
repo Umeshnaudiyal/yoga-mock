@@ -11,13 +11,13 @@ import {
   Compass,
   Leaf,
   MapPin,
-  MessageCircle,
   Sparkles,
   UserCheck,
   Users,
   Utensils,
 } from 'lucide-react';
 import { ActionLink } from '../../components/action-link';
+import { OpenBookingButton } from '../../components/open-booking-button';
 import { Reveal } from '../../components/reveal';
 import { SectionHeading } from '../../components/section-heading';
 import { SiteFooter } from '../../components/site-footer';
@@ -183,22 +183,29 @@ export default async function RetreatsPage() {
                 personally by Acharya Tejendra in small, unhurried batches.
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8">
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center gap-2 rounded-full bg-forest px-6 py-3 text-xs font-bold uppercase tracking-[0.14em] text-white shadow-[0_14px_30px_rgba(24,49,38,0.22)] transition hover:-translate-y-0.5 hover:bg-[#193326]"
+              <div className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+                <OpenBookingButton
+                  program="Offline Rishikesh Course"
+                  className="inline-flex touch-manipulation items-center justify-center gap-1.5 rounded-xl bg-forest px-3 py-3 text-[10.5px] font-bold uppercase tracking-[0.09em] text-white shadow-[0_12px_26px_rgba(24,49,38,0.22)] transition hover:-translate-y-0.5 hover:bg-[#193326] sm:gap-2 sm:px-6 sm:py-3.5 sm:text-xs sm:tracking-[0.14em]"
                 >
-                  <span>Apply for Offline Course</span>
-                  <ArrowRight size={14} />
-                </Link>
+                  <span className="truncate">Apply Offline</span>
+                  <ArrowRight size={14} className="shrink-0" />
+                </OpenBookingButton>
                 <a
                   href={WHATSAPP_OFFLINE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-forest/25 bg-white px-6 py-3 text-xs font-bold uppercase tracking-[0.14em] text-forest transition hover:border-forest hover:bg-sage-pale/60"
+                  className="inline-flex touch-manipulation items-center justify-center gap-1.5 rounded-xl border border-[#25D366]/45 bg-white px-3 py-3 text-[10.5px] font-bold uppercase tracking-[0.09em] text-forest shadow-2xs transition hover:border-[#25D366] hover:bg-[#25D366]/10 sm:gap-2 sm:px-6 sm:py-3.5 sm:text-xs sm:tracking-[0.14em]"
                 >
-                  <MessageCircle size={14} />
-                  <span>WhatsApp for Dates</span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                    className="h-4 w-4 shrink-0 text-[#25D366]"
+                  >
+                    <path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.88.52 3.72 1.51 5.31L2 22l4.84-1.46A10.02 10.02 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2Zm5.84 14.12c-.24.68-1.41 1.3-1.95 1.38-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.6-1.21-3.06 0-1.45.76-2.17 1.03-2.46.27-.29.59-.36.79-.36.2 0 .4 0 .57.01.18.01.43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.66 2.06 1.14 1.01 2.1 1.33 2.4 1.48.3.15.48.12.66-.07.18-.2.76-.88.96-1.18.2-.3.4-.25.67-.15.27.1 1.72.81 2.01.96.3.15.49.22.56.34.07.12.07.7-.17 1.38Z" />
+                  </svg>
+                  <span className="truncate">WhatsApp Dates</span>
                 </a>
               </div>
 

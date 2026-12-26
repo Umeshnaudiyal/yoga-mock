@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { COUNTRY_OPTIONS, CountryOption, DialPhoneInput } from './country-dial';
 import { CustomSelect, CustomSelectOption } from './custom-select';
+import { apiRequest } from '../lib/backend-api';
 import { trackEvent } from '../lib/analytics';
 
 type BookingContextValue = {
@@ -129,6 +130,7 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
   const [dialCountry, setDialCountry] = useState<CountryOption>(COUNTRY_OPTIONS[0]);
   const [errors, setErrors] = useState<Partial<Record<RequiredModalKey, string>>>({});
   const [status, setStatus] = useState<'idle' | 'submitting' | 'submitted'>('idle');
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const closeTimerRef = useRef<number | null>(null);
   const frameRef = useRef<number | null>(null);
@@ -448,7 +450,7 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
     }
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextErrors: Partial<Record<RequiredModalKey, string>> = {};
     if (!fields.fullName.trim()) nextErrors.fullName = 'Please enter your name.';
@@ -458,15 +460,38 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
     if (!EMAIL_RE.test(fields.email.trim())) nextErrors.email = 'Please enter your email address.';
 
     setErrors(nextErrors);
+    setSubmitError(null);
     if (Object.keys(nextErrors).length > 0) return;
 
     setStatus('submitting');
-    trackEvent('generate_lead', {
-      lead_source: 'booking_modal',
-      program_interest: fields.interest,
-      preferred_location: fields.location,
-    });
-    window.setTimeout(() => setStatus('submitted'), 340);
+    try {
+      await apiRequest('/bookings', {
+        method: 'POST',
+        body: {
+          fullName: fields.fullName.trim(),
+          email: fields.email.trim(),
+          phone: `${dialCountry.dial} ${fields.phone.trim()}`.trim(),
+          programInterest: fields.interest,
+          preferredLocation: fields.location,
+          preferredTiming: fields.preferredDates || 'Flexible Timing',
+          query: fields.goalNote.trim(),
+          source: 'booking_modal',
+        },
+      });
+      trackEvent('generate_lead', {
+        lead_source: 'booking_modal',
+        program_interest: fields.interest,
+        preferred_location: fields.location,
+      });
+      setStatus('submitted');
+    } catch (error) {
+      setStatus('idle');
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : 'Could not submit your enquiry right now. Please try again or reach us on WhatsApp.'
+      );
+    }
   };
 
   const handleResetAndClose = () => {
@@ -945,6 +970,15 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
                     </div>
 
                     <div className={`space-y-2.5 ${fieldActionReveal.className}`} style={fieldActionReveal.style}>
+                      {submitError && (
+                        <p
+                          role="alert"
+                          className="rounded-lg border border-coral/30 bg-coral/10 px-3 py-2 text-[11px] font-medium text-coral"
+                        >
+                          {submitError}
+                        </p>
+                      )}
+
                       <label className="flex cursor-pointer items-start gap-2.5 pt-0.5 text-[11px] leading-4 text-ink/55">
                         <input
                           type="checkbox"

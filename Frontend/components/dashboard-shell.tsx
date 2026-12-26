@@ -48,6 +48,7 @@ import {
 import { BrandWordmark } from './brand-wordmark';
 import { DashboardStatsChart } from './dashboard-charts';
 import { FooterMandala } from './footer-enquiry-banner';
+import { SidebarHelpCard, SidebarMountainBackdrop } from './admin/sidebar-mountain-backdrop';
 import { SanctuaryBubbles } from './sanctuary-bubbles';
 
 type DashboardTab = 'overview' | 'sessions' | 'profile' | 'directory';
@@ -85,7 +86,7 @@ function BreathCompanionWidget() {
   }, [running]);
 
   return (
-    <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-sage/25 bg-[linear-gradient(155deg,#2a5140_0%,#376450_100%)] p-4 text-white shadow-[0_14px_34px_rgba(36,68,53,0.14)]">
+    <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[linear-gradient(155deg,#0f172a_0%,#16243d_100%)] p-4 text-white shadow-sm">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-10 -top-10 text-white/[0.06]"
@@ -551,7 +552,7 @@ export function DashboardShell({
               <button
                 type="submit"
                 disabled={savingOnboarding}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-forest px-5 py-3.5 text-sm font-bold text-white shadow-[0_12px_26px_rgba(35,59,48,0.22)] transition hover:-translate-y-0.5 hover:bg-[#1b2f26] disabled:opacity-65"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-forest px-5 py-3.5 text-sm font-bold text-white shadow-[0_12px_26px_rgba(21,69,138,0.22)] transition hover:-translate-y-0.5 hover:bg-[#10356b] disabled:opacity-65"
               >
                 {savingOnboarding ? 'Saving profile...' : 'Continue to Dashboard'}
               </button>
@@ -689,21 +690,15 @@ export function DashboardShell({
                     collapsed ? 'justify-center p-2.5' : 'justify-between gap-2.5 px-3 py-2.5'
                   } ${
                     active
-                      ? 'bg-gradient-to-r from-white to-[#eef5ef] font-semibold text-forest shadow-[0_8px_20px_rgba(0,0,0,0.22)]'
-                      : 'text-white/75 hover:translate-x-0.5 hover:bg-white/[0.08] hover:text-white'
+                      ? 'bg-gradient-to-r from-[#1d8cf8] to-[#2b95ff] font-semibold text-white shadow-[0_8px_22px_rgba(29,140,248,0.35)]'
+                      : 'text-slate-300 hover:translate-x-1 hover:bg-white/[0.06] hover:text-white'
                   }`}
                 >
-                  {active && !collapsed && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute left-1 top-1/2 h-5 w-1 -translate-y-1/2 rounded-full bg-coral"
-                    />
-                  )}
-                  <span className={`flex min-w-0 items-center ${collapsed ? '' : 'gap-2.5 pl-1'}`}>
+                  <span className={`flex min-w-0 items-center ${collapsed ? '' : 'gap-2.5'}`}>
                     <Icon
                       size={16}
                       className={`shrink-0 transition-transform duration-200 group-hover:scale-110 ${
-                        active ? 'text-forest' : 'text-sand/85'
+                        active ? 'text-white' : 'text-sky-400'
                       }`}
                     />
                     {!collapsed && <span className="truncate">{label}</span>}
@@ -713,7 +708,7 @@ export function DashboardShell({
                       size={13}
                       className={`shrink-0 transition-all duration-200 ${
                         active
-                          ? 'translate-x-0 text-forest/60 opacity-100'
+                          ? 'translate-x-0 text-white/80 opacity-100'
                           : '-translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-70'
                       }`}
                     />
@@ -726,32 +721,33 @@ export function DashboardShell({
           {isStaff && (
             <div className="mt-4 border-t border-white/10 pt-3">
               {!collapsed && (
-                <p className="mb-1.5 px-2 text-[9.5px] font-bold uppercase tracking-[0.2em] text-white/40">
-                  Editorial &amp; Media CMS
+                <p className="mb-1.5 px-2 text-[9.5px] font-bold uppercase tracking-[0.2em] text-slate-400/75">
+                  Explore &amp; CMS
                 </p>
               )}
               <div className="space-y-1">
                 {[
-                  { href: '/dashboard/blogs', label: 'Yoga Blogs', icon: FileText },
-                  { href: '/dashboard/blog/create', label: 'Write New Blog', icon: FilePlus2 },
-                  { href: '/dashboard/courses', label: 'Online Courses', icon: GraduationCap },
-                  { href: '/dashboard/banners', label: 'Promo Banners', icon: Sparkles },
-                  { href: '/dashboard/media', label: 'Media Gallery', icon: Images },
-                ].map(({ href, label, icon: CmsIcon }) => (
+                  { href: '/dashboard/leads', label: 'Lead Management', icon: Users, color: 'text-sky-400' },
+                  { href: '/dashboard/blogs', label: 'Yoga Blogs', icon: FileText, color: 'text-cyan-400' },
+                  { href: '/dashboard/blog/create', label: 'Write New Blog', icon: FilePlus2, color: 'text-amber-400' },
+                  { href: '/dashboard/courses', label: 'Online Courses', icon: GraduationCap, color: 'text-emerald-400' },
+                  { href: '/dashboard/banners', label: 'Promo Banners', icon: Sparkles, color: 'text-violet-400' },
+                  { href: '/dashboard/media', label: 'Media Gallery', icon: Images, color: 'text-pink-400' },
+                ].map(({ href, label, icon: CmsIcon, color }) => (
                   <Link
                     key={href}
                     href={href}
                     title={collapsed ? label : undefined}
                     onClick={() => setSidebarOpen(false)}
-                    className={`group flex items-center rounded-xl text-[13px] font-medium text-white/78 transition-all duration-200 hover:translate-x-0.5 hover:bg-white/[0.08] hover:text-white ${
+                    className={`group flex items-center rounded-xl text-[13px] font-medium text-slate-300 transition-all duration-200 hover:translate-x-1 hover:bg-white/[0.06] hover:text-white ${
                       collapsed ? 'justify-center p-2.5' : 'justify-between gap-2.5 px-3 py-2.5'
                     }`}
                   >
-                    <span className={`flex min-w-0 items-center ${collapsed ? '' : 'gap-2.5 pl-1'}`}>
-                      <CmsIcon size={16} className="shrink-0 text-sand/85 group-hover:text-sand" />
+                    <span className={`flex min-w-0 items-center ${collapsed ? '' : 'gap-2.5'}`}>
+                      <CmsIcon size={16} className={`shrink-0 ${color}`} />
                       {!collapsed && <span className="truncate">{label}</span>}
                     </span>
-                    {!collapsed && <ArrowUpRight size={13} className="shrink-0 text-white/45" />}
+                    {!collapsed && <ArrowUpRight size={13} className="shrink-0 text-slate-400" />}
                   </Link>
                 ))}
               </div>
@@ -760,26 +756,14 @@ export function DashboardShell({
         </div>
       </div>
 
-      <div className={`space-y-1.5 border-t border-white/10 py-3.5 ${collapsed ? 'px-2.5' : 'px-3.5'}`}>
-        <Link
-          href="/"
-          title={collapsed ? 'Visit Public Site' : undefined}
-          className={`flex w-full items-center rounded-xl border border-white/12 bg-white/[0.05] text-xs font-semibold text-white/85 transition duration-200 hover:border-white/25 hover:bg-white/10 ${
-            collapsed ? 'justify-center p-2.5' : 'justify-between px-3 py-2.5'
-          }`}
-        >
-          <span className="inline-flex items-center gap-2">
-            <Home size={15} className="text-sand" />
-            {!collapsed && <span>Visit Public Site</span>}
-          </span>
-          {!collapsed && <ArrowUpRight size={13} />}
-        </Link>
+      <div className={`space-y-2 border-t border-white/10 py-3.5 ${collapsed ? 'px-2.5' : 'px-3.5'}`}>
+        <SidebarHelpCard compact={collapsed} />
         <button
           type="button"
           title={collapsed ? 'Sign Out' : undefined}
           onClick={handleSignOut}
-          className={`flex w-full items-center rounded-xl border border-rose-400/25 bg-rose-500/10 text-xs font-semibold text-rose-200 transition duration-200 hover:bg-rose-500/25 ${
-            collapsed ? 'justify-center p-2.5' : 'gap-2 px-3 py-2.5'
+          className={`flex w-full items-center justify-center rounded-xl border border-rose-500/35 bg-rose-500/10 text-xs font-semibold text-rose-300 transition duration-200 hover:bg-rose-500 hover:text-white ${
+            collapsed ? 'p-2.5' : 'gap-2 px-3 py-2.5'
           }`}
         >
           <LogOut size={15} />
@@ -790,45 +774,29 @@ export function DashboardShell({
   );
 
   return (
-    <div className="min-h-screen bg-cream text-ink">
+    <div className="dashboard-blue-theme min-h-screen bg-cream text-ink">
       <aside
-        className={`fixed inset-y-0 left-0 z-40 hidden overflow-hidden bg-[linear-gradient(170deg,#254838_0%,#2f5845_55%,#396752_100%)] text-white shadow-[12px_0_34px_rgba(28,54,42,0.14)] transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:block ${
+        className={`fixed inset-y-0 left-0 z-40 hidden overflow-hidden bg-[linear-gradient(180deg,#0f172a_0%,#111c33_55%,#0b1222_100%)] text-white shadow-[12px_0_34px_rgba(9,14,28,0.28)] transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:block ${
           sidebarCollapsed ? 'w-[76px]' : 'w-60'
         }`}
       >
-        <SanctuaryBubbles surface="sidebar" />
-        <div
-          aria-hidden="true"
-          className="animate-orb-breathe pointer-events-none absolute -left-16 top-16 h-48 w-48 rounded-full bg-[radial-gradient(circle,rgba(142,211,159,0.22),transparent_68%)]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-16 -left-16 text-white/[0.055]"
-        >
-          <FooterMandala animate={true} className="h-64 w-64" />
-        </div>
-        <div className="h-full overflow-y-auto">{renderSidebarContent(sidebarCollapsed)}</div>
+        <SidebarMountainBackdrop />
+        <div className="h-full overflow-y-auto scrollbar-none">{renderSidebarContent(sidebarCollapsed)}</div>
       </aside>
 
       {sidebarOpen && (
         <div
           onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 z-40 bg-forest/45 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs lg:hidden"
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-64 overflow-hidden bg-[linear-gradient(170deg,#254838_0%,#2f5845_55%,#396752_100%)] text-white shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 overflow-hidden bg-[linear-gradient(180deg,#0f172a_0%,#111c33_55%,#0b1222_100%)] text-white shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <SanctuaryBubbles surface="sidebar" />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-16 -left-16 text-white/[0.055]"
-        >
-          <FooterMandala animate={true} className="h-60 w-60" />
-        </div>
-        <div className="h-full overflow-y-auto">{renderSidebarContent(false)}</div>
+        <SidebarMountainBackdrop />
+        <div className="h-full overflow-y-auto scrollbar-none">{renderSidebarContent(false)}</div>
       </aside>
 
       <div
@@ -872,7 +840,7 @@ export function DashboardShell({
               <button
                 type="button"
                 onClick={() => setActiveTab('sessions')}
-                className="inline-flex items-center gap-1.5 rounded-full bg-forest px-3.5 py-1.5 text-xs font-bold text-white shadow-[0_6px_16px_rgba(35,59,48,0.18)] transition hover:bg-[#1a2c24]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-forest px-3.5 py-1.5 text-xs font-bold text-white shadow-[0_6px_16px_rgba(21,69,138,0.22)] transition hover:bg-[#10356b]"
               >
                 <Plus size={13} />
                 <span>Book</span>
@@ -930,7 +898,7 @@ export function DashboardShell({
 
           {activeTab === 'overview' && (
             <>
-              <section className="relative overflow-hidden rounded-2xl border border-sage/25 bg-[linear-gradient(125deg,#274b3b_0%,#335e4a_64%,#3e6f58_100%)] px-4 py-4 text-white shadow-[0_14px_34px_rgba(36,68,53,0.14)] sm:px-5 sm:py-4">
+              <section className="relative overflow-hidden rounded-2xl border border-white/10 bg-[linear-gradient(125deg,#0f172a_0%,#131c31_58%,#18253f_100%)] px-4 py-4 text-white shadow-sm sm:px-5 sm:py-4">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute -right-10 -top-12 text-sand/[0.08]"
@@ -956,7 +924,7 @@ export function DashboardShell({
                     <button
                       type="button"
                       onClick={() => setActiveTab('sessions')}
-                      className="rounded-full bg-sand px-4 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-forest shadow-sm transition hover:bg-white"
+                      className="rounded-full bg-[#1d8cf8] px-4 py-2 text-[11px] font-bold uppercase tracking-[0.1em] text-white shadow-[0_6px_18px_rgba(29,140,248,0.35)] transition hover:bg-[#3298fa]"
                     >
                       My Bookings
                     </button>
@@ -1012,7 +980,7 @@ export function DashboardShell({
                 ].map(({ label, value, sub, trend, icon: Icon }) => (
                   <div
                     key={label}
-                    className="rounded-2xl border border-sage/15 bg-white p-3.5 shadow-[0_6px_18px_rgba(35,59,48,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-sage/35"
+                    className="rounded-2xl border border-sage/15 bg-white p-3.5 shadow-2xs transition duration-200 hover:-translate-y-0.5 hover:border-sage/35"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-ink/55 sm:text-[11px]">
@@ -1197,7 +1165,7 @@ export function DashboardShell({
                   <button
                     type="submit"
                     disabled={submittingBooking}
-                    className="w-full rounded-2xl bg-forest py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#1a2c24] disabled:opacity-60"
+                    className="w-full rounded-2xl bg-forest py-3 text-sm font-bold text-white shadow-md transition hover:bg-[#10356b] disabled:opacity-60"
                   >
                     {submittingBooking ? 'Saving enquiry...' : 'Submit Booking Request'}
                   </button>
@@ -1364,7 +1332,7 @@ export function DashboardShell({
                 <button
                   type="submit"
                   disabled={savingProfile}
-                  className="rounded-full bg-forest px-6 py-3 text-xs font-bold uppercase tracking-[0.12em] text-white transition hover:bg-[#1a2c24] disabled:opacity-60"
+                  className="rounded-full bg-forest px-6 py-3 text-xs font-bold uppercase tracking-[0.12em] text-white transition hover:bg-[#10356b] disabled:opacity-60"
                 >
                   {savingProfile ? 'Saving...' : 'Save Preferences'}
                 </button>

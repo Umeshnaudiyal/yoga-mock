@@ -124,7 +124,7 @@ function BotanicalPaperBackdrop() {
       {/* Top-Left Botanical Fern Branch */}
       <svg
         viewBox="0 0 320 320"
-        className="animate-float-slow absolute -left-10 -top-10 h-56 w-56 text-sage/30 sm:h-72 sm:w-72 lg:h-96 lg:w-96"
+        className="md:animate-float-slow absolute -left-10 -top-10 h-56 w-56 text-sage/30 sm:h-72 sm:w-72 lg:h-96 lg:w-96"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.4"
@@ -141,7 +141,7 @@ function BotanicalPaperBackdrop() {
       {/* Top-Right Eucalyptus & Sage Leaves */}
       <svg
         viewBox="0 0 320 320"
-        className="animate-float-reverse absolute -right-10 -top-8 h-56 w-56 text-forest/20 sm:h-72 sm:w-72 lg:h-96 lg:w-96"
+        className="md:animate-float-reverse absolute -right-10 -top-8 h-56 w-56 text-forest/20 sm:h-72 sm:w-72 lg:h-96 lg:w-96"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.4"
@@ -156,7 +156,7 @@ function BotanicalPaperBackdrop() {
       {/* Bottom-Left Leaf Silhouette */}
       <svg
         viewBox="0 0 280 260"
-        className="animate-float-reverse absolute -bottom-8 -left-6 h-44 w-44 text-sage/25 sm:h-64 sm:w-64 lg:h-80 lg:w-80"
+        className="md:animate-float-reverse absolute -bottom-8 -left-6 h-44 w-44 text-sage/25 sm:h-64 sm:w-64 lg:h-80 lg:w-80"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.3"
@@ -170,7 +170,7 @@ function BotanicalPaperBackdrop() {
       {/* Bottom-Right Mandala & Branch */}
       <svg
         viewBox="0 0 280 260"
-        className="animate-float-slow absolute -bottom-10 -right-8 h-48 w-48 text-coral/20 sm:h-64 sm:w-64 lg:h-80 lg:w-80"
+        className="md:animate-float-slow absolute -bottom-10 -right-8 h-48 w-48 text-coral/20 sm:h-64 sm:w-64 lg:h-80 lg:w-80"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.3"
@@ -201,6 +201,9 @@ export function HomeBookGallerySection() {
   const [lensActive, setLensActive] = useState(false);
   const [lensPos, setLensPos] = useState({ x: 74, y: 68 });
   const [draggingLens, setDraggingLens] = useState(false);
+  const [isInView, setIsInView] = useState(false);
+  const [isHoveringBook, setIsHoveringBook] = useState(false);
+  const [isDocVisible, setIsDocVisible] = useState(true);
 
   // Dynamic Homepage Gallery Manager Modal State (Admin / Instructor)
   const [managerOpen, setManagerOpen] = useState(false);
@@ -215,11 +218,13 @@ export function HomeBookGallerySection() {
   );
   const [savingOrder, setSavingOrder] = useState(false);
 
+  const sectionRef = useRef<HTMLElement>(null);
   const bookRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dragStartRef = useRef<{ x: number; dir: 'next' | 'prev' } | null>(null);
   const flipTimerRef = useRef<number | null>(null);
   const flipRafRef = useRef<number | null>(null);
+  const hasAutoFlippedRef = useRef(false);
 
   const loadHomeGallery = useCallback(async () => {
     try {
@@ -273,6 +278,33 @@ export function HomeBookGallerySection() {
     };
   }, []);
 
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const onVisibility = () => setIsDocVisible(document.visibilityState === 'visible');
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        const visible = Boolean(entry?.isIntersecting);
+        setIsInView(visible);
+        if (!visible) {
+          hasAutoFlippedRef.current = false;
+        }
+      },
+      { threshold: 0.15 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   const totalSlides = slides.length;
   const currentSlide = slides[activeIdx] || slides[0];
   const underSlide = flipDir ? slides[targetIdx] || currentSlide : currentSlide;
@@ -288,7 +320,18 @@ export function HomeBookGallerySection() {
       if (flipTimerRef.current !== null) window.clearTimeout(flipTimerRef.current);
       if (flipRafRef.current !== null) window.cancelAnimationFrame(flipRafRef.current);
 
-      // Mount hinged leaf at 0deg first, then animate across 0 -> +-180deg over 1050ms
+      if (
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        setActiveIdx(next);
+        setFlipDir(null);
+        setDragProgress(0);
+        setIsAnimatingFlip(false);
+        return;
+      }
+
+      // Mount hinged leaf at 0deg first, then animate across 0 -> +-180deg over 850ms on GPU
       setFlipDir(direction);
       setTargetIdx(next);
       setIsAnimatingFlip(false);
@@ -306,10 +349,47 @@ export function HomeBookGallerySection() {
         setFlipDir(null);
         setDragProgress(0);
         setIsAnimatingFlip(false);
-      }, 1060);
+      }, 860);
     },
     [activeIdx, isAnimatingFlip, totalSlides]
   );
+
+  // Auto-start smooth page flip when scrolled into view; pause off-screen or while interacting
+  useEffect(() => {
+    if (
+      !isInView ||
+      !isDocVisible ||
+      isHoveringBook ||
+      lensActive ||
+      zoomPct > 100 ||
+      managerOpen ||
+      isAnimatingFlip ||
+      flipDir !== null ||
+      totalSlides <= 1
+    ) {
+      return;
+    }
+
+    const delayMs = hasAutoFlippedRef.current ? 3500 : 1200;
+    const timer = window.setTimeout(() => {
+      hasAutoFlippedRef.current = true;
+      triggerFlip('next');
+    }, delayMs);
+
+    return () => window.clearTimeout(timer);
+  }, [
+    isInView,
+    isDocVisible,
+    isHoveringBook,
+    lensActive,
+    zoomPct,
+    managerOpen,
+    isAnimatingFlip,
+    flipDir,
+    totalSlides,
+    activeIdx,
+    triggerFlip,
+  ]);
 
   const handleBookPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (draggingLens || isAnimatingFlip || totalSlides <= 1) return;
@@ -506,6 +586,7 @@ export function HomeBookGallerySection() {
 
   return (
     <section
+      ref={sectionRef}
       id="sanctuary-book-gallery"
       className="relative overflow-hidden border-y border-sage/20 bg-[#f4efe3] px-3 py-6 sm:px-6 sm:py-8 lg:px-0 lg:py-11"
     >
@@ -665,6 +746,8 @@ export function HomeBookGallerySection() {
                 role="region"
                 aria-label="Interactive Vedant Yogkulam photo book gallery"
                 onKeyDown={handleKeyDown}
+                onMouseEnter={() => setIsHoveringBook(true)}
+                onMouseLeave={() => setIsHoveringBook(false)}
                 onPointerDown={handleBookPointerDown}
                 onPointerMove={handleBookPointerMove}
                 onPointerUp={handleBookPointerUp}
@@ -686,7 +769,7 @@ export function HomeBookGallerySection() {
                   {/* Layered Cream Paper Page Edges (Book Thickness) */}
                   <div className="relative rounded-xl border border-[#dfd5be] bg-[#ebe4d2] p-0.5 sm:p-1">
                     {/* Main Wide Open Book Spread */}
-                    <div className="relative h-[250px] w-full overflow-hidden rounded-lg border border-sage/20 bg-white sm:h-[400px] md:h-[450px] lg:h-[500px] xl:h-[540px] max-h-[68vh]">
+                    <div className="relative h-[250px] w-full overflow-hidden rounded-lg border border-sage/20 bg-white [contain:layout_paint_style] sm:h-[400px] md:h-[450px] lg:h-[500px] xl:h-[540px] max-h-[68vh]">
                       {/* Base Layer (Left Page Half & Right Page Half) */}
                       <div
                         className="relative h-full w-full transition-transform duration-300 ease-out"
@@ -703,6 +786,7 @@ export function HomeBookGallerySection() {
                                   ? underSlide.alt || underSlide.name
                                   : currentSlide.alt || currentSlide.name
                               }
+                              decoding="async"
                               draggable={false}
                               className="h-full w-[200%] max-w-none object-cover object-center"
                               style={{ transform: 'translateX(0%)' }}
@@ -718,6 +802,7 @@ export function HomeBookGallerySection() {
                                   ? underSlide.alt || underSlide.name
                                   : currentSlide.alt || currentSlide.name
                               }
+                              decoding="async"
                               draggable={false}
                               className="h-full w-[200%] max-w-none object-cover object-center"
                               style={{ transform: 'translateX(-50%)' }}
@@ -730,17 +815,18 @@ export function HomeBookGallerySection() {
                           <div
                             className="pointer-events-none absolute inset-y-0 right-0 z-20 w-1/2 origin-left will-change-transform [transform-style:preserve-3d]"
                             style={{
-                              transform: `rotateY(${flipDegrees}deg)`,
+                              transform: `rotateY(${flipDegrees}deg) translateZ(0)`,
                               transition: isAnimatingFlip
-                                ? 'transform 1050ms cubic-bezier(0.32, 0.04, 0.18, 1)'
+                                ? 'transform 850ms cubic-bezier(0.25, 0.8, 0.25, 1)'
                                 : 'none',
                             }}
                           >
                             {/* Front Face (Current Slide Right Half) */}
-                            <div className="absolute inset-0 overflow-hidden shadow-[-14px_0_32px_rgba(16,28,22,0.28)] [backface-visibility:hidden]">
+                            <div className="absolute inset-0 overflow-hidden [backface-visibility:hidden]">
                               <img
                                 src={currentUrl}
                                 alt=""
+                                decoding="async"
                                 draggable={false}
                                 className="h-full w-[200%] max-w-none object-cover object-center"
                                 style={{ transform: 'translateX(-50%)' }}
@@ -751,12 +837,13 @@ export function HomeBookGallerySection() {
 
                             {/* Back Face (Next Slide Left Half) */}
                             <div
-                              className="absolute inset-0 overflow-hidden shadow-[14px_0_32px_rgba(16,28,22,0.28)] [backface-visibility:hidden]"
+                              className="absolute inset-0 overflow-hidden [backface-visibility:hidden]"
                               style={{ transform: 'rotateY(180deg)' }}
                             >
                               <img
                                 src={underUrl}
                                 alt=""
+                                decoding="async"
                                 draggable={false}
                                 className="h-full w-[200%] max-w-none object-cover object-center"
                                 style={{ transform: 'translateX(0%)' }}
@@ -771,17 +858,18 @@ export function HomeBookGallerySection() {
                           <div
                             className="pointer-events-none absolute inset-y-0 left-0 z-20 w-1/2 origin-right will-change-transform [transform-style:preserve-3d]"
                             style={{
-                              transform: `rotateY(${flipDegrees}deg)`,
+                              transform: `rotateY(${flipDegrees}deg) translateZ(0)`,
                               transition: isAnimatingFlip
-                                ? 'transform 1050ms cubic-bezier(0.32, 0.04, 0.18, 1)'
+                                ? 'transform 850ms cubic-bezier(0.25, 0.8, 0.25, 1)'
                                 : 'none',
                             }}
                           >
                             {/* Front Face (Current Slide Left Half) */}
-                            <div className="absolute inset-0 overflow-hidden shadow-[14px_0_32px_rgba(16,28,22,0.28)] [backface-visibility:hidden]">
+                            <div className="absolute inset-0 overflow-hidden [backface-visibility:hidden]">
                               <img
                                 src={currentUrl}
                                 alt=""
+                                decoding="async"
                                 draggable={false}
                                 className="h-full w-[200%] max-w-none object-cover object-center"
                                 style={{ transform: 'translateX(0%)' }}
@@ -792,12 +880,13 @@ export function HomeBookGallerySection() {
 
                             {/* Back Face (Previous Slide Right Half) */}
                             <div
-                              className="absolute inset-0 overflow-hidden shadow-[-14px_0_32px_rgba(16,28,22,0.28)] [backface-visibility:hidden]"
+                              className="absolute inset-0 overflow-hidden [backface-visibility:hidden]"
                               style={{ transform: 'rotateY(180deg)' }}
                             >
                               <img
                                 src={underUrl}
                                 alt=""
+                                decoding="async"
                                 draggable={false}
                                 className="h-full w-[200%] max-w-none object-cover object-center"
                                 style={{ transform: 'translateX(-50%)' }}
@@ -830,7 +919,7 @@ export function HomeBookGallerySection() {
                           triggerFlip('prev');
                         }}
                         aria-label="Previous gallery page"
-                        className="absolute left-2.5 top-1/2 z-30 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/45 bg-black/25 text-white shadow-md backdrop-blur-md transition hover:scale-105 hover:bg-white/85 hover:text-forest sm:left-4 sm:h-10 sm:w-10"
+                        className="absolute left-2.5 top-1/2 z-30 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/45 bg-[#16271f]/65 text-white shadow-md transition hover:scale-105 hover:bg-white/90 hover:text-forest sm:left-4 sm:h-10 sm:w-10"
                       >
                         <ArrowLeft size={15} />
                       </button>
@@ -841,7 +930,7 @@ export function HomeBookGallerySection() {
                           href="/gallery"
                           onPointerDown={(e) => e.stopPropagation()}
                           onClick={(e) => e.stopPropagation()}
-                          className="group absolute bottom-2.5 right-2.5 z-30 inline-flex items-center gap-1.5 rounded-lg border border-white/35 bg-forest/75 px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_8px_22px_rgba(18,34,26,0.22)] backdrop-blur-md transition hover:bg-forest active:scale-95 sm:bottom-3.5 sm:right-3.5 sm:top-auto sm:translate-y-0 sm:gap-1.5 sm:border-white/35 sm:bg-forest/55 sm:px-2.5 sm:py-1 sm:text-[9.5px] sm:hover:bg-forest/85"
+                          className="group absolute bottom-2.5 right-2.5 z-30 inline-flex items-center gap-1.5 rounded-lg border border-white/35 bg-forest/90 px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_8px_22px_rgba(18,34,26,0.22)] transition hover:bg-forest active:scale-95 sm:bottom-3.5 sm:right-3.5 sm:top-auto sm:translate-y-0 sm:gap-1.5 sm:border-white/35 sm:bg-forest/85 sm:px-2.5 sm:py-1 sm:text-[9.5px] sm:hover:bg-forest"
                         >
                           <Images size={11} className="text-sand" />
                           <span>View Gallery</span>
@@ -858,7 +947,7 @@ export function HomeBookGallerySection() {
                             triggerFlip('next');
                           }}
                           aria-label="Next gallery page"
-                          className="absolute right-2.5 top-1/2 z-30 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/45 bg-black/25 text-white shadow-md backdrop-blur-md transition hover:scale-105 hover:bg-white/85 hover:text-forest sm:right-4 sm:h-10 sm:w-10"
+                          className="absolute right-2.5 top-1/2 z-30 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/45 bg-[#16271f]/65 text-white shadow-md transition hover:scale-105 hover:bg-white/90 hover:text-forest sm:right-4 sm:h-10 sm:w-10"
                         >
                           <ArrowRight size={15} />
                         </button>

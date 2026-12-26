@@ -148,15 +148,21 @@ export function ScrollStorySection() {
         return;
       }
 
-      const isDesktop = window.innerWidth >= 1024;
-      if (!isDesktop) {
-        // On mobile/tablet (< lg), reveal immediately with zero per-scroll DOM work
-        applyProgress(1);
+      const rect = sectionEl.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+
+      // Skip DOM work completely when off-screen
+      if (rect.bottom < -80 || rect.top > vh + 80) {
         return;
       }
 
-      const rect = sectionEl.getBoundingClientRect();
-      const vh = window.innerHeight || 800;
+      const isDesktop = window.innerWidth >= 1024;
+      if (!isDesktop) {
+        const startY = vh * 0.88;
+        const endY = vh * 0.18;
+        applyProgress((startY - rect.top) / Math.max(startY - endY, 200));
+        return;
+      }
 
       if (stickyStageRef.current) {
         // Exact desktop unpin coordinate so completion aligns directly with unpinning (zero dead ticks)
@@ -168,7 +174,6 @@ export function ScrollStorySection() {
     };
 
     const schedulePaint = () => {
-      if (window.innerWidth < 1024) return;
       if (rafId) return;
       rafId = window.requestAnimationFrame(measureAndPaint);
     };
@@ -203,10 +208,10 @@ export function ScrollStorySection() {
       {/* Natural flow on mobile (zero sticky lag); concise sticky stage on desktop */}
       <div
         ref={stickyStageRef}
-        className="relative px-3 pb-6 pt-2 sm:px-8 sm:pb-8 sm:pt-4 lg:sticky lg:top-[72px] lg:flex lg:min-h-[calc(100svh-72px)] lg:items-start lg:px-0 lg:pb-5 lg:pt-4"
+        className="relative px-4 pb-5 pt-4 sm:px-8 sm:pb-8 sm:pt-5 lg:sticky lg:top-[72px] lg:flex lg:min-h-[calc(100svh-72px)] lg:items-start lg:px-0 lg:pb-5 lg:pt-4"
       >
         <div className="mx-auto w-full max-w-[1920px] lg:w-[92%] 2xl:w-[88%]">
-          <div className="relative grid items-start gap-2.5 sm:gap-5 lg:grid-cols-12 lg:items-center lg:gap-10 xl:gap-14">
+          <div className="relative grid items-start gap-2 sm:gap-5 lg:grid-cols-12 lg:items-center lg:gap-10 xl:gap-14">
             {/* Left column: original larger editorial scale + sticky scroll illumination + curvy arrow */}
             <div
               ref={leftStageRef}
@@ -218,7 +223,7 @@ export function ScrollStorySection() {
                 Mindful Foundation
               </div> */}
 
-              <h2 className="font-serif text-[clamp(1.95rem,4vw,3.55rem)] font-normal leading-[1.16] tracking-[-0.02em] text-forest">
+              <h2 className="font-serif text-[clamp(1.6rem,4vw,3.55rem)] font-normal leading-[1.18] tracking-[-0.02em] text-forest sm:leading-[1.16]">
                 {STATEMENT_WORDS.map((word, index) => (
                   <span
                     key={`${word.text}-${index}`}
@@ -284,7 +289,7 @@ export function ScrollStorySection() {
 
             {/* Mobile / tablet downward curvy arrow */}
             <div aria-hidden="true" className="flex justify-center py-0 lg:hidden">
-              <svg viewBox="0 0 90 68" fill="none" className="h-11 w-14 text-coral sm:h-14 sm:w-18">
+              <svg viewBox="0 0 90 68" fill="none" className="h-9 w-12 text-coral sm:h-14 sm:w-18">
                 <path
                   ref={mobileShaftRef}
                   pathLength={1}
@@ -315,9 +320,9 @@ export function ScrollStorySection() {
                   opacity: 0.2,
                   transform: 'translate3d(0, 26px, 0) scale(0.96)',
                 }}
-                className="group relative overflow-hidden rounded-[22px] border border-forest/12 bg-white p-2.5 shadow-[0_24px_64px_rgba(35,59,48,0.12)] transition-[box-shadow] duration-300 will-change-[transform,opacity] hover:shadow-[0_28px_72px_rgba(201,120,93,0.18)] motion-reduce:!transform-none motion-reduce:!opacity-100 sm:rounded-[26px] sm:p-3"
+                className="group relative overflow-hidden rounded-[18px] border border-forest/12 bg-white p-2 shadow-[0_14px_36px_rgba(35,59,48,0.1)] transition-[box-shadow] duration-300 will-change-[transform,opacity] hover:shadow-[0_28px_72px_rgba(201,120,93,0.18)] motion-reduce:!transform-none motion-reduce:!opacity-100 sm:rounded-[26px] sm:p-3 lg:shadow-[0_24px_64px_rgba(35,59,48,0.12)]"
               >
-                <div className="relative overflow-hidden rounded-[16px] bg-forest/10 sm:rounded-[20px]">
+                <div className="relative overflow-hidden rounded-[14px] bg-forest/10 sm:rounded-[20px]">
                   <img
                     src="/images/practice-balance.jpg"
                     alt="Practitioner holding an elevated Mayurasana balance pose on wooden yoga blocks in front of a saffron Om mural"
@@ -349,9 +354,9 @@ export function ScrollStorySection() {
                   opacity: 0.18,
                   transform: 'translate3d(0, 16px, 0)',
                 }}
-                className="mt-4 flex flex-col items-start justify-between gap-3.5 will-change-[transform,opacity] sm:mt-5 sm:flex-row sm:items-end lg:px-1 motion-reduce:!transform-none motion-reduce:!opacity-100"
+                className="mt-3 flex flex-col items-start justify-between gap-2.5 will-change-[transform,opacity] sm:mt-5 sm:flex-row sm:items-end sm:gap-3.5 lg:px-1 motion-reduce:!transform-none motion-reduce:!opacity-100"
               >
-                <p className="max-w-md text-sm leading-6 text-ink/75 sm:text-[15px]">
+                <p className="max-w-md text-[13px] leading-5 text-ink/75 sm:text-[15px] sm:leading-6">
                   Whether you&apos;re a beginner finding steadiness or an experienced yogi refining arm balances and pranayama, our live sessions nurture flexibility, focus, and mindful self-care.
                 </p>
                 <Link

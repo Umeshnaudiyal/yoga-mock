@@ -22,6 +22,7 @@ app.use(
 const ALLOWED_DEFAULT_ORIGINS = new Set([
   'http://localhost:3000',
   'https://yoga-mock.vercel.app',
+  'https://vedantyogkulam.com',
 ]);
 
 function isAllowedOrigin(origin) {

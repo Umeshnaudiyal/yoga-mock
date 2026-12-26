@@ -23,6 +23,7 @@ import {
 import { COUNTRY_OPTIONS, CountryOption, DialPhoneInput } from './country-dial';
 import { CustomSelect } from './custom-select';
 import { trackEvent } from '../lib/analytics';
+import { apiRequest } from '../lib/backend-api';
 
 const INTEREST_OPTIONS = [
   'Live group yoga classes',
@@ -283,17 +284,34 @@ export function ContactEnquiryForm() {
     return true;
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!validateAndFocus()) return;
 
     setStatus('submitting');
-    trackEvent('generate_lead', {
-      lead_source: 'contact_page',
-      program_interest: fields.interest,
-      preferred_location: fields.location,
-    });
-    window.setTimeout(() => setStatus('submitted'), 380);
+    try {
+      await apiRequest('/bookings', {
+        method: 'POST',
+        body: {
+          fullName: fields.fullName.trim(),
+          email: fields.email.trim(),
+          phone: `${dialCountry.dial} ${fields.phone.trim()}`.trim(),
+          programInterest: fields.interest,
+          preferredLocation: fields.location || 'Live Online (Worldwide)',
+          preferredTiming: fields.preferredTime || 'Flexible Timing',
+          query: fields.notes.trim(),
+          source: 'contact_page',
+        },
+      });
+      trackEvent('generate_lead', {
+        lead_source: 'contact_page',
+        program_interest: fields.interest,
+        preferred_location: fields.location,
+      });
+      setStatus('submitted');
+    } catch {
+      setStatus('idle');
+    }
   };
 
   const handleReset = () => {

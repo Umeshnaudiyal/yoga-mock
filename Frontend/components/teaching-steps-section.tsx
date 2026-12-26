@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Reveal } from './reveal';
 
 type StepItem = {
@@ -163,9 +163,22 @@ export function TeachingStepsSection() {
   const [activeIndex, setActiveIndex] = useState(1);
   const [cycleKey, setCycleKey] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [isInView, setIsInView] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (isPaused) return;
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => setIsInView(Boolean(entries[0]?.isIntersecting)),
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (isPaused || !isInView) return;
     if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
@@ -176,7 +189,7 @@ export function TeachingStepsSection() {
     }, CYCLE_MS);
 
     return () => window.clearInterval(timer);
-  }, [isPaused]);
+  }, [isPaused, isInView]);
 
   const handleSelectStep = (index: number) => {
     setActiveIndex(index);
@@ -187,35 +200,109 @@ export function TeachingStepsSection() {
 
   return (
     <section
+      ref={sectionRef}
       id="how-he-teaches"
-      className="relative overflow-hidden bg-sage-pale px-3 py-10 sm:px-8 sm:py-18 lg:px-0 lg:py-24"
+      className="relative overflow-hidden bg-sage-pale px-3.5 py-7 sm:px-8 sm:py-16 lg:px-0 lg:py-24"
     >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_78%_48%,rgba(128,155,134,0.16),transparent_52%),radial-gradient(circle_at_12%_18%,rgba(255,255,255,0.65),transparent_48%)]"
       />
 
-      <div className="relative mx-auto grid w-full max-w-[1920px] items-center gap-7 sm:gap-10 lg:w-[92%] lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 2xl:w-[88%]">
+      <div className="relative mx-auto grid w-full max-w-[1920px] items-center gap-6 sm:gap-10 lg:w-[92%] lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 2xl:w-[88%]">
         <Reveal>
           <div>
-            <p className="mb-2.5 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-forest/75 sm:text-[11px]">
+            <p className="mb-2 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-forest/75 sm:mb-2.5 sm:text-[11px]">
               <span className="text-sm leading-none text-coral" aria-hidden="true">
                 ॐ
               </span>
               <span>How he teaches</span>
             </p>
-            <h2 className="font-display text-[28px] font-semibold leading-[1.1] tracking-[-0.04em] text-ink sm:text-4xl lg:text-[44px]">
+            <h2 className="font-display text-[26px] font-semibold leading-[1.1] tracking-[-0.04em] text-ink sm:text-4xl lg:text-[44px]">
               Four steps, <span className="text-sage">from the body to stillness</span>
             </h2>
-            <p className="mt-3 max-w-lg text-[13px] leading-5 text-ink/62 sm:mt-4 sm:text-[15px] sm:leading-6">
+            <p className="mt-2.5 max-w-lg text-[13px] leading-5 text-ink/65 sm:mt-4 sm:text-[15px] sm:leading-6">
               Each practice draws the attention one ring further in. Watch the rings: each turns a
               little slower than the one outside it, and the centre is still.
             </p>
 
+            {/* Mobile-Only Compact Zero-Lag Interactive Card */}
+            <div className="mt-4 md:hidden">
+              <div className="grid grid-cols-4 gap-1.5 rounded-xl border border-sage/20 bg-white/80 p-1 shadow-2xs">
+                {STEPS.map((step, index) => {
+                  const isActive = index === activeIndex;
+                  return (
+                    <button
+                      key={step.id}
+                      type="button"
+                      onClick={() => handleSelectStep(index)}
+                      className={`flex flex-col items-center justify-center rounded-lg px-1 py-2 text-center transition-colors duration-200 ${
+                        isActive
+                          ? 'bg-forest text-white shadow-2xs'
+                          : 'text-ink/70 hover:bg-sage-pale/50'
+                      }`}
+                    >
+                      <span className={`text-[10px] font-bold ${isActive ? 'text-sand' : 'text-sage'}`}>
+                        {step.devanagariNum}
+                      </span>
+                      <span className="mt-0.5 truncate text-[11px] font-semibold tracking-tight">
+                        {step.title}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-2.5 overflow-hidden rounded-xl border border-sage/20 bg-white shadow-xs">
+                <div className="p-3.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-xs text-ink/50">{activeStep.sanskrit}</span>
+                        <h3 className="font-display text-base font-bold text-forest">
+                          {activeStep.title}
+                        </h3>
+                      </div>
+                      <span className="text-[9.5px] font-bold uppercase tracking-[0.16em] text-sage">
+                        {activeStep.category}
+                      </span>
+                    </div>
+
+                    <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-sage/25 bg-sage-pale/70 text-forest">
+                      <span
+                        aria-hidden="true"
+                        style={{
+                          animation: isInView ? 'orbit-cw 18s linear infinite' : 'none',
+                          animationPlayState: isPaused ? 'paused' : 'running',
+                        }}
+                        className="absolute inset-1 rounded-full border border-dashed border-forest/35"
+                      />
+                      <StepGlyph id={activeStep.id} className="h-4.5 w-4.5" />
+                    </div>
+                  </div>
+
+                  <p className="mt-2.5 text-[12.5px] leading-5 text-ink/70">
+                    {activeStep.description}
+                  </p>
+                </div>
+
+                <div className="h-[2px] w-full overflow-hidden bg-sage/12">
+                  <div
+                    key={`mobile-${activeIndex}-${cycleKey}`}
+                    style={{
+                      animationPlayState: isPaused || !isInView ? 'paused' : 'running',
+                    }}
+                    className="animate-progress-fill h-full w-full origin-left bg-forest"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Desktop/Tablet Accordion */}
             <div
               onMouseEnter={() => setIsPaused(true)}
               onMouseLeave={() => setIsPaused(false)}
-              className="mt-5 overflow-hidden rounded-xl border border-sage/20 bg-white/95 shadow-[0_18px_50px_rgba(35,59,48,0.08)] sm:mt-8 sm:rounded-2xl"
+              className="mt-8 hidden overflow-hidden rounded-2xl border border-sage/20 bg-white/95 shadow-[0_18px_50px_rgba(35,59,48,0.08)] md:block"
             >
               <div className="divide-y divide-sage/12">
                 {STEPS.map((step, index) => {
@@ -304,15 +391,15 @@ export function TeachingStepsSection() {
           </div>
         </Reveal>
 
-        <Reveal delay={100}>
+        <Reveal delay={100} className="hidden md:block">
           <div
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
-            className="relative mx-auto flex aspect-square w-full max-w-[295px] items-center justify-center sm:max-w-[390px] lg:max-w-[460px]"
+            className="relative mx-auto flex aspect-square w-full max-w-[390px] items-center justify-center lg:max-w-[460px]"
           >
             <svg
               viewBox="0 0 460 460"
-              className="h-full w-full select-none overflow-visible drop-shadow-[0_20px_50px_rgba(35,59,48,0.08)]"
+              className="h-full w-full select-none overflow-visible"
               role="img"
               aria-label={`Concentric yoga practice wheel centered on ${activeStep.title}`}
             >
@@ -357,7 +444,8 @@ export function TeachingStepsSection() {
                       style={{
                         transformBox: 'view-box',
                         transformOrigin: '230px 230px',
-                        animation: `orbit-cw ${step.spinDuration}s linear infinite`,
+                        animation: isInView ? `orbit-cw ${step.spinDuration}s linear infinite` : 'none',
+                        animationPlayState: isPaused ? 'paused' : 'running',
                       }}
                     >
                       {step.segmentOffsets.map((offset) => (

@@ -1,6 +1,8 @@
 import type { UserRole } from '../types/next-auth';
 import { BACKEND_API_URL } from './constants';
 
+export { BACKEND_API_URL };
+
 export interface BackendUser {
   id: string;
   name: string;
@@ -31,6 +33,27 @@ export interface AuthSessionPayload {
   tokens: AuthTokens;
 }
 
+export type LeadTemperature = 'fresh' | 'hot' | 'warm' | 'cold';
+
+export type LeadStage =
+  | 'New Enquiry'
+  | 'In Progress'
+  | 'Follow-Up Pending'
+  | 'Trial Scheduled'
+  | 'Trial Done'
+  | 'Enrolled'
+  | 'Not Interested';
+
+export interface LeadFollowupItem {
+  id: string;
+  status: string;
+  remarks: string;
+  nextFollowUpDate: string | null;
+  nextFollowUpTime: string;
+  doneByName: string;
+  createdAt: string;
+}
+
 export interface StudioBooking {
   id: string;
   userId: string | null;
@@ -42,8 +65,43 @@ export interface StudioBooking {
   preferredTiming: string;
   query: string;
   status: 'pending' | 'confirmed' | 'completed' | 'cancelled';
+  source?: string;
+  leadTemperature?: LeadTemperature;
+  leadStage?: LeadStage;
+  nextFollowUpDate?: string | null;
+  notes?: string;
+  followups?: LeadFollowupItem[];
   createdAt: string;
   updatedAt: string;
+}
+
+export interface LeadCounts {
+  totalLeads: number;
+  todayLeads: number;
+  todayFollowUp: number;
+  delayedFollowUp: number;
+  fresh: number;
+  hot: number;
+  warm: number;
+  cold: number;
+  enrolled: number;
+  cancelled: number;
+}
+
+export interface LeadsListResponse {
+  items: StudioBooking[];
+  pagination: {
+    page: number;
+    limit: number;
+    totalRecords: number;
+    totalPages: number;
+  };
+  counts: LeadCounts;
+  filters: {
+    programs: string[];
+    locations: string[];
+    sources: string[];
+  };
 }
 
 export interface UpcomingClassItem {

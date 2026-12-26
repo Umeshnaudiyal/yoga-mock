@@ -2,35 +2,11 @@ const env = require('../config/env');
 const { connectDatabase, disconnectDatabase } = require('../config/database');
 const { ROLES } = require('../constants/roles');
 const User = require('../modules/users/user.model');
-const { Booking } = require('../modules/bookings/booking.model');
 const Media = require('../modules/media/media.model');
 const Blog = require('../modules/blogs/blog.model');
 const BlogCategory = require('../modules/blogs/blogCategory.model');
 const { DEFAULT_YOGA_CATEGORIES } = require('../modules/blogs/blog.service');
 const { Course } = require('../modules/courses/course.model');
-
-const DEMO_BOOKINGS = [
-  {
-    fullName: 'Ananya Sharma',
-    email: env.seedUsers.studentEmail,
-    phone: '+91 98111 22334',
-    programInterest: '1-on-1 Free Trial',
-    preferredLocation: 'Live Online (Worldwide)',
-    preferredTiming: 'Morning Batch · 6:30 AM IST',
-    query: 'Looking to improve shoulder flexibility and daily pranayama consistency.',
-    status: 'confirmed',
-  },
-  {
-    fullName: 'Devendra Kulkarni',
-    email: env.seedUsers.studentEmail,
-    phone: '+91 98111 22334',
-    programInterest: '200 Hour Teacher Training',
-    preferredLocation: 'Rishikesh Sanctuary',
-    preferredTiming: 'Evening Batch · 6:30 PM IST',
-    query: 'Interested in upcoming autumn Hatha immersion cohort.',
-    status: 'pending',
-  },
-];
 
 const SEED_MEDIA_ASSETS = [
   {
@@ -456,17 +432,6 @@ async function ensureSeedData() {
     }
     if (account.role === ROLES.STUDENT) studentUser = user;
     if (account.role === ROLES.ADMIN) adminUser = user;
-  }
-
-  const bookingCount = await Booking.countDocuments({});
-  if (bookingCount === 0 && studentUser) {
-    await Booking.insertMany(
-      DEMO_BOOKINGS.map((item) => ({
-        ...item,
-        user: studentUser._id,
-      }))
-    );
-    console.log('[Seed] Created sample sanctuary bookings');
   }
 
   const catCount = await BlogCategory.countDocuments({});

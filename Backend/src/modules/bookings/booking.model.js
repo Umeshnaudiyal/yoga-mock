@@ -1,6 +1,54 @@
 const mongoose = require('mongoose');
 
 const BOOKING_STATUSES = Object.freeze(['pending', 'confirmed', 'completed', 'cancelled']);
+const LEAD_TEMPERATURES = Object.freeze(['fresh', 'hot', 'warm', 'cold']);
+const LEAD_STAGES = Object.freeze([
+  'New Enquiry',
+  'In Progress',
+  'Follow-Up Pending',
+  'Trial Scheduled',
+  'Trial Done',
+  'Enrolled',
+  'Not Interested',
+]);
+
+const followupSchema = new mongoose.Schema(
+  {
+    status: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 80,
+    },
+    remarks: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: 1000,
+    },
+    nextFollowUpDate: {
+      type: Date,
+      default: null,
+    },
+    nextFollowUpTime: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: 30,
+    },
+    doneByName: {
+      type: String,
+      trim: true,
+      default: 'Studio Admin',
+      maxlength: 100,
+    },
+    createdAt: {
+      type: Date,
+      default: Date.now,
+    },
+  },
+  { _id: true }
+);
 
 const bookingSchema = new mongoose.Schema(
   {
@@ -54,6 +102,39 @@ const bookingSchema = new mongoose.Schema(
       default: 'pending',
       index: true,
     },
+    source: {
+      type: String,
+      trim: true,
+      default: 'booking_modal',
+      index: true,
+    },
+    leadTemperature: {
+      type: String,
+      enum: LEAD_TEMPERATURES,
+      default: 'fresh',
+      index: true,
+    },
+    leadStage: {
+      type: String,
+      enum: LEAD_STAGES,
+      default: 'New Enquiry',
+      index: true,
+    },
+    nextFollowUpDate: {
+      type: Date,
+      default: null,
+      index: true,
+    },
+    notes: {
+      type: String,
+      trim: true,
+      default: '',
+      maxlength: 2000,
+    },
+    followups: {
+      type: [followupSchema],
+      default: [],
+    },
   },
   {
     timestamps: true,
@@ -73,6 +154,20 @@ bookingSchema.methods.toSafeJSON = function toSafeJSON() {
     preferredTiming: this.preferredTiming,
     query: this.query,
     status: this.status,
+    source: this.source || 'booking_modal',
+    leadTemperature: this.leadTemperature || 'fresh',
+    leadStage: this.leadStage || 'New Enquiry',
+    nextFollowUpDate: this.nextFollowUpDate || null,
+    notes: this.notes || '',
+    followups: (this.followups || []).map((item) => ({
+      id: String(item._id),
+      status: item.status,
+      remarks: item.remarks || '',
+      nextFollowUpDate: item.nextFollowUpDate || null,
+      nextFollowUpTime: item.nextFollowUpTime || '',
+      doneByName: item.doneByName || 'Studio Admin',
+      createdAt: item.createdAt,
+    })),
     createdAt: this.createdAt,
     updatedAt: this.updatedAt,
   };
@@ -83,5 +178,7 @@ const Booking = mongoose.models.Booking || mongoose.model('Booking', bookingSche
 module.exports = {
   Booking,
   BOOKING_STATUSES,
+  LEAD_TEMPERATURES,
+  LEAD_STAGES,
 };
 
