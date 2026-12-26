@@ -53,7 +53,7 @@ const WHATSAPP_OFFLINE_URL =
 
 const studioHighlights = [
   ['1-on-1 & Small Group', 'Personal guidance by Acharya Tejendra', UserCheck],
-  ['Rishikesh Studio', 'Chandreswar Nagar, Rishikesh 249201', MapPin],
+  ['VedantYogkulam Studio', 'Chandreswar Nagar, Rishikesh 249201', MapPin],
   ['Hands-On Alignment', 'Posture, props, bolsters & breathwork', Users],
   ['Residential Support', 'Guidance on stay & sattvic meals', Utensils],
 ] as const;
@@ -229,12 +229,12 @@ export default async function RetreatsPage() {
           <div className="lg:col-span-6">
             <Reveal delay={90}>
               <div className="grid grid-cols-12 gap-3 sm:gap-4">
-                <div className="col-span-7 overflow-hidden rounded-2xl border border-sage/20 bg-white p-1.5 shadow-[0_22px_54px_rgba(25,46,35,0.12)]">
-                  <div className="relative overflow-hidden rounded-xl">
+                <div className="col-span-7 flex flex-col overflow-hidden rounded-2xl border border-sage/20 bg-white p-1.5 shadow-[0_22px_54px_rgba(25,46,35,0.12)]">
+                  <div className="relative h-full min-h-[260px] flex-1 overflow-hidden rounded-xl">
                     <img
                       src="/images/strength-ganga-bg.jpg"
                       alt="Acharya Tejendra meditating beside the Ganga in Rishikesh"
-                      className="aspect-[4/4.5] w-full object-cover object-center"
+                      className="h-full w-full object-cover object-center"
                     />
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0f2017]/90 via-[#0f2017]/40 to-transparent p-3.5 text-white sm:p-4">
                       <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-sand">
@@ -295,7 +295,7 @@ export default async function RetreatsPage() {
             <div className="mb-7 flex flex-col justify-between gap-4 sm:mb-10 sm:flex-row sm:items-end">
               <SectionHeading
                 align="left"
-                eyebrow="Inside Our Rishikesh Studio"
+                eyebrow="Inside VedantYogkulam Studio"
                 title="Real sessions. Authentic alignment."
                 description="Every offline course is taught personally by Acharya Tejendra in our sunlit Rishikesh hall equipped with mats, wooden blocks, bolsters, and aerial silks."
               />

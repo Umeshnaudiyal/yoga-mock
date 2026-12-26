@@ -125,7 +125,7 @@ export function AdminStudioShell({
             {!isCompact && (
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[13px] font-bold text-white">Vedant Yogkulam</p>
-                <p className="truncate text-[11px] font-medium text-slate-400">Rishikesh Studio</p>
+                <p className="truncate text-[11px] font-medium text-slate-400">VedantYogkulam Studio</p>
               </div>
             )}
           </div>

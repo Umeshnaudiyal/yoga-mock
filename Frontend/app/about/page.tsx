@@ -96,7 +96,7 @@ const globalTrustPillars = [
 const studioShowcase = [
   {
     title: 'Precision Spine & Backbend Work',
-    tag: 'Rishikesh Studio',
+    tag: 'VedantYogkulam Studio',
     image: '/images/retreat-studio-backbend.jpg',
   },
   {
@@ -218,7 +218,7 @@ export default function AboutPage() {
                 href="/retreats"
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-sage/30 bg-white px-3 py-3 text-[10.5px] font-bold uppercase tracking-[0.08em] text-forest shadow-2xs transition hover:border-forest hover:bg-sage-pale/50 sm:gap-2 sm:px-6 sm:py-3.5 sm:text-xs sm:tracking-[0.14em]"
               >
-                <span className="truncate">Rishikesh Studio</span>
+                <span className="truncate">VedantYogkulam Studio</span>
                 <ArrowUpRight size={14} className="shrink-0" />
               </Link>
             </div>
