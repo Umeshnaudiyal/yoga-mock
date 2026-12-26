@@ -204,6 +204,12 @@ export function SiteFooter({ showBanner = true }: { showBanner?: boolean }) {
             >
               Privacy Policy
             </Link>
+            <Link
+              href="/sitemap"
+              className="rounded-full border border-white/10 bg-white/[0.08] px-4 py-1.5 text-xs font-medium text-white/85 transition hover:border-white/25 hover:bg-white/16 hover:text-white"
+            >
+              Sitemap
+            </Link>
           </div>
 
           <p className="flex items-center gap-1.5 text-white/75 sm:flex-1 sm:justify-end">

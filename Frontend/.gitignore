@@ -34,3 +34,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Temporary excluded routes (not published yet)
+/app/robots.ts
+/app/sitemap.xml/
+/app/sitemap/
