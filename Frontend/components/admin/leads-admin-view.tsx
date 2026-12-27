@@ -19,6 +19,7 @@ import {
   Phone,
   Plus,
   Search,
+  SlidersHorizontal,
   Snowflake,
   Sparkles,
   Trash2,
@@ -30,6 +31,8 @@ import {
 import {
   apiRequest,
   BACKEND_API_URL,
+  type EnquiryFormOption,
+  type EnquiryFormOptionsResponse,
   type LeadCounts,
   type LeadsListResponse,
   type LeadStage,
@@ -204,6 +207,83 @@ export function LeadsAdminView() {
     query: '',
   });
   const [savingAdd, setSavingAdd] = useState(false);
+
+  // Enquiry Form Options modal (Program Interest & Preferred Location)
+  const [optionsModalOpen, setOptionsModalOpen] = useState(false);
+  const [programOptions, setProgramOptions] = useState<EnquiryFormOption[]>([]);
+  const [locationOptions, setLocationOptions] = useState<EnquiryFormOption[]>([]);
+  const [loadingOptions, setLoadingOptions] = useState(false);
+  const [savingOptions, setSavingOptions] = useState(false);
+
+  const openFormOptionsModal = async () => {
+    setOptionsModalOpen(true);
+    setLoadingOptions(true);
+    try {
+      const res = await apiRequest<EnquiryFormOptionsResponse>('/bookings/form-options');
+      setProgramOptions(res.data.programOptions || []);
+      setLocationOptions(res.data.locationOptions || []);
+    } catch (err) {
+      setNotice({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Unable to load form options.',
+      });
+    } finally {
+      setLoadingOptions(false);
+    }
+  };
+
+  const handleSaveFormOptions = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!accessToken) return;
+    const cleanPrograms = programOptions
+      .map((item) => ({
+        value: (item.value || item.label).trim(),
+        label: (item.label || item.value).trim(),
+        hint: (item.hint || '').trim(),
+      }))
+      .filter((item) => item.label && item.value);
+    const cleanLocations = locationOptions
+      .map((item) => ({
+        value: (item.value || item.label).trim(),
+        label: (item.label || item.value).trim(),
+        hint: (item.hint || '').trim(),
+      }))
+      .filter((item) => item.label && item.value);
+
+    if (cleanPrograms.length === 0 || cleanLocations.length === 0) {
+      setNotice({
+        type: 'err',
+        text: 'Please keep at least one Program Interest and one Preferred Location option.',
+      });
+      return;
+    }
+
+    setSavingOptions(true);
+    try {
+      const res = await apiRequest<EnquiryFormOptionsResponse>('/bookings/form-options', {
+        method: 'PUT',
+        accessToken,
+        body: {
+          programOptions: cleanPrograms,
+          locationOptions: cleanLocations,
+        },
+      });
+      setProgramOptions(res.data.programOptions);
+      setLocationOptions(res.data.locationOptions);
+      setOptionsModalOpen(false);
+      setNotice({
+        type: 'ok',
+        text: 'Updated Program Interest & Preferred Location options on the enquiry form!',
+      });
+    } catch (err) {
+      setNotice({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Failed to save form options.',
+      });
+    } finally {
+      setSavingOptions(false);
+    }
+  };
 
   const buildParams = useCallback(() => {
     const params = new URLSearchParams();
@@ -513,6 +593,14 @@ export function LeadsAdminView() {
       subtitle="Track every enquiry from the popup, contact page, and course forms with follow-ups, stages & CSV export."
       headerActions={
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void openFormOptionsModal()}
+            className="inline-flex items-center gap-1.5 rounded-full border border-sage/30 bg-white px-4 py-2 text-xs font-semibold text-forest shadow-2xs transition hover:border-forest hover:bg-sage-pale"
+          >
+            <SlidersHorizontal size={14} />
+            <span>Form Options</span>
+          </button>
           <button
             type="button"
             onClick={() => void handleDownloadCsv()}
@@ -1570,6 +1658,221 @@ export function LeadsAdminView() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal 4: Manage Enquiry Form Options (Program Interest & Preferred Location) */}
+      {optionsModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-sage/15 pb-3">
+              <div>
+                <h2 className="font-display text-lg font-bold text-ink">
+                  Enquiry Form Dropdown Options
+                </h2>
+                <p className="text-xs text-ink/60">
+                  Add, edit, or remove Program Interest &amp; Preferred Location options shown in
+                  the enquiry modal.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOptionsModalOpen(false)}
+                className="rounded-full p-1 text-ink/50 hover:bg-cream"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {loadingOptions ? (
+              <div className="flex items-center justify-center gap-2 py-12 text-xs text-ink/60">
+                <Loader2 size={16} className="animate-spin text-forest" />
+                <span>Loading form options...</span>
+              </div>
+            ) : (
+              <form onSubmit={handleSaveFormOptions} className="mt-4 space-y-6 text-xs">
+                {/* Program Interest Options */}
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-forest">
+                      Program Interest Options ({programOptions.length})
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setProgramOptions((prev) => [
+                          ...prev,
+                          { label: '', value: '', hint: '' },
+                        ])
+                      }
+                      className="inline-flex items-center gap-1 rounded-lg bg-sage-pale px-2.5 py-1 font-semibold text-forest hover:bg-forest hover:text-white"
+                    >
+                      <Plus size={12} />
+                      <span>Add Program</span>
+                    </button>
+                  </div>
+
+                  <div className="space-y-2">
+                    {programOptions.map((item, idx) => (
+                      <div
+                        key={`prog-${idx}`}
+                        className="grid grid-cols-1 gap-2 rounded-xl border border-sage/20 bg-cream/40 p-2.5 sm:grid-cols-[1fr_1fr_1fr_auto]"
+                      >
+                        <input
+                          required
+                          placeholder="Display Label (e.g. 1-on-1 Trial)"
+                          value={item.label}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setProgramOptions((prev) =>
+                              prev.map((row, i) =>
+                                i === idx
+                                  ? { ...row, label: val, value: row.value || val }
+                                  : row
+                              )
+                            );
+                          }}
+                          className="rounded-lg border border-sage/25 bg-white px-2.5 py-1.5 text-xs"
+                        />
+                        <input
+                          required
+                          placeholder="Saved Value (e.g. 1-on-1 Free Trial)"
+                          value={item.value}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setProgramOptions((prev) =>
+                              prev.map((row, i) => (i === idx ? { ...row, value: val } : row))
+                            );
+                          }}
+                          className="rounded-lg border border-sage/25 bg-white px-2.5 py-1.5 text-xs"
+                        />
+                        <input
+                          placeholder="Short Hint (optional)"
+                          value={item.hint || ''}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setProgramOptions((prev) =>
+                              prev.map((row, i) => (i === idx ? { ...row, hint: val } : row))
+                            );
+                          }}
+                          className="rounded-lg border border-sage/25 bg-white px-2.5 py-1.5 text-xs"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setProgramOptions((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                          aria-label="Remove program option"
+                          className="inline-flex items-center justify-center rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-rose-600 hover:bg-rose-600 hover:text-white"
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Preferred Location Options */}
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-forest">
+                      Preferred Location Options ({locationOptions.length})
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLocationOptions((prev) => [
+                          ...prev,
+                          { label: '', value: '', hint: '' },
+                        ])
+                      }
+                      className="inline-flex items-center gap-1 rounded-lg bg-sage-pale px-2.5 py-1 font-semibold text-forest hover:bg-forest hover:text-white"
+                    >
+                      <Plus size={12} />
+                      <span>Add Location</span>
+                    </button>
+                  </div>
+
+                  <div className="space-y-2">
+                    {locationOptions.map((item, idx) => (
+                      <div
+                        key={`loc-${idx}`}
+                        className="grid grid-cols-1 gap-2 rounded-xl border border-sage/20 bg-cream/40 p-2.5 sm:grid-cols-[1fr_1fr_1fr_auto]"
+                      >
+                        <input
+                          required
+                          placeholder="Display Label (e.g. Live Online)"
+                          value={item.label}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setLocationOptions((prev) =>
+                              prev.map((row, i) =>
+                                i === idx
+                                  ? { ...row, label: val, value: row.value || val }
+                                  : row
+                              )
+                            );
+                          }}
+                          className="rounded-lg border border-sage/25 bg-white px-2.5 py-1.5 text-xs"
+                        />
+                        <input
+                          required
+                          placeholder="Saved Value (e.g. Live Online)"
+                          value={item.value}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setLocationOptions((prev) =>
+                              prev.map((row, i) => (i === idx ? { ...row, value: val } : row))
+                            );
+                          }}
+                          className="rounded-lg border border-sage/25 bg-white px-2.5 py-1.5 text-xs"
+                        />
+                        <input
+                          placeholder="Short Hint (optional)"
+                          value={item.hint || ''}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setLocationOptions((prev) =>
+                              prev.map((row, i) => (i === idx ? { ...row, hint: val } : row))
+                            );
+                          }}
+                          className="rounded-lg border border-sage/25 bg-white px-2.5 py-1.5 text-xs"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setLocationOptions((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                          aria-label="Remove location option"
+                          className="inline-flex items-center justify-center rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-rose-600 hover:bg-rose-600 hover:text-white"
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-2 border-t border-sage/15 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setOptionsModalOpen(false)}
+                    className="rounded-xl border border-sage/30 px-4 py-2 font-semibold text-ink/75"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingOptions}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-forest px-5 py-2 font-semibold text-white disabled:opacity-60"
+                  >
+                    {savingOptions && <Loader2 size={13} className="animate-spin" />}
+                    <span>Save Options</span>
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       )}

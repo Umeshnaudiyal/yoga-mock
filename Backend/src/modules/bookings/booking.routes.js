@@ -9,6 +9,7 @@ const {
   updateBookingStatusSchema,
   updateLeadSchema,
   addFollowupSchema,
+  updateFormOptionsSchema,
 } = require('./booking.validation');
 
 const router = express.Router();
@@ -18,6 +19,16 @@ router.post(
   optionalAuthenticate,
   validate({ body: createBookingSchema }),
   bookingController.create
+);
+
+router.get('/form-options', bookingController.getFormOptions);
+
+router.put(
+  '/form-options',
+  authenticate,
+  authorizeRoles(ROLES.ADMIN, ROLES.INSTRUCTOR),
+  validate({ body: updateFormOptionsSchema }),
+  bookingController.updateFormOptions
 );
 
 router.get('/', authenticate, bookingController.list);

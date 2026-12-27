@@ -46,10 +46,22 @@ const addFollowupSchema = z.object({
   leadTemperature: z.enum(LEAD_TEMPERATURES).optional(),
 });
 
+const optionItemSchema = z.object({
+  value: z.string().trim().min(1, 'Value is required').max(120),
+  label: z.string().trim().min(1, 'Label is required').max(80),
+  hint: z.string().trim().max(120).optional().default(''),
+});
+
+const updateFormOptionsSchema = z.object({
+  programOptions: z.array(optionItemSchema).min(1, 'At least one program option is required'),
+  locationOptions: z.array(optionItemSchema).min(1, 'At least one location option is required'),
+});
+
 module.exports = {
   createBookingSchema,
   updateBookingStatusSchema,
   updateLeadSchema,
   addFollowupSchema,
+  updateFormOptionsSchema,
 };
 

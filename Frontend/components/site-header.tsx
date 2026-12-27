@@ -274,19 +274,36 @@ export function SiteHeader({ solid = false }: { solid?: boolean } = {}) {
             </ActionLink>
           </div>
 
-          <button
-            type="button"
-            className={`flex h-10 w-10 origin-right items-center justify-center rounded-full border transition-all duration-500 ease-out lg:hidden ${useSolidHeader
-                ? 'scale-100 border-sage/20 bg-sage/10 text-forest'
-                : 'scale-105 border-white/25 bg-white/10 text-white'
-              }`}
-            onClick={() => setMenuOpen((value) => !value)}
-            aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-nav-drawer"
-          >
-            {menuOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
+          <div className="flex items-center gap-2 lg:hidden">
+            {pathname !== '/' && (
+              <Link
+                href="/"
+                aria-label="Back to Home"
+                title="Back to Home"
+                className={`flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-300 ease-out ${
+                  useSolidHeader
+                    ? 'border-sage/20 bg-sage/10 text-forest hover:bg-sage/20'
+                    : 'border-white/25 bg-white/10 text-white hover:bg-white/20'
+                }`}
+              >
+                <Home size={18} strokeWidth={1.9} />
+              </Link>
+            )}
+
+            <button
+              type="button"
+              className={`flex h-10 w-10 origin-right items-center justify-center rounded-full border transition-all duration-500 ease-out ${useSolidHeader
+                  ? 'scale-100 border-sage/20 bg-sage/10 text-forest'
+                  : 'scale-105 border-white/25 bg-white/10 text-white'
+                }`}
+              onClick={() => setMenuOpen((value) => !value)}
+              aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav-drawer"
+            >
+              {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -302,21 +319,18 @@ export function SiteHeader({ solid = false }: { solid?: boolean } = {}) {
         aria-label="Mobile navigation"
         aria-hidden={!menuOpen}
         inert={!menuOpen}
-        className={`fixed inset-y-0 right-0 z-[70] flex w-[82vw] max-w-[330px] flex-col overflow-hidden overscroll-contain border-l border-white/65 bg-white/84 bg-gradient-to-b from-white/35 via-transparent to-sage-pale/35 shadow-[-18px_0_48px_rgba(24,43,34,0.16)] backdrop-blur-[6px] transition-transform duration-[260ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform [backface-visibility:hidden] lg:hidden ${menuOpen ? 'translate-x-0' : 'translate-x-full'
+        className={`fixed inset-y-0 right-0 z-[70] flex w-[84vw] max-w-[340px] flex-col overflow-hidden overscroll-contain border-l border-sage/20 bg-[#f8f6f0]/95 shadow-[-18px_0_48px_rgba(24,43,34,0.18)] backdrop-blur-md transition-transform duration-[260ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform [backface-visibility:hidden] lg:hidden ${menuOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-10 bottom-16 text-sage/10 select-none"
+          className="pointer-events-none absolute -right-12 bottom-20 text-sage/10 select-none"
         >
-          <Flower2 size={180} strokeWidth={0.9} />
+          <Flower2 size={180} strokeWidth={0.85} />
         </div>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_18%,rgba(128,155,134,0.14),transparent_55%)]"
-        />
 
-        <div className="relative z-10 flex items-center justify-between border-b border-sage/15 px-5 py-3">
+        {/* Drawer Top Bar */}
+        <div className="relative z-10 flex items-center justify-between border-b border-sage/15 bg-white/80 px-4 py-3.5">
           <Link
             href="/"
             className="flex shrink-0 items-center"
@@ -328,114 +342,135 @@ export function SiteHeader({ solid = false }: { solid?: boolean } = {}) {
             type="button"
             onClick={() => setMenuOpen(false)}
             aria-label="Close navigation"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-sage/20 bg-white/70 text-ink/70 shadow-2xs transition hover:border-sage hover:bg-sage hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-sage/20 bg-cream text-ink/75 shadow-2xs transition hover:border-forest hover:bg-forest hover:text-white"
           >
-            <X size={18} />
+            <X size={17} />
           </button>
         </div>
 
-        <nav className="relative z-10 flex-1 overflow-y-auto px-4 py-5">
-          <p className="mb-2.5 px-2 text-[10px] font-bold uppercase tracking-[0.22em] text-sage">
+        <nav className="relative z-10 flex-1 overflow-y-auto px-3.5 py-4">
+          {/* Explore / Core Pages */}
+          <p className="mb-2 px-2 text-[10px] font-bold uppercase tracking-[0.2em] text-sage">
             Explore
           </p>
-          <ul className="space-y-1.5">
-            {links.map(({ label, href, icon: Icon }) => {
-              if (href === '/courses') {
+          <ul className="space-y-1">
+            {pathname !== '/' && (
+              <li>
+                <Link
+                  href="/"
+                  onClick={() => setMenuOpen(false)}
+                  className="group flex items-center gap-3 rounded-xl px-2.5 py-2.5 text-[14.5px] font-medium text-ink/85 transition-colors hover:bg-white hover:text-forest"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-forest shadow-2xs ring-1 ring-sage/15">
+                    <Home size={15} strokeWidth={2} />
+                  </span>
+                  <span className="flex-1 truncate font-semibold">Home</span>
+                  <ChevronRight size={14} className="shrink-0 text-ink/30 group-hover:translate-x-0.5 group-hover:text-forest" />
+                </Link>
+              </li>
+            )}
+
+            {links
+              .filter((item) => item.href !== '/courses')
+              .map(({ label, href, icon: Icon }) => {
+                const active = isActive(href);
                 return (
-                  <li key={href} className="space-y-1">
+                  <li key={href}>
                     <Link
-                      href="/online-courses"
+                      href={href}
                       onClick={() => setMenuOpen(false)}
-                      className={`group flex items-center gap-3 rounded-xl px-3 py-3 text-[15px] transition-colors duration-150 ${
-                        pathname.startsWith('/online-courses')
-                          ? 'border border-sage/25 bg-sage-pale/80 font-bold text-forest shadow-2xs'
-                          : 'text-ink/85 hover:bg-white/65 hover:text-forest'
+                      className={`group flex items-center gap-3 rounded-xl px-2.5 py-2.5 text-[14.5px] transition-all duration-150 ${
+                        active
+                          ? 'bg-white font-bold text-forest shadow-[0_6px_18px_rgba(24,49,38,0.07)] ring-1 ring-sage/20'
+                          : 'font-medium text-ink/80 hover:bg-white/80 hover:text-forest'
                       }`}
                     >
-                      <span className="h-5 w-[3px] shrink-0 rounded-full bg-coral" />
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-forest text-sand">
-                        <Laptop size={16} strokeWidth={1.9} />
+                      <span
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                          active
+                            ? 'bg-forest text-sand shadow-2xs'
+                            : 'bg-white text-sage shadow-2xs ring-1 ring-sage/15 group-hover:text-forest'
+                        }`}
+                      >
+                        <Icon size={15} strokeWidth={1.9} />
                       </span>
-                      <span className="flex-1 truncate font-semibold">Online Courses</span>
-                      <span className="rounded bg-coral px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-white">
-                        Trending
-                      </span>
-                    </Link>
-                    <Link
-                      href="/retreats"
-                      onClick={() => setMenuOpen(false)}
-                      className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 pl-6 text-[14px] transition-colors duration-150 ${
-                        pathname.startsWith('/retreats')
-                          ? 'border border-sage/25 bg-sage-pale/80 font-bold text-forest shadow-2xs'
-                          : 'text-ink/75 hover:bg-white/65 hover:text-forest'
-                      }`}
-                    >
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sage/12 text-sage">
-                        <Sparkles size={15} strokeWidth={1.9} />
-                      </span>
-                      <span className="flex-1 truncate">Retreats</span>
-                      <ChevronRight size={14} className="shrink-0 text-ink/30" />
-                    </Link>
-                    <Link
-                      href="/courses"
-                      onClick={() => setMenuOpen(false)}
-                      className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 pl-6 text-[14px] transition-colors duration-150 ${
-                        pathname === '/courses'
-                          ? 'border border-sage/25 bg-sage-pale/80 font-bold text-forest shadow-2xs'
-                          : 'text-ink/75 hover:bg-white/65 hover:text-forest'
-                      }`}
-                    >
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sage/12 text-sage">
-                        <Mountain size={15} strokeWidth={1.9} />
-                      </span>
-                      <span className="flex-1 truncate">Offline Courses (Ashram)</span>
-                      <ChevronRight size={14} className="shrink-0 text-ink/30" />
+                      <span className="flex-1 truncate">{label}</span>
+                      <ChevronRight
+                        size={14}
+                        className={`shrink-0 transition-transform duration-150 ${
+                          active
+                            ? 'text-forest'
+                            : 'text-ink/30 group-hover:translate-x-0.5 group-hover:text-forest'
+                        }`}
+                      />
                     </Link>
                   </li>
                 );
-              }
-
-              const active = isActive(href);
-              return (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    onClick={() => setMenuOpen(false)}
-                    className={`group flex items-center gap-3 rounded-xl px-3 py-3 text-[15px] transition-colors duration-150 ${active
-                        ? 'border border-sage/25 bg-sage-pale/80 font-bold text-forest shadow-2xs'
-                        : 'text-ink/80 hover:bg-white/65 hover:text-forest'
-                      }`}
-                  >
-                    <span
-                      className={`h-5 w-[3px] shrink-0 rounded-full transition-opacity ${active ? 'bg-sage opacity-100' : 'bg-transparent opacity-0'
-                        }`}
-                    />
-                    <span
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${active
-                          ? 'bg-white text-forest shadow-2xs'
-                          : 'bg-sage/12 text-sage group-hover:bg-sage group-hover:text-white'
-                        }`}
-                    >
-                      <Icon size={16} strokeWidth={1.9} />
-                    </span>
-                    <span className="flex-1 truncate">{label}</span>
-                    <ChevronRight
-                      size={15}
-                      className={`shrink-0 transition-transform duration-200 ${active
-                          ? 'text-sage'
-                          : 'text-ink/30 group-hover:translate-x-0.5 group-hover:text-sage'
-                        }`}
-                    />
-                  </Link>
-                </li>
-              );
-            })}
+              })}
           </ul>
+
+          {/* Grouped Yoga Programs Card */}
+          <div className="mt-5">
+            <p className="mb-2 px-2 text-[10px] font-bold uppercase tracking-[0.2em] text-sage">
+              Programs &amp; Courses
+            </p>
+            <div className="space-y-1 rounded-2xl border border-sage/20 bg-white/85 p-1.5 shadow-[0_8px_24px_rgba(24,49,38,0.05)]">
+              <Link
+                href="/online-courses"
+                onClick={() => setMenuOpen(false)}
+                className={`group flex items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-[14px] transition-colors ${
+                  pathname.startsWith('/online-courses')
+                    ? 'bg-sage-pale/75 font-bold text-forest'
+                    : 'font-semibold text-ink/85 hover:bg-cream'
+                }`}
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-forest text-sand">
+                  <Laptop size={15} strokeWidth={1.9} />
+                </span>
+                <span className="flex-1 truncate">Online Courses</span>
+                <span className="rounded-md bg-coral px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-white">
+                  Trending
+                </span>
+              </Link>
+
+              <Link
+                href="/retreats"
+                onClick={() => setMenuOpen(false)}
+                className={`group flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13.5px] transition-colors ${
+                  pathname.startsWith('/retreats')
+                    ? 'bg-sage-pale/75 font-bold text-forest'
+                    : 'font-medium text-ink/75 hover:bg-cream hover:text-forest'
+                }`}
+              >
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sage-pale text-forest">
+                  <Sparkles size={14} strokeWidth={1.9} />
+                </span>
+                <span className="flex-1 truncate">Retreats</span>
+                <ChevronRight size={13} className="shrink-0 text-ink/30 group-hover:text-forest" />
+              </Link>
+
+              <Link
+                href="/courses"
+                onClick={() => setMenuOpen(false)}
+                className={`group flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13.5px] transition-colors ${
+                  pathname === '/courses'
+                    ? 'bg-sage-pale/75 font-bold text-forest'
+                    : 'font-medium text-ink/75 hover:bg-cream hover:text-forest'
+                }`}
+              >
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sage-pale text-forest">
+                  <Mountain size={14} strokeWidth={1.9} />
+                </span>
+                <span className="flex-1 truncate">Offline Courses (Ashram)</span>
+                <ChevronRight size={13} className="shrink-0 text-ink/30 group-hover:text-forest" />
+              </Link>
+            </div>
+          </div>
         </nav>
 
-        <div className="relative z-10 border-t border-sage/15 bg-white/65 px-4 py-4">
-          <p className="mb-3 flex items-center justify-center gap-2 text-[11px] font-medium text-ink/60">
-            <Clock3 size={13} className="text-sage" />
+        <div className="relative z-10 border-t border-sage/15 bg-white/85 px-4 py-3.5">
+          <p className="mb-2.5 flex items-center justify-center gap-1.5 text-[11px] font-medium text-ink/60">
+            <Clock3 size={12} className="text-forest" />
             <span>Mon – Sat · Live worldwide</span>
           </p>
           <ActionLink

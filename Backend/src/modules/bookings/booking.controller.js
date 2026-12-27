@@ -68,6 +68,22 @@ const exportCsv = asyncHandler(async (req, res) => {
   return res.status(200).send(csv);
 });
 
+const getFormOptions = asyncHandler(async (_req, res) => {
+  const options = await bookingService.getFormOptions();
+  return sendSuccess(res, {
+    message: 'Enquiry form options loaded.',
+    data: options,
+  });
+});
+
+const updateFormOptions = asyncHandler(async (req, res) => {
+  const options = await bookingService.updateFormOptions(req.body);
+  return sendSuccess(res, {
+    message: 'Enquiry form options updated.',
+    data: options,
+  });
+});
+
 module.exports = {
   create,
   list,
@@ -77,4 +93,6 @@ module.exports = {
   addFollowup,
   removeLead,
   exportCsv,
+  getFormOptions,
+  updateFormOptions,
 };

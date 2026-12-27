@@ -13,7 +13,7 @@ import {
 } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useSession } from 'next-auth/react';
+import { getProviders, signIn, useSession } from 'next-auth/react';
 import {
   ArrowRight,
   Check,
@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 import { COUNTRY_OPTIONS, CountryOption, DialPhoneInput } from './country-dial';
 import { CustomSelect, CustomSelectOption } from './custom-select';
-import { apiRequest } from '../lib/backend-api';
+import { apiRequest, type EnquiryFormOptionsResponse } from '../lib/backend-api';
 import { trackEvent } from '../lib/analytics';
 
 type BookingContextValue = {
@@ -117,7 +117,7 @@ function revealMotion(entered: boolean, delayMs: number): {
 /** Global enquiry popup modal with serene slow animations and scroll-behavior management. */
 export function BookingModalProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { data: session } = useSession();
+  const { data: session, update: updateSession } = useSession();
   const [isOpen, setIsOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const [isEntered, setIsEntered] = useState(false);
@@ -131,6 +131,11 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
   const [errors, setErrors] = useState<Partial<Record<RequiredModalKey, string>>>({});
   const [status, setStatus] = useState<'idle' | 'submitting' | 'submitted'>('idle');
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [googleAvailable, setGoogleAvailable] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [showManualIdentity, setShowManualIdentity] = useState(false);
+  const [programOptions, setProgramOptions] = useState<readonly CustomSelectOption[]>(INTEREST_OPTIONS);
+  const [locationOptions, setLocationOptions] = useState<readonly CustomSelectOption[]>(LOCATION_OPTIONS);
 
   const closeTimerRef = useRef<number | null>(null);
   const frameRef = useRef<number | null>(null);
@@ -157,6 +162,128 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
   useEffect(() => {
     return () => clearScheduledMotion();
   }, [clearScheduledMotion]);
+
+  useEffect(() => {
+    let active = true;
+    getProviders()
+      .then((providers) => {
+        if (active && providers?.google) {
+          setGoogleAvailable(true);
+        }
+      })
+      .catch(() => null);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest<EnquiryFormOptionsResponse>('/bookings/form-options')
+      .then((res) => {
+        if (!active) return;
+        if (res.data.programOptions?.length) {
+          setProgramOptions(res.data.programOptions);
+        }
+        if (res.data.locationOptions?.length) {
+          setLocationOptions(res.data.locationOptions);
+        }
+      })
+      .catch(() => null);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const effectiveFullName = fields.fullName || session?.user?.name || '';
+  const effectiveEmail = fields.email || session?.user?.email || '';
+  const isVerifiedSessionStep = Boolean(session?.user?.email) && !showManualIdentity;
+
+  const handleGoogleVerifyClick = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    setGoogleLoading(true);
+    setSubmitError(null);
+
+    const width = 480;
+    const height = 620;
+    const left = Math.max(0, Math.round(window.screenX + (window.outerWidth - width) / 2));
+    const top = Math.max(0, Math.round(window.screenY + (window.outerHeight - height) / 2));
+    const popup = window.open(
+      '/google-verify',
+      'vedantGoogleVerify',
+      `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`
+    );
+
+    if (!popup) {
+      const returnUrl = `${window.location.pathname}?openEnquiry=1`;
+      void signIn('google', { callbackUrl: returnUrl });
+      return;
+    }
+
+    let settled = false;
+    let channel: BroadcastChannel | null = null;
+
+    const cleanup = () => {
+      window.removeEventListener('message', onMessage);
+      window.clearInterval(closedPoll);
+      if (channel) channel.close();
+    };
+
+    const completeVerification = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      void updateSession().finally(() => {
+        setGoogleLoading(false);
+        setShowManualIdentity(false);
+        window.setTimeout(() => {
+          document.getElementById('modal-phone')?.focus();
+        }, 80);
+      });
+    };
+
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      if (event.data?.type === 'vedant-google-verified') {
+        completeVerification();
+      }
+    };
+
+    window.addEventListener('message', onMessage);
+    try {
+      channel = new BroadcastChannel('vedant-google-verify');
+      channel.onmessage = (event) => {
+        if (event.data?.type === 'vedant-google-verified') {
+          completeVerification();
+        }
+      };
+    } catch {
+      // BroadcastChannel unsupported fallback
+    }
+
+    const closedPoll = window.setInterval(() => {
+      if (popup.closed) {
+        cleanup();
+        setGoogleLoading(false);
+      }
+    }, 400);
+  }, [updateSession]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('openEnquiry') !== '1') return;
+    params.delete('openEnquiry');
+    const cleanSearch = params.toString();
+    const nextUrl = `${window.location.pathname}${cleanSearch ? `?${cleanSearch}` : ''}${window.location.hash}`;
+    window.history.replaceState({}, '', nextUrl);
+    const raf = window.requestAnimationFrame(() => {
+      setIsMounted(true);
+      setIsOpen(true);
+      setIsEntered(true);
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
 
   useEffect(() => {
     if (!window.location.hash) {
@@ -453,11 +580,11 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextErrors: Partial<Record<RequiredModalKey, string>> = {};
-    if (!fields.fullName.trim()) nextErrors.fullName = 'Please enter your name.';
+    if (!effectiveFullName.trim()) nextErrors.fullName = 'Please enter your name.';
     if (fields.phone.replace(/\D/g, '').length < 6) {
       nextErrors.phone = 'Please enter your phone number.';
     }
-    if (!EMAIL_RE.test(fields.email.trim())) nextErrors.email = 'Please enter your email address.';
+    if (!EMAIL_RE.test(effectiveEmail.trim())) nextErrors.email = 'Please enter your email address.';
 
     setErrors(nextErrors);
     setSubmitError(null);
@@ -467,9 +594,10 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
     try {
       await apiRequest('/bookings', {
         method: 'POST',
+        accessToken: session?.accessToken,
         body: {
-          fullName: fields.fullName.trim(),
-          email: fields.email.trim(),
+          fullName: effectiveFullName.trim(),
+          email: effectiveEmail.trim(),
           phone: `${dialCountry.dial} ${fields.phone.trim()}`.trim(),
           programInterest: fields.interest,
           preferredLocation: fields.location,
@@ -744,12 +872,12 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
                       Enquiry confirmed
                     </p>
                     <h3 className="mt-1 font-display text-2xl font-extrabold text-ink">
-                      Namaste, {fields.fullName.trim().split(/\s+/)[0] || 'friend'}.
+                      Namaste, {effectiveFullName.trim().split(/\s+/)[0] || 'friend'}.
                     </h3>
                     <p className="mx-auto mt-2 max-w-sm text-xs leading-5 text-ink/65 sm:text-sm">
                       Thank you for reaching out. Our team will connect on WhatsApp (
                       {dialCountry.dial} {fields.phone.trim()}) and{' '}
-                      <span className="font-semibold text-forest">{fields.email}</span> within 24
+                      <span className="font-semibold text-forest">{effectiveEmail}</span> within 24
                       hours.
                     </p>
 
@@ -789,29 +917,116 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} noValidate className="mt-0 space-y-2.5 sm:space-y-3 md:mt-4">
-                    <div className={fieldNameReveal.className} style={fieldNameReveal.style}>
-                      <div className={fieldBoxClass(Boolean(errors.fullName))}>
-                        <label
-                          htmlFor="modal-name"
-                          className="block text-[10px] font-semibold tracking-[0.02em] text-ink/60"
+                    {/* 1-Click Google Email Verification Bar / Step 2 Verified Identity */}
+                    {session?.user?.email ? (
+                      <div className="flex items-center justify-between gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/75 px-3.5 py-2.5 text-[11px]">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white shadow-2xs">
+                            <Check size={13} strokeWidth={2.8} />
+                          </span>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className="truncate text-xs font-bold text-emerald-950">
+                                {effectiveFullName || 'Verified Guest'}
+                              </span>
+                              <span className="shrink-0 rounded-full bg-white px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-700">
+                                {session.user.provider === 'google' ? 'Google Verified' : 'Verified'}
+                              </span>
+                            </div>
+                            <p className="truncate text-[11px] text-emerald-800/85">
+                              {effectiveEmail}
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setShowManualIdentity((v) => !v)}
+                          className="shrink-0 rounded-lg border border-emerald-200 bg-white px-2.5 py-1 text-[10px] font-bold text-emerald-800 transition hover:bg-emerald-100"
                         >
-                          Full Name <span className="text-coral">*</span>
-                        </label>
-                        <input
-                          id="modal-name"
-                          type="text"
-                          size={1}
-                          autoComplete="name"
-                          placeholder="Your Name"
-                          value={fields.fullName}
-                          onChange={(event) => updateField('fullName', event.target.value)}
-                          className="mt-0.5 w-full bg-transparent text-[13px] font-medium text-ink placeholder:text-ink/40 focus:outline-none sm:text-sm"
-                        />
+                          {showManualIdentity ? 'Compact' : 'Edit'}
+                        </button>
                       </div>
-                      {errors.fullName && (
-                        <p className="mt-1 text-[11px] font-medium text-coral">{errors.fullName}</p>
-                      )}
-                    </div>
+                    ) : (
+                      googleAvailable && (
+                        <div className="space-y-2.5 pb-0.5">
+                          <button
+                            type="button"
+                            disabled={googleLoading}
+                            onClick={handleGoogleVerifyClick}
+                            className="group flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 text-left shadow-[0_6px_18px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_10px_24px_rgba(15,23,42,0.1)] active:translate-y-0 disabled:opacity-60"
+                          >
+                            <span className="flex min-w-0 items-center gap-3">
+                              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white shadow-2xs ring-1 ring-slate-200/80">
+                                <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+                                  <path
+                                    fill="#4285F4"
+                                    d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                                  />
+                                  <path
+                                    fill="#34A853"
+                                    d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+                                  />
+                                  <path
+                                    fill="#FBBC05"
+                                    d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+                                  />
+                                  <path
+                                    fill="#EA4335"
+                                    d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+                                  />
+                                </svg>
+                              </span>
+                              <span className="min-w-0">
+                                <span className="block truncate text-[13px] font-semibold text-slate-900">
+                                  {googleLoading ? 'Connecting to Google...' : 'Continue with Google'}
+                                </span>
+                                <span className="block truncate text-[10.5px] text-slate-500">
+                                  Instant email verification &amp; auto-fill
+                                </span>
+                              </span>
+                            </span>
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[10.5px] font-semibold text-slate-700 transition-colors group-hover:bg-forest group-hover:text-white">
+                              <span>Verify</span>
+                              <ArrowRight size={11} className="transition-transform group-hover:translate-x-0.5" />
+                            </span>
+                          </button>
+
+                          <div className="flex items-center gap-2.5 px-1">
+                            <span className="h-px flex-1 bg-sage/15" />
+                            <span className="text-[9.5px] font-semibold uppercase tracking-[0.14em] text-ink/40">
+                              or enter details
+                            </span>
+                            <span className="h-px flex-1 bg-sage/15" />
+                          </div>
+                        </div>
+                      )
+                    )}
+
+                    {!isVerifiedSessionStep && (
+                      <div className={fieldNameReveal.className} style={fieldNameReveal.style}>
+                        <div className={fieldBoxClass(Boolean(errors.fullName))}>
+                          <label
+                            htmlFor="modal-name"
+                            className="block text-[10px] font-semibold tracking-[0.02em] text-ink/60"
+                          >
+                            Full Name <span className="text-coral">*</span>
+                          </label>
+                          <input
+                            id="modal-name"
+                            type="text"
+                            size={1}
+                            autoComplete="name"
+                            placeholder="Your Name"
+                            value={effectiveFullName}
+                            onChange={(event) => updateField('fullName', event.target.value)}
+                            className="mt-0.5 w-full bg-transparent text-[13px] font-medium text-ink placeholder:text-ink/40 focus:outline-none sm:text-sm"
+                          />
+                        </div>
+                        {errors.fullName && (
+                          <p className="mt-1 text-[11px] font-medium text-coral">{errors.fullName}</p>
+                        )}
+                      </div>
+                    )}
 
                     <div
                       className={`relative ${activeDropdown === 'phone' ? 'z-50' : 'z-20'} ${fieldPhoneReveal.className}`}
@@ -845,29 +1060,40 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
                       )}
                     </div>
 
-                    <div className={fieldEmailReveal.className} style={fieldEmailReveal.style}>
-                      <div className={fieldBoxClass(Boolean(errors.email))}>
-                        <label
-                          htmlFor="modal-email"
-                          className="block text-[10px] font-semibold tracking-[0.02em] text-ink/60"
-                        >
-                          Email ID <span className="text-coral">*</span>
-                        </label>
-                        <input
-                          id="modal-email"
-                          type="email"
-                          size={1}
-                          autoComplete="email"
-                          placeholder="Your email address"
-                          value={fields.email}
-                          onChange={(event) => updateField('email', event.target.value)}
-                          className="mt-0.5 w-full bg-transparent text-[13px] font-medium text-ink placeholder:text-ink/40 focus:outline-none sm:text-sm"
-                        />
+                    {!isVerifiedSessionStep && (
+                      <div className={fieldEmailReveal.className} style={fieldEmailReveal.style}>
+                        <div className={fieldBoxClass(Boolean(errors.email))}>
+                          <div className="flex items-center justify-between gap-2">
+                            <label
+                              htmlFor="modal-email"
+                              className="block text-[10px] font-semibold tracking-[0.02em] text-ink/60"
+                            >
+                              Email ID <span className="text-coral">*</span>
+                            </label>
+                            {session?.user?.email &&
+                              effectiveEmail.trim().toLowerCase() === session.user.email.toLowerCase() && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[9px] font-bold text-emerald-700">
+                                  <Check size={9} strokeWidth={3} />
+                                  Verified
+                                </span>
+                              )}
+                          </div>
+                          <input
+                            id="modal-email"
+                            type="email"
+                            size={1}
+                            autoComplete="email"
+                            placeholder="Your email address"
+                            value={effectiveEmail}
+                            onChange={(event) => updateField('email', event.target.value)}
+                            className="mt-0.5 w-full bg-transparent text-[13px] font-medium text-ink placeholder:text-ink/40 focus:outline-none sm:text-sm"
+                          />
+                        </div>
+                        {errors.email && (
+                          <p className="mt-1 text-[11px] font-medium text-coral">{errors.email}</p>
+                        )}
                       </div>
-                      {errors.email && (
-                        <p className="mt-1 text-[11px] font-medium text-coral">{errors.email}</p>
-                      )}
-                    </div>
+                    )}
 
                     <div
                       className={`grid grid-cols-2 gap-2.5 ${activeDropdown === 'interest' || activeDropdown === 'location'
@@ -888,7 +1114,7 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
                             id="modal-interest"
                             ariaLabel="Program Interest"
                             value={fields.interest}
-                            options={INTEREST_OPTIONS}
+                            options={programOptions}
                             compact
                             onChange={(val) => updateField('interest', val)}
                             onOpenChange={(isMenuOpen) =>
@@ -910,7 +1136,7 @@ export function BookingModalProvider({ children }: { children: React.ReactNode }
                             id="modal-location"
                             ariaLabel="Preferred Location"
                             value={fields.location}
-                            options={LOCATION_OPTIONS}
+                            options={locationOptions}
                             align="right"
                             compact
                             onChange={(val) => updateField('location', val)}

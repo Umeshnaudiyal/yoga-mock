@@ -1,6 +1,11 @@
 const { ROLES } = require('../../constants/roles');
 const ApiError = require('../../utils/ApiError');
 const { Booking } = require('./booking.model');
+const {
+  BookingConfig,
+  DEFAULT_LOCATION_OPTIONS,
+  DEFAULT_PROGRAM_OPTIONS,
+} = require('./bookingConfig.model');
 
 function escapeRegex(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -287,6 +292,41 @@ async function exportLeadsCsv(query = {}) {
   return [headers, ...rows].map((row) => row.map(csvEscape).join(',')).join('\r\n');
 }
 
+async function getFormOptions() {
+  let config = await BookingConfig.findOne({ key: 'enquiry_form_options' }).lean();
+  if (!config) {
+    config = await BookingConfig.create({
+      key: 'enquiry_form_options',
+      programOptions: DEFAULT_PROGRAM_OPTIONS,
+      locationOptions: DEFAULT_LOCATION_OPTIONS,
+    });
+  }
+  return {
+    programOptions:
+      config.programOptions?.length ? config.programOptions : DEFAULT_PROGRAM_OPTIONS,
+    locationOptions:
+      config.locationOptions?.length ? config.locationOptions : DEFAULT_LOCATION_OPTIONS,
+  };
+}
+
+async function updateFormOptions(payload) {
+  const updated = await BookingConfig.findOneAndUpdate(
+    { key: 'enquiry_form_options' },
+    {
+      $set: {
+        programOptions: payload.programOptions,
+        locationOptions: payload.locationOptions,
+      },
+    },
+    { new: true, upsert: true, runValidators: true }
+  ).lean();
+
+  return {
+    programOptions: updated.programOptions,
+    locationOptions: updated.locationOptions,
+  };
+}
+
 module.exports = {
   createBooking,
   listBookings,
@@ -296,4 +336,6 @@ module.exports = {
   addLeadFollowup,
   deleteLead,
   exportLeadsCsv,
+  getFormOptions,
+  updateFormOptions,
 };

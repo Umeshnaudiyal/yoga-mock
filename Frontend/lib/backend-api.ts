@@ -88,6 +88,17 @@ export interface LeadCounts {
   cancelled: number;
 }
 
+export interface EnquiryFormOption {
+  value: string;
+  label: string;
+  hint?: string;
+}
+
+export interface EnquiryFormOptionsResponse {
+  programOptions: EnquiryFormOption[];
+  locationOptions: EnquiryFormOption[];
+}
+
 export interface LeadsListResponse {
   items: StudioBooking[];
   pagination: {
