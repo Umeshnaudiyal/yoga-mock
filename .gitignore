@@ -29,3 +29,8 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# Temporary excluded routes (not published yet)
+Frontend/app/robots.ts
+Frontend/app/sitemap.xml/
+Frontend/app/sitemap/
+

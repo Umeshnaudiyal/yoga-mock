@@ -17,7 +17,7 @@ router.get('/health', (_req, res) => {
   return sendSuccess(res, {
     message: 'VEDANTYOGKULAM API is healthy',
     data: {
-      service: 'ritesh-yoga-backend',
+      service: 'vedantyogkulam.com',
       timestamp: new Date().toISOString(),
       uptimeSeconds: Math.round(process.uptime()),
       database: getDatabaseStatus(),
