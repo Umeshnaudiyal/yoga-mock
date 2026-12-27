@@ -21,32 +21,52 @@ app.use(
 );
 const ALLOWED_DEFAULT_ORIGINS = new Set([
   'http://localhost:3000',
+  'http://localhost:3001',
+  'http://127.0.0.1:3000',
   'https://yoga-mock.vercel.app',
   'https://vedantyogkulam.com',
+  'https://www.vedantyogkulam.com',
 ]);
+
+function normalizeOrigin(value) {
+  return String(value || '')
+    .trim()
+    .replace(/\/+$/, '')
+    .toLowerCase();
+}
+
+const configuredOrigins = new Set(env.frontendUrls.map(normalizeOrigin).filter(Boolean));
 
 function isAllowedOrigin(origin) {
   if (!origin) return true;
-  if (ALLOWED_DEFAULT_ORIGINS.has(origin) || env.frontendUrls.includes(origin)) {
+  const normalized = normalizeOrigin(origin);
+  if (ALLOWED_DEFAULT_ORIGINS.has(normalized) || configuredOrigins.has(normalized)) {
     return true;
   }
-  return /^https:\/\/yoga-mock(-[a-z0-9-]+)?\.vercel\.app$/i.test(origin);
+  if (/^https:\/\/([a-z0-9-]+\.)?vedantyogkulam\.com$/i.test(normalized)) {
+    return true;
+  }
+  if (/^https:\/\/(yoga-mock|vedantyogkulam)(-[a-z0-9-]+)?\.vercel\.app$/i.test(normalized)) {
+    return true;
+  }
+  return false;
 }
 
-app.use(
-  cors({
-    origin(origin, callback) {
-      if (isAllowedOrigin(origin)) {
-        return callback(null, true);
-      }
-      return callback(new Error(`Origin ${origin} not allowed by CORS`));
-    },
-    credentials: true,
-    methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'x-internal-auth-secret'],
-    optionsSuccessStatus: 204,
-  })
-);
+const corsOptions = {
+  origin(origin, callback) {
+    if (isAllowedOrigin(origin)) {
+      return callback(null, true);
+    }
+    return callback(null, false);
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-internal-auth-secret'],
+  optionsSuccessStatus: 204,
+};
+
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 app.use(cookieParser());

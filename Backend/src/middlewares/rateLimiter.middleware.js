@@ -4,6 +4,7 @@ const env = require('../config/env');
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: env.isProduction ? 20 : 120,
+  skip: (req) => req.method === 'OPTIONS',
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: {
@@ -16,6 +17,7 @@ const authLimiter = rateLimit({
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: env.isProduction ? 300 : 1000,
+  skip: (req) => req.method === 'OPTIONS',
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: {
