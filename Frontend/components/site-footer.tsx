@@ -42,20 +42,20 @@ function FooterLinkList({
 }) {
   return (
     <div>
-      <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.2em] text-white/95 sm:mb-4 sm:text-xs">
+      <h3 className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white/95 sm:mb-4 sm:text-xs">
         {title}
       </h3>
-      <ul className="space-y-2.5">
+      <ul className="space-y-2 sm:space-y-2.5">
         {items.map(([label, href]) => (
           <li key={label}>
             <Link
               href={href}
-              className="group inline-flex items-start gap-2 text-[13px] leading-5 text-white/75 transition hover:text-white"
+              className="group inline-flex items-start gap-1.5 text-[12px] leading-5 text-white/75 transition hover:text-white sm:gap-2 sm:text-[13px]"
             >
               <img
                 src={`${asset}/marketing/icons/flower1.svg`}
                 alt=""
-                className="mt-1 h-3 w-3 shrink-0 opacity-70 transition-opacity group-hover:opacity-100"
+                className="mt-1 h-2.5 w-2.5 shrink-0 opacity-70 transition-opacity group-hover:opacity-100 sm:h-3 sm:w-3"
               />
               <span>{label}</span>
             </Link>
@@ -80,14 +80,14 @@ export function SiteFooter({ showBanner = true }: { showBanner?: boolean }) {
           <FooterMandala className="h-[340px] w-[340px] sm:h-[420px] sm:w-[420px]" />
         </div>
 
-        <div className="relative z-10 mx-auto w-full max-w-[1920px] px-3.5 pb-6 pt-7 sm:px-8 sm:pb-8 sm:pt-10 lg:w-[94%] lg:px-0 lg:pt-12 2xl:w-[90%]">
+        <div className="relative z-10 mx-auto w-full max-w-[1920px] px-4 pb-5 pt-5 sm:px-8 sm:pb-8 sm:pt-10 lg:w-[94%] lg:px-0 lg:pt-12 2xl:w-[90%]">
           <Reveal>
             <FooterEnquiryBanner />
           </Reveal>
 
           <Reveal delay={70}>
-            <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-8 sm:mt-10 sm:grid-cols-3 lg:mt-12 lg:grid-cols-12 lg:items-start lg:gap-10">
-              <div className="col-span-2 flex flex-col border-b border-white/12 pb-7 sm:col-span-3 lg:col-span-4 lg:border-b-0 lg:pb-0">
+            <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-5 sm:mt-10 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 lg:mt-12 lg:grid-cols-12 lg:items-start lg:gap-10">
+              <div className="col-span-2 flex flex-col border-b border-white/12 pb-5 sm:col-span-3 sm:pb-7 lg:col-span-4 lg:border-b-0 lg:pb-0">
                 <div className="flex items-center justify-between gap-4 lg:block">
                   <Link href="/" className="group relative inline-flex shrink-0 items-center">
                     <span
@@ -143,37 +143,34 @@ export function SiteFooter({ showBanner = true }: { showBanner?: boolean }) {
                 <FooterLinkList title="Programs" items={programLinks} />
               </div>
 
-              <div className="col-span-2 border-t border-white/12 pt-7 sm:col-span-1 sm:border-t-0 sm:pt-0 lg:col-span-3">
-                <h3 className="mb-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white/95 sm:mb-4 sm:text-xs">
+              <div className="col-span-2 border-t border-white/12 pt-5 sm:col-span-1 sm:border-t-0 sm:pt-0 lg:col-span-3">
+                <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.2em] text-white/95 sm:mb-4 sm:text-xs">
                   Connect
                 </h3>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-3 text-[13px] leading-5 text-white/75 sm:grid-cols-1 sm:gap-y-3.5 sm:leading-6">
+                <div className="flex flex-col gap-2.5 text-[12.5px] leading-5 text-white/75 sm:gap-3.5 sm:text-[13px] sm:leading-6">
                   <a
                     href="https://maps.app.goo.gl/hSck9zSntPuzpUS69"
                     target="_blank"
                     rel="noreferrer"
-                    className="col-span-2 flex items-start gap-2.5 transition hover:text-white sm:col-span-1"
+                    className="flex items-start gap-2.5 transition hover:text-white"
                   >
                     <MapPin size={15} className="mt-0.5 shrink-0 text-[#8ed39f] sm:mt-1" />
                     <span>Chandreswar Nagar, Rishikesh, Uttarakhand India – 249201</span>
                   </a>
                   <a
                     href="tel:+918445411639"
-                    className="col-span-1 flex items-start gap-2 transition hover:text-white sm:items-center sm:gap-2.5"
+                    className="flex items-center gap-2.5 transition hover:text-white"
                   >
-                    <Phone size={15} className="mt-0.5 shrink-0 text-[#8ed39f] sm:mt-0" />
+                    <Phone size={15} className="shrink-0 text-[#8ed39f]" />
                     <span>+91 84454 11639</span>
                   </a>
-                  <div className="col-span-1 flex items-start gap-2 sm:gap-2.5">
-                    <Clock3 size={15} className="mt-0.5 shrink-0 text-[#8ed39f] sm:mt-1" />
-                    <span>
-                      Mon – Sat
-                      <br />6 AM – 8 PM
-                    </span>
+                  <div className="flex items-center gap-2.5">
+                    <Clock3 size={15} className="shrink-0 text-[#8ed39f]" />
+                    <span>Mon – Sat · 6 AM – 8 PM</span>
                   </div>
                   <a
                     href="mailto:sonukumar6267@gmail.com"
-                    className="col-span-2 flex items-center gap-2.5 break-words transition hover:text-white sm:col-span-1"
+                    className="flex items-center gap-2.5 break-words transition hover:text-white"
                   >
                     <Mail size={15} className="shrink-0 text-[#8ed39f]" />
                     <span>sonukumar6267@gmail.com</span>

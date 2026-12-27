@@ -102,13 +102,17 @@ export default function Home() {
 
         <div
           id="top"
-          className="relative z-10 mx-auto grid min-h-[84svh] w-full max-w-[1920px] grid-cols-1 items-center gap-8 px-4 pb-20 pt-28 sm:gap-10 sm:px-8 sm:pb-24 sm:pt-36 lg:min-h-0 lg:w-[92%] lg:grid-cols-12 lg:gap-12 lg:px-0 lg:pb-32 lg:pt-36 xl:gap-16 xl:pt-40 2xl:w-[86%]"
+          className="relative z-10 mx-auto grid min-h-0 w-full max-w-[1920px] grid-cols-1 items-start gap-6 px-4 pb-14 pt-20 sm:items-center sm:gap-10 sm:px-8 sm:pb-24 sm:pt-36 lg:w-[92%] lg:grid-cols-12 lg:gap-12 lg:px-0 lg:pb-32 lg:pt-36 xl:gap-16 xl:pt-40 2xl:w-[86%]"
         >
           <div className="lg:col-span-6 xl:col-span-7">
-            <div className="hero-enter mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.16em] text-sand backdrop-blur-sm sm:mb-6 sm:gap-2.5 sm:px-3.5 sm:py-2 sm:text-[10px] sm:tracking-[0.2em]">
+            <Link
+              href="/online-courses"
+              className="hero-enter mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.16em] text-sand backdrop-blur-sm transition duration-200 hover:border-sand/50 hover:bg-white/[0.14] sm:mb-6 sm:gap-2.5 sm:px-3.5 sm:py-2 sm:text-[10px] sm:tracking-[0.2em]"
+            >
               <span className="h-1.5 w-1.5 rounded-full bg-sand" />
-              LIVE ONLINE YOGA CLASSES
-            </div>
+              <span>LIVE ONLINE YOGA CLASSES</span>
+              <ArrowUpRight size={12} className="text-sand/80" />
+            </Link>
 
             <h1
               style={{ '--hero-delay': '110ms' } as React.CSSProperties}

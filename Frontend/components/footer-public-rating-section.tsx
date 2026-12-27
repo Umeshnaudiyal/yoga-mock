@@ -154,11 +154,25 @@ export function FooterPublicRatingSection() {
     setError(null);
     setSubmitted(false);
 
-    if (status !== 'authenticated' || !session?.accessToken) {
+    if (status === 'loading') return;
+
+    if (status !== 'authenticated' || !session?.user) {
+      try {
+        sessionStorage.setItem('vedant_open_review_after_auth', String(stars));
+      } catch {
+        // Ignore storage errors
+      }
       openMemberAuth({
         mode: 'register',
         subtitle: 'Create your free account or sign in to submit your rating.',
-        onAuthenticated: () => openComposer(),
+        onAuthenticated: () => {
+          try {
+            sessionStorage.removeItem('vedant_open_review_after_auth');
+          } catch {
+            // Ignore
+          }
+          openComposer();
+        },
       });
       return;
     }
@@ -166,15 +180,62 @@ export function FooterPublicRatingSection() {
     openComposer();
   };
 
+  const handleSwitchAccount = () => {
+    try {
+      sessionStorage.setItem('vedant_open_review_after_auth', String(selectedRating));
+    } catch {
+      // Ignore storage errors
+    }
+    closeComposer();
+    window.setTimeout(() => {
+      openMemberAuth({
+        mode: 'login',
+        subtitle: 'Sign in with a different Google or email account to submit your rating.',
+        onAuthenticated: () => {
+          try {
+            sessionStorage.removeItem('vedant_open_review_after_auth');
+          } catch {
+            // Ignore
+          }
+          openComposer();
+        },
+      });
+    }, 180);
+  };
+
+  useEffect(() => {
+    if (status !== 'authenticated' || !session?.user) return;
+    try {
+      const pendingStars = sessionStorage.getItem('vedant_open_review_after_auth');
+      if (!pendingStars) return;
+      sessionStorage.removeItem('vedant_open_review_after_auth');
+      const parsed = Number(pendingStars);
+      const timer = window.setTimeout(() => {
+        if (parsed >= 1 && parsed <= 5) {
+          setSelectedRating(parsed);
+        }
+        openComposer();
+      }, 180);
+      return () => window.clearTimeout(timer);
+    } catch {
+      return undefined;
+    }
+  }, [status, session?.user, openComposer]);
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!session?.accessToken) {
+    if (status !== 'authenticated' || !session?.user) {
       closeComposer();
       openMemberAuth({
         mode: 'login',
         subtitle: 'Please sign in to submit your rating.',
         onAuthenticated: () => openComposer(),
       });
+      return;
+    }
+
+    if (!session.accessToken) {
+      setError('Your session needs a quick refresh. Please tap "Change" above to sign in again.');
       return;
     }
 
@@ -458,8 +519,14 @@ export function FooterPublicRatingSection() {
                 </div>
               </div>
 
-              <div className="relative z-10 border-t border-white/10 pt-3 text-[11px] text-white/60">
-                Signed in as <span className="font-bold text-white">{session?.user?.name || 'Member'}</span>
+              <div className="relative z-10 border-t border-white/10 pt-3 text-[11px] text-white/65">
+                Logged in as{' '}
+                <span className="font-bold text-white">{session?.user?.name || 'Member'}</span>
+                {session?.user?.email && (
+                  <span className="mt-0.5 block truncate text-[10.5px] text-[#9be0ad]">
+                    {session.user.email}
+                  </span>
+                )}
               </div>
             </aside>
 
@@ -495,8 +562,8 @@ export function FooterPublicRatingSection() {
                   <div>
                     <p className="font-display text-[19px] font-extrabold leading-[1.12] tracking-[-0.03em] text-white">
                       Rate Your Experience
-                      <span className="block text-xs font-medium text-[#9be0ad]">
-                        Signed in as {session?.user?.name || 'Member'}
+                      <span className="block truncate text-xs font-medium text-[#9be0ad]">
+                        {session?.user?.email || session?.user?.name || 'Member'}
                       </span>
                     </p>
                   </div>
@@ -547,6 +614,39 @@ export function FooterPublicRatingSection() {
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-3.5 md:mt-4">
+                    <div className="flex items-center justify-between gap-2.5 rounded-xl border border-sage/20 bg-[#f6f8f5] px-3 py-2">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        {session?.user?.avatar ? (
+                          <img
+                            src={session.user.avatar}
+                            alt={session.user.name || 'Member'}
+                            className="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-sage/25"
+                          />
+                        ) : (
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-forest text-xs font-bold text-white">
+                            {(session?.user?.name || session?.user?.email || 'M')
+                              .charAt(0)
+                              .toUpperCase()}
+                          </span>
+                        )}
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink/55">
+                            Logged in with
+                          </p>
+                          <p className="truncate text-xs font-bold text-ink">
+                            {session?.user?.email || session?.user?.name || 'Member'}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleSwitchAccount}
+                        className="shrink-0 rounded-lg border border-sage/30 bg-white px-2.5 py-1.5 text-[11px] font-bold text-forest transition hover:border-forest hover:bg-forest hover:text-white active:scale-95"
+                      >
+                        Change
+                      </button>
+                    </div>
+
                     <div className="rounded-xl border border-sage/18 bg-[#faf7ef] px-3.5 py-2.5">
                       <span className="block text-[10.5px] font-bold uppercase tracking-[0.14em] text-ink/65">
                         Your Star Rating *

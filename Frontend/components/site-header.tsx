@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { type MouseEvent, useEffect, useState } from 'react';
+import { signOut, useSession } from 'next-auth/react';
 import {
   BookOpen,
   ChevronDown,
@@ -13,14 +14,19 @@ import {
   GraduationCap,
   Home,
   Laptop,
+  LayoutDashboard,
+  LogIn,
+  LogOut,
   Menu,
   MessageCircle,
   Mountain,
   Sparkles,
+  User,
   X,
 } from 'lucide-react';
 import { ActionLink } from './action-link';
 import { BrandWordmark } from './brand-wordmark';
+import { useMemberAuthModal } from './member-auth-modal';
 
 const links = [
   { label: 'About', href: '/about', icon: Sparkles },
@@ -33,10 +39,16 @@ const links = [
 /** Site-wide fixed header with scroll-expanding bar and translucent glass mobile sidebar drawer. */
 export function SiteHeader({ solid = false }: { solid?: boolean } = {}) {
   const pathname = usePathname();
+  const { data: session } = useSession();
+  const { openMemberAuth } = useMemberAuthModal();
   const [menuOpen, setMenuOpen] = useState(false);
   const [coursesMenuOpen, setCoursesMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const useSolidHeader = solid || isScrolled;
+  const userName = session?.user?.name || '';
+  const userEmail = session?.user?.email || '';
+  const userRole = session?.user?.role || 'student';
+  const isStaff = userRole === 'admin' || userRole === 'instructor';
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 24);
@@ -319,7 +331,7 @@ export function SiteHeader({ solid = false }: { solid?: boolean } = {}) {
         aria-label="Mobile navigation"
         aria-hidden={!menuOpen}
         inert={!menuOpen}
-        className={`fixed inset-y-0 right-0 z-[70] flex w-[84vw] max-w-[340px] flex-col overflow-hidden overscroll-contain border-l border-sage/20 bg-[#f8f6f0]/95 shadow-[-18px_0_48px_rgba(24,43,34,0.18)] backdrop-blur-md transition-transform duration-[260ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform [backface-visibility:hidden] lg:hidden ${menuOpen ? 'translate-x-0' : 'translate-x-full'
+        className={`fixed inset-y-0 right-0 z-[70] flex w-[84vw] max-w-[340px] flex-col overflow-hidden overscroll-contain border-l border-sage/20 bg-gradient-to-b from-white via-[#fafcf9] to-[#eff5f0] shadow-[-18px_0_48px_rgba(24,43,34,0.18)] transition-transform duration-[260ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform [backface-visibility:hidden] lg:hidden ${menuOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
       >
         <div
@@ -349,6 +361,100 @@ export function SiteHeader({ solid = false }: { solid?: boolean } = {}) {
         </div>
 
         <nav className="relative z-10 flex-1 overflow-y-auto px-3.5 py-4">
+          {/* Mobile Member Profile / Login Card */}
+          <div className="mb-4">
+            {session?.user ? (
+              <div className="rounded-2xl border border-sage/20 bg-white p-3 shadow-[0_8px_22px_rgba(24,49,38,0.06)]">
+                <div className="flex items-center gap-2.5">
+                  {session.user.avatar ? (
+                    <img
+                      src={session.user.avatar}
+                      alt={userName || 'Member'}
+                      className="h-10 w-10 shrink-0 rounded-full object-cover ring-2 ring-sage/25"
+                    />
+                  ) : (
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-forest font-display text-xs font-bold uppercase text-sand">
+                      {(userName || userEmail || 'VY')
+                        .split(/\s+/)
+                        .map((w) => w[0])
+                        .join('')
+                        .slice(0, 2)}
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <p className="truncate text-[13px] font-bold text-ink">
+                        {userName || 'Yoga Member'}
+                      </p>
+                      <span className="shrink-0 rounded-full bg-sage-pale px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-forest">
+                        {userRole}
+                      </span>
+                    </div>
+                    <p className="truncate text-[11px] text-ink/55">{userEmail}</p>
+                  </div>
+                </div>
+
+                <div className="mt-2.5 flex items-center gap-2 border-t border-sage/12 pt-2.5">
+                  {isStaff ? (
+                    <Link
+                      href="/dashboard"
+                      onClick={() => setMenuOpen(false)}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-forest px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-[#193326]"
+                    >
+                      <LayoutDashboard size={13} className="text-sand" />
+                      <span>Dashboard</span>
+                    </Link>
+                  ) : (
+                    <Link
+                      href="/dashboard"
+                      onClick={() => setMenuOpen(false)}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-sage-pale px-3 py-1.5 text-[11px] font-bold text-forest transition hover:bg-forest hover:text-white"
+                    >
+                      <User size={13} />
+                      <span>My Profile</span>
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      void signOut({ callbackUrl: pathname || '/' });
+                    }}
+                    className="inline-flex items-center justify-center gap-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-[11px] font-bold text-rose-700 transition hover:bg-rose-600 hover:text-white"
+                  >
+                    <LogOut size={12} />
+                    <span>Sign Out</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-sage/20 bg-white/90 p-3 shadow-[0_8px_22px_rgba(24,49,38,0.05)]">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sage-pale text-forest">
+                    <User size={16} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-bold text-ink">Member Sign In</p>
+                    <p className="truncate text-[10.5px] text-ink/55">
+                      Save practice &amp; write reviews
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    openMemberAuth({ mode: 'login' });
+                  }}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-forest px-3 py-2 text-[11px] font-bold text-white shadow-2xs transition hover:bg-[#193326]"
+                >
+                  <LogIn size={13} className="text-sand" />
+                  <span>Login</span>
+                </button>
+              </div>
+            )}
+          </div>
+
           {/* Explore / Core Pages */}
           <p className="mb-2 px-2 text-[10px] font-bold uppercase tracking-[0.2em] text-sage">
             Explore

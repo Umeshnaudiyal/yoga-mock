@@ -11,7 +11,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { signIn } from 'next-auth/react';
+import { signIn, useSession } from 'next-auth/react';
 import {
   ArrowRight,
   Eye,
@@ -80,6 +80,7 @@ function GoogleIcon() {
  * & lead-popup experience, supporting Google Sign-In and instant Email registration.
  */
 export function MemberAuthModalProvider({ children }: { children: ReactNode }) {
+  const { update: updateSession } = useSession();
   const [isMounted, setIsMounted] = useState(false);
   const [isEntered, setIsEntered] = useState(false);
   const [mode, setMode] = useState<AuthMode>('register');
@@ -191,9 +192,72 @@ export function MemberAuthModalProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      await signIn('google', {
-        callbackUrl: typeof window !== 'undefined' ? window.location.href : '/',
-      });
+      const width = 480;
+      const height = 620;
+      const left = Math.max(0, Math.round(window.screenX + (window.outerWidth - width) / 2));
+      const top = Math.max(0, Math.round(window.screenY + (window.outerHeight - height) / 2));
+      const popup = window.open(
+        '/google-verify',
+        'vedantGoogleVerify',
+        `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`
+      );
+
+      if (!popup) {
+        await signIn('google', {
+          callbackUrl: typeof window !== 'undefined' ? window.location.href : '/',
+        });
+        return;
+      }
+
+      let settled = false;
+      let channel: BroadcastChannel | null = null;
+
+      const cleanup = () => {
+        window.removeEventListener('message', onMessage);
+        window.clearInterval(closedPoll);
+        if (channel) channel.close();
+      };
+
+      const completeGoogleAuth = () => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        void updateSession().finally(() => {
+          setGoogleLoading(false);
+          const callback = onAuthSuccessRef.current;
+          onAuthSuccessRef.current = null;
+          closeMemberAuth();
+          if (callback) {
+            window.setTimeout(callback, 180);
+          }
+        });
+      };
+
+      const onMessage = (event: MessageEvent) => {
+        if (event.origin !== window.location.origin) return;
+        if (event.data?.type === 'vedant-google-verified') {
+          completeGoogleAuth();
+        }
+      };
+
+      window.addEventListener('message', onMessage);
+      try {
+        channel = new BroadcastChannel('vedant-google-verify');
+        channel.onmessage = (event) => {
+          if (event.data?.type === 'vedant-google-verified') {
+            completeGoogleAuth();
+          }
+        };
+      } catch {
+        // BroadcastChannel unsupported fallback
+      }
+
+      const closedPoll = window.setInterval(() => {
+        if (popup.closed) {
+          cleanup();
+          setGoogleLoading(false);
+        }
+      }, 400);
     } catch {
       setError('Unable to start Google Sign-In. Please register with email below.');
       setGoogleLoading(false);
