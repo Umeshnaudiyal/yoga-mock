@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import {
+  CalendarCheck,
   Clock3,
   ExternalLink,
   Flower2,
@@ -8,6 +9,7 @@ import {
   Mail,
   MapPin,
   MessageCircle,
+  Phone,
   PlaneLanding,
   ShieldCheck,
   Sparkles,
@@ -136,43 +138,91 @@ export default function ContactPage() {
     <main className="overflow-x-clip bg-cream text-ink">
       <SiteHeader solid />
 
-      <section className="relative overflow-hidden bg-cream px-2.5 pb-7 pt-20 sm:px-8 sm:pb-16 sm:pt-24 lg:px-0 lg:pb-24 lg:pt-28">
+      <section className="relative overflow-hidden bg-cream px-2.5 pb-7 pt-18 sm:px-8 sm:pb-14 sm:pt-20 lg:px-0 lg:pb-20 lg:pt-22">
         <ContactBackdropIcons />
 
-        <div className="relative z-10 mx-auto grid w-full min-w-0 max-w-[1920px] items-start gap-4 sm:gap-6 lg:w-[92%] lg:grid-cols-[0.78fr_1.22fr] lg:gap-x-14 lg:gap-y-8 xl:gap-x-18 2xl:w-[88%]">
-          <Reveal className="order-1 min-w-0 px-1 sm:px-0 lg:col-start-1 lg:row-start-1">
-            <p className="inline-flex items-center gap-2 rounded-full border border-sage/20 bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-sage shadow-xs sm:px-3.5 sm:py-1.5 sm:text-[11px] sm:tracking-[0.2em]">
-              <Sparkles size={13} />
-              We are here for you
-            </p>
-            <h2 className="mt-2.5 font-display text-[26px] font-extrabold leading-[1.12] tracking-[-0.035em] text-ink sm:mt-4 sm:text-4xl lg:text-[46px]">
-              Let&apos;s find a practice that <span className="text-sage">fits your life.</span>
-            </h2>
-            <p className="mt-2.5 max-w-md text-sm leading-6 text-ink/65 sm:mt-5 sm:text-base sm:leading-7">
-              No pressure, no complicated decisions. Share your goals below and we will point you
-              gently in the right direction.
-            </p>
-          </Reveal>
+        <div className="relative z-10 mx-auto w-full min-w-0 max-w-[1920px] lg:w-[92%] 2xl:w-[88%]">
+          {/* Top Full-Width Header + Quick Contact Action Strip */}
+          <Reveal className="mb-5 sm:mb-6">
+            <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center lg:gap-8">
+              <div className="max-w-xl">
+                <p className="inline-flex items-center gap-2 rounded-full border border-sage/20 bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-sage shadow-xs sm:px-3.5 sm:py-1.5 sm:text-[11px] sm:tracking-[0.2em]">
+                  <Sparkles size={13} />
+                  We are here for you
+                </p>
+                <h2 className="mt-2.5 font-display text-[26px] font-extrabold leading-[1.12] tracking-[-0.035em] text-ink sm:mt-3.5 sm:text-4xl lg:text-[44px]">
+                  Let&apos;s find a practice that <span className="text-sage">fits your life.</span>
+                </h2>
+                <p className="mt-2 text-sm leading-6 text-ink/65 sm:mt-3 sm:text-base">
+                  No pressure, no complicated decisions. Reach out directly or send a quick enquiry below.
+                </p>
+              </div>
 
-          <Reveal delay={90} className="order-2 relative min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-3 hidden rounded-[26px] border border-sage/18 bg-white/45 sm:block"
-            />
-            <div
-              id="enquiry-form"
-              className="relative w-full min-w-0 scroll-mt-24 rounded-xl border border-sage/20 bg-white p-3 shadow-[0_16px_45px_rgba(35,59,48,0.08)] sm:rounded-2xl sm:p-7 lg:p-9"
-            >
-              <ContactEnquiryForm />
+              {/* 4 Tactile Quick Contact Cards (Mobile 2x2, Desktop 4-col strip) */}
+              <div className="grid w-full grid-cols-2 gap-2.5 sm:grid-cols-4 lg:w-auto lg:min-w-[540px]">
+                <a
+                  href="#enquiry-form"
+                  className="group flex items-center gap-2.5 rounded-2xl border border-forest/20 bg-forest px-3.5 py-3 text-white shadow-[0_10px_24px_rgba(35,59,48,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#193326] active:scale-[0.98]"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/15 text-sand transition-transform duration-300 group-hover:scale-110">
+                    <CalendarCheck size={16} strokeWidth={2} />
+                  </span>
+                  <div className="min-w-0 text-left">
+                    <span className="block truncate text-xs font-bold">Enquire</span>
+                    <span className="block truncate text-[10px] text-white/70">Quick form</span>
+                  </div>
+                </a>
+
+                <a
+                  href="https://wa.me/918445411639"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-white px-3.5 py-3 text-ink shadow-[0_8px_22px_rgba(16,185,129,0.08)] transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-emerald-50/70 active:scale-[0.98]"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#25D366]/15 text-[#199e4b] transition-transform duration-300 group-hover:scale-110">
+                    <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
+                      <path d="M12.04 2a9.9 9.9 0 0 0-8.57 14.86L2 22l5.29-1.39A9.92 9.92 0 1 0 12.04 2Zm5.78 14.08c-.24.68-1.42 1.3-1.95 1.38-.51.07-1.15.1-1.85-.12-.43-.14-.98-.32-1.69-.63-2.98-1.29-4.92-4.31-5.07-4.51-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.84 2.06.91 2.21.08.15.13.33.03.53-.1.2-.15.33-.3.51-.15.18-.32.4-.45.54-.15.15-.31.32-.13.62.18.3.8 1.32 1.72 2.14 1.18 1.05 2.18 1.38 2.48 1.53.3.15.48.13.66-.08.18-.2.76-.89.96-1.19.2-.3.41-.25.68-.15.28.1 1.75.83 2.05.98.3.15.5.22.57.35.08.13.08.73-.16 1.41Z" />
+                    </svg>
+                  </span>
+                  <div className="min-w-0 text-left">
+                    <span className="block truncate text-xs font-bold text-emerald-900">WhatsApp</span>
+                    <span className="block truncate text-[10px] text-emerald-700/75">Instant chat</span>
+                  </div>
+                </a>
+
+                <a
+                  href="mailto:sonukumar6267@gmail.com"
+                  className="group flex items-center gap-2.5 rounded-2xl border border-sage/20 bg-white px-3.5 py-3 text-ink shadow-[0_8px_22px_rgba(35,59,48,0.05)] transition-all duration-300 hover:-translate-y-0.5 hover:border-forest/35 hover:shadow-md active:scale-[0.98]"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sage-pale text-forest transition-transform duration-300 group-hover:scale-110">
+                    <Mail size={16} strokeWidth={2} />
+                  </span>
+                  <div className="min-w-0 text-left">
+                    <span className="block truncate text-xs font-bold">Email</span>
+                    <span className="block truncate text-[10px] text-ink/55">24h reply</span>
+                  </div>
+                </a>
+
+                <a
+                  href="tel:+918445411639"
+                  className="group flex items-center gap-2.5 rounded-2xl border border-sage/20 bg-white px-3.5 py-3 text-ink shadow-[0_8px_22px_rgba(35,59,48,0.05)] transition-all duration-300 hover:-translate-y-0.5 hover:border-coral/40 hover:shadow-md active:scale-[0.98]"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-coral/12 text-coral transition-transform duration-300 group-hover:scale-110">
+                    <Phone size={16} strokeWidth={2} />
+                  </span>
+                  <div className="min-w-0 text-left">
+                    <span className="block truncate text-xs font-bold">Call</span>
+                    <span className="block truncate text-[10px] text-ink/55">+91 84454 11639</span>
+                  </div>
+                </a>
+              </div>
             </div>
           </Reveal>
 
-          <Reveal delay={140} className="order-3 min-w-0 space-y-6 lg:col-start-1 lg:row-start-2">
-            <div>
-              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-sage lg:hidden">
-                Prefer to connect directly?
-              </p>
-              <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-1 lg:gap-3.5">
+          {/* Balanced 2-Column Main Grid */}
+          <div className="grid w-full min-w-0 items-stretch gap-5 sm:gap-7 lg:grid-cols-12 lg:gap-8 xl:gap-10">
+            <Reveal delay={80} className="order-2 flex min-w-0 flex-col gap-5 lg:order-1 lg:col-span-5">
+              <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-1 lg:gap-3">
                 {contactChannels.map(({ icon: Icon, label, value, note, ...rest }) => {
                   const href = 'href' in rest ? rest.href : undefined;
                   const inner = (
@@ -193,7 +243,7 @@ export default function ContactPage() {
                   );
 
                   const cardClass =
-                    'group flex items-center gap-3 rounded-xl border border-sage/15 bg-white/92 p-3 shadow-[0_10px_28px_rgba(35,59,48,0.05)] backdrop-blur-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-sage/35 hover:shadow-[0_16px_34px_rgba(35,59,48,0.09)] sm:gap-4 sm:rounded-2xl sm:p-4';
+                    'group flex items-center gap-3 rounded-xl border border-sage/15 bg-white/92 p-3 shadow-[0_8px_22px_rgba(35,59,48,0.04)] backdrop-blur-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-sage/35 hover:shadow-[0_14px_30px_rgba(35,59,48,0.08)] sm:gap-4 sm:rounded-2xl sm:p-4';
 
                   return href ? (
                     <a key={label} href={href} className={cardClass}>
@@ -206,9 +256,8 @@ export default function ContactPage() {
                   );
                 })}
               </div>
-            </div>
 
-            <div className="relative overflow-hidden rounded-xl border border-forest/10 bg-forest p-4 text-white shadow-[0_20px_48px_rgba(35,59,48,0.16)] sm:rounded-2xl sm:p-7">
+              <div className="relative flex-1 overflow-hidden rounded-xl border border-forest/10 bg-forest p-4 text-white shadow-[0_20px_48px_rgba(35,59,48,0.16)] sm:rounded-2xl sm:p-6">
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute -right-6 -top-6 text-white/10"
@@ -245,6 +294,17 @@ export default function ContactPage() {
               </div>
             </div>
           </Reveal>
+
+            {/* Right Column: Quick Enquiry Form */}
+            <Reveal delay={140} className="order-1 relative flex min-w-0 flex-col lg:order-2 lg:col-span-7">
+              <div
+                id="enquiry-form"
+                className="relative flex h-full w-full min-w-0 scroll-mt-24 flex-col justify-between rounded-2xl border border-sage/20 bg-white p-4 shadow-[0_18px_50px_rgba(35,59,48,0.08)] sm:p-7 lg:p-9"
+              >
+                <ContactEnquiryForm />
+              </div>
+            </Reveal>
+          </div>
         </div>
       </section>
 

@@ -1,14 +1,10 @@
 'use client';
 
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
-  Activity,
   ArrowRight,
   Check,
-  Clock3,
-  Flower2,
-  Globe,
   LoaderCircle,
   Lock,
   type LucideIcon,
@@ -23,7 +19,7 @@ import {
 import { COUNTRY_OPTIONS, CountryOption, DialPhoneInput } from './country-dial';
 import { CustomSelect } from './custom-select';
 import { trackEvent } from '../lib/analytics';
-import { apiRequest } from '../lib/backend-api';
+import { apiRequest, type EnquiryFormOptionsResponse } from '../lib/backend-api';
 
 const INTEREST_OPTIONS = [
   'Live group yoga classes',
@@ -233,6 +229,26 @@ export function ContactEnquiryForm() {
   const [dialTouched, setDialTouched] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<RequiredKey, string>>>({});
   const [status, setStatus] = useState<'idle' | 'submitting' | 'submitted'>('idle');
+  const [programOptions, setProgramOptions] = useState<string[]>([...INTEREST_OPTIONS]);
+  const [locationOptions, setLocationOptions] = useState<string[]>([...LOCATION_OPTIONS]);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest<EnquiryFormOptionsResponse>('/bookings/form-options')
+      .then((res) => {
+        if (!active) return;
+        if (res.data.programOptions?.length) {
+          setProgramOptions(res.data.programOptions.map((o) => o.value));
+        }
+        if (res.data.locationOptions?.length) {
+          setLocationOptions(res.data.locationOptions.map((o) => o.value));
+        }
+      })
+      .catch(() => null);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const completedRequired = [
     fields.fullName.trim().length > 0,
@@ -381,209 +397,154 @@ export function ContactEnquiryForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="w-full min-w-0 space-y-4 sm:space-y-5">
-      <div className="space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-sage-pale px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-forest sm:rounded-full sm:px-3 sm:text-[11px] sm:tracking-[0.14em]">
-            <Sparkles size={12} className="text-[#235c3d]" />
-            Reserve your spot
-          </span>
-          <span className="shrink-0 text-[11px] font-semibold tabular-nums text-ink/55 sm:text-xs">
-            <strong className="text-forest">{completedRequired}</strong> / 4 required
-          </span>
-        </div>
-        <div
-          aria-hidden="true"
-          className="h-1.5 w-full overflow-hidden rounded-full bg-sage-pale"
-        >
-          <div
-            className="h-full rounded-full bg-[#235c3d] transition-all duration-500 ease-out"
-            style={{ width: `${progressPercent}%` }}
-          />
-        </div>
+    <form onSubmit={handleSubmit} noValidate className="w-full min-w-0 space-y-4">
+      <div className="border-b border-sage/15 pb-3">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-pale px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-forest">
+          <Sparkles size={12} className="text-[#235c3d]" />
+          Quick Enquiry
+        </span>
+        <h3 className="mt-2 font-display text-xl font-bold text-ink">
+          Ask us anything — takes 15 seconds
+        </h3>
+        <p className="mt-0.5 text-xs text-ink/55">
+          Share your contact details and question; Acharya Tejendra&apos;s team replies personally.
+        </p>
       </div>
 
-      <SectionPanel
-        step="01"
-        title="Personal details"
-        subtitle="How can our teaching team reach you with schedule and batch details?"
-        backdropIcon={User}
-      >
-        <div className="grid min-w-0 gap-3 sm:grid-cols-2 sm:gap-4">
-          <div className="min-w-0">
-            <div className={boxTone(Boolean(errors.fullName))}>
-              <BoxLabel
-                htmlFor="full-name"
-                icon={User}
-                label="Full Name"
-                required
-                complete={fields.fullName.trim().length > 0}
-              />
-              <input
-                id="full-name"
-                name="fullName"
-                type="text"
-                size={1}
-                autoComplete="name"
-                placeholder="Your Name"
-                value={fields.fullName}
-                onChange={(event) => updateField('fullName', event.target.value)}
-                aria-invalid={Boolean(errors.fullName)}
-                className="w-full bg-transparent py-0.5 text-[14px] font-medium text-ink placeholder:text-ink/42 focus:outline-none"
-              />
-            </div>
-            {errors.fullName && (
-              <p className="animate-fade-up mt-1.5 text-xs font-medium text-coral">
-                {errors.fullName}
-              </p>
-            )}
+      <div className="grid min-w-0 gap-3 sm:grid-cols-2 sm:gap-3.5">
+        <div className="min-w-0">
+          <div className={boxTone(Boolean(errors.fullName))}>
+            <BoxLabel
+              htmlFor="full-name"
+              icon={User}
+              label="Full Name"
+              required
+              complete={fields.fullName.trim().length > 0}
+            />
+            <input
+              id="full-name"
+              name="fullName"
+              type="text"
+              size={1}
+              autoComplete="name"
+              placeholder="Your Name"
+              value={fields.fullName}
+              onChange={(event) => updateField('fullName', event.target.value)}
+              aria-invalid={Boolean(errors.fullName)}
+              className="w-full bg-transparent py-0.5 text-[14px] font-medium text-ink placeholder:text-ink/42 focus:outline-none"
+            />
           </div>
-
-          <div className="min-w-0">
-            <div className={boxTone(Boolean(errors.email))}>
-              <BoxLabel
-                htmlFor="email-address"
-                icon={Mail}
-                label="Email ID"
-                required
-                complete={EMAIL_PATTERN.test(fields.email.trim())}
-              />
-              <input
-                id="email-address"
-                name="email"
-                type="email"
-                size={1}
-                autoComplete="email"
-                placeholder="Your email address"
-                value={fields.email}
-                onChange={(event) => updateField('email', event.target.value)}
-                aria-invalid={Boolean(errors.email)}
-                className="w-full bg-transparent py-0.5 text-[14px] font-medium text-ink placeholder:text-ink/42 focus:outline-none"
-              />
-            </div>
-            {errors.email && (
-              <p className="animate-fade-up mt-1.5 text-xs font-medium text-coral">
-                {errors.email}
-              </p>
-            )}
-          </div>
-
-          <div className="min-w-0">
-            <div className={boxTone(Boolean(errors.phone))}>
-              <BoxLabel
-                htmlFor="phone-number"
-                icon={Phone}
-                label="Mobile / WhatsApp No"
-                required
-                complete={fields.phone.replace(/\D/g, '').length >= 6}
-              />
-              <DialPhoneInput
-                id="phone-number"
-                value={fields.phone}
-                dialCountry={dialCountry}
-                placeholder="Phone number"
-                hasError={Boolean(errors.phone)}
-                onPhoneChange={(val) => updateField('phone', val)}
-                onDialSelect={(country) => {
-                  setDialCountry(country);
-                  setDialTouched(true);
-                }}
-              />
-            </div>
-            {errors.phone && (
-              <p className="animate-fade-up mt-1.5 text-xs font-medium text-coral">
-                {errors.phone}
-              </p>
-            )}
-          </div>
-
-          <SelectBox
-            id="country"
-            name="country"
-            label="Country"
-            icon={Globe}
-            placeholder="Select your country"
-            value={fields.country}
-            options={COUNTRY_OPTIONS.map((item) => item.name)}
-            onChange={handleCountryChange}
-          />
+          {errors.fullName && (
+            <p className="animate-fade-up mt-1.5 text-xs font-medium text-coral">
+              {errors.fullName}
+            </p>
+          )}
         </div>
-      </SectionPanel>
 
-      <SectionPanel
-        step="02"
-        title="Program & schedule"
-        subtitle="Share your goals, preferred dates, and experience so we guide you right."
-        backdropIcon={Flower2}
-      >
-        <div className="grid min-w-0 gap-3 sm:grid-cols-2 sm:gap-4">
-          <SelectBox
-            id="interest"
-            name="interest"
-            label="Program Interest"
-            icon={Sparkles}
-            placeholder="Select a program"
-            value={fields.interest}
-            options={INTEREST_OPTIONS}
-            required
-            error={errors.interest}
-            onChange={(next) => updateField('interest', next)}
-          />
+        <div className="min-w-0">
+          <div className={boxTone(Boolean(errors.phone))}>
+            <BoxLabel
+              htmlFor="phone-number"
+              icon={Phone}
+              label="Mobile / WhatsApp No"
+              required
+              complete={fields.phone.replace(/\D/g, '').length >= 6}
+            />
+            <DialPhoneInput
+              id="phone-number"
+              value={fields.phone}
+              dialCountry={dialCountry}
+              placeholder="Phone number"
+              hasError={Boolean(errors.phone)}
+              onPhoneChange={(val) => updateField('phone', val)}
+              onDialSelect={(country) => {
+                setDialCountry(country);
+                setDialTouched(true);
+              }}
+            />
+          </div>
+          {errors.phone && (
+            <p className="animate-fade-up mt-1.5 text-xs font-medium text-coral">
+              {errors.phone}
+            </p>
+          )}
+        </div>
 
+        <div className="min-w-0">
+          <div className={boxTone(Boolean(errors.email))}>
+            <BoxLabel
+              htmlFor="email-address"
+              icon={Mail}
+              label="Email ID"
+              required
+              complete={EMAIL_PATTERN.test(fields.email.trim())}
+            />
+            <input
+              id="email-address"
+              name="email"
+              type="email"
+              size={1}
+              autoComplete="email"
+              placeholder="Your email address"
+              value={fields.email}
+              onChange={(event) => updateField('email', event.target.value)}
+              aria-invalid={Boolean(errors.email)}
+              className="w-full bg-transparent py-0.5 text-[14px] font-medium text-ink placeholder:text-ink/42 focus:outline-none"
+            />
+          </div>
+          {errors.email && (
+            <p className="animate-fade-up mt-1.5 text-xs font-medium text-coral">
+              {errors.email}
+            </p>
+          )}
+        </div>
+
+        <SelectBox
+          id="interest"
+          name="interest"
+          label="Program Interest"
+          icon={Sparkles}
+          placeholder="Select a program"
+          value={fields.interest}
+          options={programOptions}
+          required
+          error={errors.interest}
+          onChange={(next) => updateField('interest', next)}
+        />
+
+        <div className="min-w-0 sm:col-span-2">
           <SelectBox
             id="preferred-location"
             name="location"
-            label="Preferred Location"
+            label="Preferred Mode / Location"
             icon={MapPin}
-            placeholder="Select preferred mode"
+            placeholder="Select Online, Rishikesh, or Hybrid"
             value={fields.location}
-            options={LOCATION_OPTIONS}
+            options={locationOptions}
             onChange={(next) => updateField('location', next)}
           />
+        </div>
 
-          <SelectBox
-            id="experience"
-            name="experience"
-            label="Experience Level"
-            icon={Activity}
-            placeholder="Select your experience"
-            value={fields.experience}
-            options={EXPERIENCE_OPTIONS}
-            onChange={(next) => updateField('experience', next)}
-          />
-
-          <SelectBox
-            id="preferred-time"
-            name="preferredTime"
-            label="Preferred Dates & Timing"
-            icon={Clock3}
-            placeholder="Choose your timing"
-            value={fields.preferredTime}
-            options={TIME_OPTIONS}
-            onChange={(next) => updateField('preferredTime', next)}
-          />
-
-          <div className="min-w-0 sm:col-span-2">
-            <div className={boxTone(false)}>
-              <BoxLabel
-                htmlFor="enquiry-notes"
-                icon={MessageSquare}
-                label="Your Query"
-                complete={fields.notes.trim().length > 0}
-              />
-              <textarea
-                id="enquiry-notes"
-                name="notes"
-                rows={3}
-                value={fields.notes}
-                onChange={(event) => updateField('notes', event.target.value)}
-                placeholder="Dates, fees, goals, or anything you'd like to know"
-                className="min-h-[84px] w-full resize-y bg-transparent py-0.5 text-[14px] font-medium text-ink placeholder:text-ink/42 focus:outline-none sm:min-h-[96px]"
-              />
-            </div>
+        <div className="min-w-0 sm:col-span-2">
+          <div className={boxTone(false)}>
+            <BoxLabel
+              htmlFor="enquiry-notes"
+              icon={MessageSquare}
+              label="Your Question / Message"
+              complete={fields.notes.trim().length > 0}
+            />
+            <textarea
+              id="enquiry-notes"
+              name="notes"
+              rows={3}
+              value={fields.notes}
+              onChange={(event) => updateField('notes', event.target.value)}
+              placeholder="Ask about classes, timings, fees, retreats, or anything..."
+              className="min-h-[80px] w-full resize-y bg-transparent py-0.5 text-[14px] font-medium text-ink placeholder:text-ink/42 focus:outline-none"
+            />
           </div>
         </div>
-      </SectionPanel>
+      </div>
 
       <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-5 text-ink/60">
         <input
