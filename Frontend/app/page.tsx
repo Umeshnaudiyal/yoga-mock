@@ -102,12 +102,12 @@ export default function Home() {
 
         <div
           id="top"
-          className="relative z-10 mx-auto grid min-h-0 w-full max-w-[1920px] grid-cols-1 items-start gap-6 px-4 pb-14 pt-20 sm:items-center sm:gap-10 sm:px-8 sm:pb-24 sm:pt-36 lg:w-[92%] lg:grid-cols-12 lg:gap-12 lg:px-0 lg:pb-32 lg:pt-36 xl:gap-16 xl:pt-40 2xl:w-[86%]"
+          className="relative z-10 mx-auto grid min-h-[92svh] w-full max-w-[1920px] grid-cols-1 items-center gap-6 px-4 pb-16 pt-24 sm:gap-10 sm:px-8 sm:pb-24 sm:pt-36 lg:min-h-0 lg:w-[92%] lg:grid-cols-12 lg:gap-12 lg:px-0 lg:pb-32 lg:pt-36 xl:gap-16 xl:pt-40 2xl:w-[86%]"
         >
-          <div className="lg:col-span-6 xl:col-span-7">
+          <div className="flex flex-col justify-center lg:col-span-6 xl:col-span-7">
             <Link
               href="/online-courses"
-              className="hero-enter mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.16em] text-sand backdrop-blur-sm transition duration-200 hover:border-sand/50 hover:bg-white/[0.14] sm:mb-6 sm:gap-2.5 sm:px-3.5 sm:py-2 sm:text-[10px] sm:tracking-[0.2em]"
+              className="hero-enter mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-[9.5px] font-bold uppercase tracking-[0.16em] text-sand backdrop-blur-sm transition duration-200 hover:border-sand/50 hover:bg-white/[0.14] sm:mb-6 sm:gap-2.5 sm:px-3.5 sm:py-2 sm:text-[10px] sm:tracking-[0.2em]"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-sand" />
               <span>LIVE ONLINE YOGA CLASSES</span>
@@ -124,7 +124,7 @@ export default function Home() {
 
             <p
               style={{ '--hero-delay': '210ms' } as React.CSSProperties}
-              className="hero-enter mt-3 max-w-xl text-[13.5px] leading-5 text-white/78 sm:mt-6 sm:text-[17px] sm:leading-7 lg:text-lg"
+              className="hero-enter mt-4 max-w-xl text-[14px] leading-6 text-white/80 sm:mt-6 sm:text-[17px] sm:leading-7 lg:text-lg"
             >
               <span className="sm:hidden">
                 Join expert-led live yoga sessions from home to build flexibility, strength, and
@@ -139,7 +139,7 @@ export default function Home() {
 
             <div
               style={{ '--hero-delay': '310ms' } as React.CSSProperties}
-              className="hero-enter mt-5 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:items-center sm:gap-3"
+              className="hero-enter mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center sm:gap-3"
             >
               <ActionLink modal light>
                 BOOK YOUR FREE TRIAL
@@ -162,7 +162,7 @@ export default function Home() {
 
             <div
               style={{ '--hero-delay': '400ms' } as React.CSSProperties}
-              className="hero-enter mt-5 flex flex-wrap items-center gap-2.5 text-[11px] text-white/80 sm:mt-10 sm:gap-3 sm:text-xs"
+              className="hero-enter mt-7 flex items-center gap-3 text-[11.5px] text-white/85 sm:mt-10 sm:flex-wrap sm:text-xs"
             >
               <span className="flex shrink-0 -space-x-2">
                 {['dev.webp', 'anjali.webp', '1.webp', '2.webp'].map((image) => (
@@ -174,18 +174,22 @@ export default function Home() {
                   />
                 ))}
               </span>
-              <span className="max-w-md leading-4 sm:leading-5">
-                <span className="sm:hidden">Growing community practising live together</span>
-                <span className="hidden sm:inline">
-                  Join a growing community of yoga practitioners learning and practising together.
+              <div className="flex flex-col leading-4 sm:flex-row sm:items-center sm:gap-2.5 sm:leading-5">
+                <span className="max-w-md">
+                  <span className="sm:hidden">Growing community practising live together</span>
+                  <span className="hidden sm:inline">
+                    Join a growing community of yoga practitioners learning and practising together.
+                  </span>
                 </span>
-              </span>
-              <span className="text-sand">★★★★★</span>
+                <span className="mt-0.5 text-[11px] tracking-wider text-sand sm:mt-0 sm:text-xs">
+                  ★★★★★
+                </span>
+              </div>
             </div>
 
             <div
               style={{ '--hero-delay': '480ms' } as React.CSSProperties}
-              className="hero-enter mt-5 grid max-w-2xl grid-cols-2 gap-x-3 gap-y-2 border-t border-white/10 pt-4 sm:mt-8 sm:grid-cols-4 sm:gap-x-4 sm:gap-y-3 sm:pt-6"
+              className="hero-enter mt-6 grid max-w-2xl grid-cols-2 gap-x-4 gap-y-3 border-t border-white/12 pt-5 sm:mt-8 sm:grid-cols-4 sm:gap-x-4 sm:gap-y-3 sm:pt-6"
             >
               {[
                 'Live Interactive Yoga Sessions',
